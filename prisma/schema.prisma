@@ -31,13 +31,42 @@ enum EventType {
 // Models
 // ─────────────────────────────────────────────────────────────
 
+enum Publication {
+  DRAFT
+  PUBLISHED
+  SUSPENDED
+}
+
+enum CatalogLayout {
+  GRID
+  LIST
+}
+
+model PrivateProfile {
+  userId     String  @id
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cpf        String?
+  cep        String?
+  street     String?
+  number     String?
+  noNumber   Boolean @default(false)
+  district   String?
+  city       String?
+  state      String?
+  complement String?
+
+  @@map("private_profiles")
+}
+
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  emailVerified DateTime?
+  profile       PrivateProfile?
+  id            String          @id @default(cuid())
+  name          String
+  email         String          @unique
+  passwordHash  String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   store Store?
 
@@ -45,15 +74,16 @@ model User {
 }
 
 model Store {
-  id          String   @id @default(cuid())
-  ownerId     String   @unique
-  name        String
-  slug        String   @unique
-  description String?
-  logoKey     String?
-  status      Status   @default(ACTIVE)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String      @id @default(cuid())
+  ownerId          String      @unique
+  name             String
+  slug             String      @unique
+  description      String?
+  logoKey          String?
+  publication      Publication @default(DRAFT)
+  firstPublishedAt DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
   owner      User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products   Product[]
@@ -62,7 +92,7 @@ model Store {
   events     CatalogEvent[]
 
   @@index([slug])
-  @@index([status])
+  @@index([publication])
   @@map("stores")
 }
 
@@ -92,10 +122,11 @@ model Product {
   id          String   @id @default(cuid())
   storeId     String
   categoryId  String?
-  name        String
-  slug        String
+  reference   String   @default(dbgenerated("product_reference()"))
+  name        String?
+  slug        String   @default(uuid())
   description String?
-  price       Decimal  @db.Decimal(10, 2)
+  price       Decimal? @db.Decimal(10, 2)
   imageKey    String?
   status      Status   @default(ACTIVE)
   position    Int      @default(0)
@@ -106,6 +137,7 @@ model Product {
   category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   events   CatalogEvent[]
 
+  @@unique([storeId, reference])
   @@unique([storeId, slug])
   @@index([storeId])
   @@index([storeId, status])
@@ -115,28 +147,29 @@ model Product {
 }
 
 model StoreSettings {
-  id               String   @id @default(cuid())
-  storeId          String   @unique
+  layout           CatalogLayout @default(GRID)
+  id               String        @id @default(cuid())
+  storeId          String        @unique
   // Identidade visual
-  primaryColor     String   @default("#000000")
-  secondaryColor   String   @default("#ffffff")
-  backgroundColor  String   @default("#f9f9f9")
-  textColor        String   @default("#111111")
+  primaryColor     String        @default("#000000")
+  secondaryColor   String        @default("#ffffff")
+  backgroundColor  String        @default("#f9f9f9")
+  textColor        String        @default("#111111")
   // Hero
   heroImageKey     String?
   heroTitle        String?
   heroDescription  String?
   heroButtonLabel  String?
   heroButtonTarget String?
-  showHero         Boolean  @default(true)
+  showHero         Boolean       @default(true)
   // Vitrine
-  showCategories   Boolean  @default(true)
+  showCategories   Boolean       @default(true)
   // WhatsApp
   whatsappNumber   String?
-  whatsappGreeting String   @default("Olá! Gostaria de fazer um pedido:")
-  whatsappClosing  String   @default("Aguardo confirmação. Obrigado!")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  whatsappGreeting String        @default("Olá! Gostaria de fazer um pedido:")
+  whatsappClosing  String        @default("Aguardo confirmação. Obrigado!")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
