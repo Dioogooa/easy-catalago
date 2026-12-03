@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   // Output standalone para Docker
+  logging: false,
   devIndicators: false,
   output: 'standalone',
 
