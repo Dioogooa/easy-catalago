@@ -15,7 +15,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-    name: z.string().trim().min(2, 'Nome muito curto'),
+    name: z.string().trim().max(120, 'Use até 120 caracteres').min(2, 'Nome muito curto'),
 
     email: z
         .string()
@@ -42,7 +42,7 @@ export const registerSchema = z.object({
     storeName: z
         .string()
         .trim()
-        .min(2, 'Nome da loja muito curto')
+        .max(120, 'Use até 120 caracteres').min(2, 'Nome da loja muito curto')
 })
     .refine((data) => data.password === data.confirmPassword,
         {

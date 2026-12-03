@@ -37,7 +37,7 @@ export async function registerUserAction(
         }
     }
 
-    const { confirmPassword, ...registerData } = validation.data
+    const registerData = validation.data
 
     try {
         const result = await registerUser(registerData)
@@ -45,7 +45,7 @@ export async function registerUserAction(
         if (!result.success) {
             return {
                 status: 'error',
-                message: 'Este e-mail já esta cadastrado.',
+                message: 'Este e-mail já está cadastrado.',
                 fieldErrors: {
                     email: ['Utilize outro endereço de e-mail.'],
                 },
@@ -55,8 +55,7 @@ export async function registerUserAction(
             status: 'success',
             message: 'Cadastro realizado com sucesso!',
         }
-    } catch (error) {
-        console.error('[registerUserAction]', error)
+    } catch {
 
         return {
             status: 'error',
