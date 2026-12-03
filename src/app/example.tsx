@@ -12,11 +12,11 @@ const items = [
 export function Example() {
   const [counts,set] = useState([1,0])
   const selected = items.map((item,index)=>({
-    name:item.ref+' · '+item.name,price:item.cents/100,quantity:counts[index],
+    name:item.ref+' · '+item.name,price:item.cents/100,quantity:counts[index] ?? 0,
   })).filter(item=>item.quantity)
   const message = buildWhatsAppMessage({
     phoneNumber:'',greeting:'Olá! Gostaria de pedir',items:selected,
-    total:items.reduce((sum,item,index)=>sum+item.cents*counts[index],0)/100,
+    total:items.reduce((sum,item,index)=>sum+item.cents*(counts[index] ?? 0),0)/100,
     closing:'Pode confirmar a disponibilidade?',
   })
   return <div className="example">

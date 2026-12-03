@@ -21,7 +21,7 @@ export async function confirm(reset:boolean,form:FormData):Promise<Outcome> {
   let password
   if (reset) {
     const valid = registerSchema.shape.password.safeParse(form.get('password'))
-    if (!valid.success) return {message:valid.error.issues[0].message}
+    if (!valid.success) return {message:valid.error.issues[0]?.message ?? 'Confira a senha.'}
     if (valid.data !== form.get('confirmPassword')) return {message:'As senhas não coincidem.'}
     password = valid.data
   }
