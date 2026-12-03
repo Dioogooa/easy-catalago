@@ -1,3 +1,4 @@
+import { fullName } from "./profile"
 import { z } from "zod";
 import { isWithinBcryptLimit } from "../utils/passwords";
 
@@ -7,7 +8,7 @@ export const loginSchema = z.object({
         .trim()
         .toLowerCase()
         .min(1, "Email obrigatório")
-        .pipe(z.email("Formato de email inválido")),
+        .max(254, 'E-mail muito longo').pipe(z.email("Formato de email inválido")),
 
     password: z
         .string()
@@ -15,14 +16,14 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-    name: z.string().trim().max(120, 'Use até 120 caracteres').min(2, 'Nome muito curto'),
+    name: fullName,
 
     email: z
         .string()
         .trim()
         .toLowerCase()
         .min(1, 'Email é obrigatorio')
-        .pipe(z.email('Formato de email inválido')),
+        .max(254, 'E-mail muito longo').pipe(z.email('Formato de email inválido')),
 
     password: z
         .string()
