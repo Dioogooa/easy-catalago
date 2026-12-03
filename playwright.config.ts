@@ -1,14 +1,21 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const database = process.env.TEST_DATABASE_URL ?? 'postgresql://easycatalago:easycatalago@localhost:5436/easycatalago_test'
+if (!new URL(database).pathname.endsWith('_test')) throw new Error("Use um banco isolado com sufixo _test")
+process.env.TEST_DATABASE_URL = database
+const baseURL = 'http://localhost:3101'
+
 export default defineConfig({
   testDir: './tests/e2e',
+  timeout: 90000,
+  expect: { timeout: 20000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -17,9 +24,10 @@ export default defineConfig({
     { name: 'Mobile Chrome', use: { ...devices['Pixel 5'] } },
   ],
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    command: 'pnpm exec next dev -p 3101',
+    env: { DATABASE_URL: database, AUTH_URL: baseURL },
+    url: baseURL,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 })

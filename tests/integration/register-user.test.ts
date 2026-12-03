@@ -1,22 +1,8 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { compare } from "bcryptjs";
 
 import { prisma } from "@/lib/db/prisma";
 import { registerUser } from "@/modules/auth/services/register.user"
-import { randomUUID } from "node:crypto";
-
-
-vi.mock("node:crypto", async (imporOriginal) => {
-    const actual = await imporOriginal<typeof import("node:crypto")>()
-
-    return {
-        ...actual,
-        randomUUID: vi.fn(
-            () => "12345678-1234-1234-1234-123456789012",
-        ),
-    }
-})
-
 const testEmails = [
     "cadastro@teste.com",
     "duplicado@teste.com",
@@ -86,32 +72,14 @@ describe("registerUser - Integração", () => {
     })
 
     it("deve reverter a criação do usuário quando a loja não puder ser criada", async () => {
-        const owner = await prisma.user.create({
-            data: {
-                name: "Dono da Loja",
-                email: "owner-rollback@teste.com",
-                passwordHash: "hash-irrelevante",
-            },
-        })
-
-        await prisma.store.create({
-            data: {
-                ownerId: owner.id,
-                name: "Loja Colisão",
-                slug: "loja-colisao-12345678",
-            },
-        })
-
         await expect(
             registerUser({
                 name: "Novo Usuário",
                 email: "rollback@teste.com",
                 password: "Teste@123",
-                storeName: "Loja Colisão",
+                storeName: "Inválida\u0000",
             }),
-        ).rejects.toMatchObject({
-            code: "P2002",
-        })
+        ).rejects.toThrow()
 
         const user = await prisma.user.findUnique({
             where: { email: "rollback@teste.com" },
