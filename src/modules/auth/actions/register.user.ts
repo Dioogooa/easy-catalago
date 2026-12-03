@@ -1,65 +1,35 @@
 'use server'
 
-import { registerSchema } from "@/lib/validations/auth.schema"
-import { registerUser } from "@/modules/auth/services/register.user"
-
-type RegisterField =
-    | 'name'
-    | 'email'
-    | 'password'
-    | 'confirmPassword'
-    | 'storeName'
-
+import { registerSchema } from '@/lib/validations/auth.schema'
+import { readProfile } from '@/lib/validations/profile'
+import { registerUser } from '../services/register.user'
+import { issue } from '../services/links'
 
 export type RegisterActionState = {
-    status: 'idle' | 'success' | 'error'
-    message: string
-    fieldErrors?: Partial<Record<RegisterField, string[]>>
+  status: 'idle' | 'success' | 'error'
+  message: string
+  fieldErrors?: Record<string, string[] | undefined>
 }
 
 export async function registerUserAction(
-    _previousState: RegisterActionState,
-    formData: FormData,
+  _previous: RegisterActionState, form: FormData,
 ): Promise<RegisterActionState> {
-    const validation = registerSchema.safeParse({
-        name: formData.get('name'),
-        email: formData.get('email'),
-        password: formData.get('password'),
-        confirmPassword: formData.get('confirmPassword'),
-        storeName: formData.get('storeName'),
-    })
-
-    if (!validation.success) {
-        return {
-            status: 'error',
-            message: 'Verifique os campos e tente novamente.',
-            fieldErrors: validation.error.flatten().fieldErrors,
-        }
+  const fields = registerSchema.safeParse(Object.fromEntries(form))
+  const profile = readProfile(form)
+  if (!fields.success || !profile.success) return {
+    status:'error',message:'Confira os campos destacados.',
+    fieldErrors:{...fields.error?.flatten().fieldErrors,...profile.error?.flatten().fieldErrors},
+  }
+  try {
+    const result = await registerUser({...fields.data,profile:profile.data})
+    if (!result.success) return {
+      status:'error',message:'Este e-mail já está cadastrado.',
+      fieldErrors:{email:['Entre na sua conta ou use outro e-mail.']},
     }
-
-    const registerData = validation.data
-
-    try {
-        const result = await registerUser(registerData)
-
-        if (!result.success) {
-            return {
-                status: 'error',
-                message: 'Este e-mail já está cadastrado.',
-                fieldErrors: {
-                    email: ['Utilize outro endereço de e-mail.'],
-                },
-            }
-        }
-        return {
-            status: 'success',
-            message: 'Cadastro realizado com sucesso!',
-        }
-    } catch {
-
-        return {
-            status: 'error',
-            message: 'Não foi possível realizar o cadastro. Tente novamente.',
-        }
-    }
+    const {user} = result.data
+    await issue(user.id,'VERIFY',user.email,0)
+    return {status:'success',message:'Loja criada.'}
+  } catch {
+    return {status:'error',message:'Não foi possível criar a loja. Tente novamente.'}
+  }
 }
