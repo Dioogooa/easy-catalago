@@ -7,3 +7,7 @@ Object.assign(process.env, {
     'postgresql://easycatalago:easycatalago@localhost:5436/easycatalago_test',
 })
 
+
+if (!new URL(process.env.DATABASE_URL!).pathname.endsWith('_test')) {
+  throw new Error('Use um banco isolado com sufixo _test')
+}
