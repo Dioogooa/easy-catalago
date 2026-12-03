@@ -1,0 +1,40 @@
+'use server'
+
+import { auth } from '@/auth'
+import { prisma } from '@/lib/db/prisma'
+import { address, suggestAddress } from '@/lib/store-address'
+import { collision } from '@/modules/auth/services/register.user'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { z } from 'zod'
+
+export type Feedback = { message: string; ok?: boolean; suggestion?: string }
+
+export async function save(_state: Feedback, form: FormData): Promise<Feedback> {
+  const ownerId = (await auth())?.user?.id
+  if (!ownerId) redirect('/login')
+  const slug = form.get('slug')
+  const layout = z.enum(['GRID','LIST']).safeParse(form.get('layout'))
+  if (typeof slug !== 'string' || !layout.success) return { message: 'Confira os campos.' }
+  const store = await prisma.store.findUnique({ where: { ownerId } })
+  if (!store || store.publication !== 'DRAFT' || store.firstPublishedAt) {
+    return { message: 'Esta loja não permite alterar o endereço.' }
+  }
+  if (slug !== store.slug && !address.safeParse(slug).success) {
+    return { message: 'Endereço reservado ou inválido. Use letras minúsculas sem acentos, números e hífens entre palavras.', suggestion: suggestAddress(slug) }
+  }
+  try {
+    await prisma.store.update({
+      where: { ownerId, publication: 'DRAFT', firstPublishedAt: null, slug: store.slug },
+      data: { slug, settings: { upsert: { create: { layout: layout.data }, update: { layout: layout.data } } } },
+    })
+  } catch (error) {
+    if (!collision(error,'slug')) return { message: 'Não foi possível salvar. Atualize a página e tente novamente.' }
+    const base = suggestAddress(slug)
+    const options = Array.from({ length: 30 }, (_, i) => base + '-' + (i+2))
+    const used = await prisma.store.findMany({ where: { slug: { in: options } }, select: { slug: true } })
+    return { message: 'Esse endereço já está em uso.', suggestion: options.find(s => !used.some(row => row.slug === s)) ?? base+'-'+Date.now().toString(36) }
+  }
+  revalidatePath('/admin')
+  return { ok: true, message: 'Alterações salvas no rascunho.' }
+}
