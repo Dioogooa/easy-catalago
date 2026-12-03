@@ -1,3 +1,4 @@
+import { profile } from "../profile"
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { compare } from "bcryptjs";
 
@@ -28,7 +29,7 @@ describe("registerUser - Integração", () => {
             name: "Usuário Teste",
             email: "cadastro@teste.com",
             password: "Teste@123",
-            storeName: "Loja de Teste",
+            profile, storeName: "Loja de Teste",
         })
 
         expect(result.success).toBe(true)
@@ -49,14 +50,14 @@ describe("registerUser - Integração", () => {
             name: "Usuário Teste",
             email: "duplicado@teste.com",
             password: "Teste@123",
-            storeName: "Minha Loja",
+            profile, storeName: "Minha Loja",
         }
 
         await registerUser(data)
 
         const result = await registerUser({
             ...data,
-            storeName: "Outra Loja",
+            profile, storeName: "Outra Loja",
         })
 
         expect(result).toEqual({
@@ -77,7 +78,7 @@ describe("registerUser - Integração", () => {
                 name: "Novo Usuário",
                 email: "rollback@teste.com",
                 password: "Teste@123",
-                storeName: "Inválida\u0000",
+                profile, storeName: "Inválida\u0000",
             }),
         ).rejects.toThrow()
 
@@ -95,7 +96,7 @@ describe("registerUser - Integração", () => {
             name: "Usuário Senha",
             email: "senha@teste.com",
             password,
-            storeName: "Loja da Senha",
+            profile, storeName: "Loja da Senha",
         })
 
         const user = await prisma.user.findUnique({

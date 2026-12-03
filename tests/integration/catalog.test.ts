@@ -1,3 +1,4 @@
+import { profile } from "../profile"
 import { expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/db/prisma'
@@ -17,7 +18,7 @@ it('reserva links concorrentes, protege publicação e preserva referências', a
   const emails = [1,2,3].map(n => n + suffix + '@example.com')
   try {
     const results = await Promise.all(emails.map(email => registerUser({
-      email, storeName: 'Café '+suffix, name: 'Teste', password: 'Teste@123',
+      email, profile, storeName: 'Café '+suffix, name: 'Teste', password: 'Teste@123',
     })))
     const base = 'cafe-'+suffix
     expect(results.map(r => r.data?.store.slug).sort()).toEqual([base,base+'-2',base+'-3'])
