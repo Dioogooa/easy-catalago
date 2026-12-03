@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { Verification } from './account-forms'
 import { redirect, notFound } from 'next/navigation'
 import { auth, signOut } from '@/auth'
 import { prisma } from '@/lib/db/prisma'
@@ -12,18 +14,21 @@ export default async function Panel() {
   if (!ownerId) redirect('/login')
   const store = await prisma.store.findUnique({
     where: { ownerId },
-    include: { settings: true, products: { where: { imageKey: null }, select: { reference: true, name: true } } },
+    include: { owner: { select: { emailVerified:true, links: {
+      where:{ kind:'VERIFY', expiresAt:{gt:new Date()} }, select:{kind:true},
+    } } }, settings: true, products: { where: { imageKey: null }, select: { reference: true, name: true } } },
   })
   if (!store) notFound()
   const status = { DRAFT:'Rascunho', PUBLISHED:'Publicada', SUSPENDED:'Suspensa' }
   return <div className="platform panel">
-    <header><Brand/><form action={async () => { 'use server'; await signOut({ redirectTo:'/login' }) }}>
+    <header><Brand/><Link href='/admin/perfil'>Meu perfil</Link><form action={async () => { 'use server'; await signOut({ redirectTo:'/login' }) }}>
       <button className="text-button">Sair</button>
     </form></header>
     <main>
       <span className="badge">{status[store.publication]}</span>
       <h1>{store.name}</h1>
       <p>Endereço reservado <strong>/{store.slug}</strong></p>
+      {!store.owner.emailVerified && <Verification active={!!store.owner.links.length}/>}
       {store.publication === 'DRAFT' && !store.firstPublishedAt && <section>
         <h2>Configurações da vitrine</h2>
         <Editor initial={store.slug} layout={store.settings?.layout ?? 'GRID'}/>
