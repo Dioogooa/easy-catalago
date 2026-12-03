@@ -33,3 +33,5 @@ Consulte o [plano de execução](README.md#plano-de-execução) ao implementar f
 - Use pnpm, TypeScript, Next.js App Router, Prisma/PostgreSQL e Zod. Reaproveite os serviços existentes. Valide entradas no servidor, inclusive uploads e alterações de tema.
 - Faça migrações incrementais. Preserve registros e links existentes e trate dados legados antes de impor novas restrições. Execute testes de integração em banco isolado.
 - Para mudanças de código, execute `pnpm lint`, `pnpm typecheck` e os testes afetados. Verifique fluxos de interface pelo navegador em celular e desktop. Antes de publicar, execute também `pnpm build` e os testes de ponta a ponta pertinentes. Informe verificações pendentes.
+
+- Use a [skill Git](.agents/skills/git-easy-catalogo/SKILL.md) em toda tarefa. Parta de develop atualizada e faça commits pequenos com assunto tipo(escopo): descrição de até 72 caracteres.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git Easy Catálogo"
+  short_description: "Branches e commits do Easy Catálogo"
+  default_prompt: "Use $git-easy-catalogo para iniciar a tarefa e organizar os commits."
