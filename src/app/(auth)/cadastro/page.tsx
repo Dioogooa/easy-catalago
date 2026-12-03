@@ -1,11 +1,3 @@
-// Placeholder — implementado na Fase 1
-export default function CadastroPage() {
-  return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-      <h2 className="text-xl font-semibold mb-6">Criar conta</h2>
-      <p className="text-gray-500 text-sm">
-        Cadastro será implementado na Fase 1.
-      </p>
-    </div>
-  )
-}
+import AccessForm from "../form"
+export const metadata = { title: "Criar minha loja" }
+export default function Register() { return <AccessForm register /> }

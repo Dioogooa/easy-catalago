@@ -5,6 +5,13 @@ import { prisma } from '@/lib/db/prisma'
 import { compare } from 'bcryptjs'
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  callbacks: {
+    session({ session, token }) {
+      if (token.sub) session.user.id = token.sub
+      return session
+    },
+  },
+  logger: { error() { console.error("Falha na autenticação") } },
   providers: [
     Credentials({
       credentials: {

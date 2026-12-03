@@ -1,22 +1,16 @@
-// Layout para área de autenticação (login/cadastro)
-// Sem sidebar, sem header admin — tela limpa e centralizada
+import { Brand } from "../brand"
+import Image from "next/image"
 
-interface AuthLayoutProps {
-  children: React.ReactNode
-}
-
-export default function AuthLayout({ children }: AuthLayoutProps) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">Easy Catalago</h1>
-          <p className="text-gray-500 mt-1 text-sm">
-            Sua loja digital no WhatsApp
-          </p>
-        </div>
-        {children}
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <main className="platform access">
+    <aside>
+      <Brand />
+      <div className="pitch">
+        <h2>Sua loja, <br/>em um <em>link.</em></h2>
+        <p>Seu cliente escolhe os produtos sem cadastro e envia o pedido pelo WhatsApp.</p>
+        <Image src="/vila.svg" alt="" width={540} height={350} priority />
       </div>
-    </div>
-  )
+    </aside>
+    <section>{children}</section>
+  </main>
 }
