@@ -22,3 +22,8 @@
 .saved { color:var(--petrol) }
 .panel form { grid-template-columns:minmax(0,1fr) }
 .panel button { overflow-wrap:anywhere }
+
+.panel header { gap:16px; flex-wrap:wrap }
+.panel header .brand { margin-right:auto }
+.panel section p { margin-top:6px }
+.panel section form:has(.text-button):not(:has(input)) { margin-top:12px; justify-items:start; color:var(--petrol) }
