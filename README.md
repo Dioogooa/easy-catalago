@@ -1,8 +1,70 @@
-# Easy Catalago
+# Easy Catálogo
 
 Plataforma web para lojistas criarem e administrarem seu catálogo digital próprio, permitindo que visitantes montem carrinhos sem login e encaminhem pedidos organizados diretamente pelo WhatsApp.
 
-> **Status:** Fase 0 concluída (Fundação do projeto). Projeto desenvolvido 100% do zero.
+**Estado atual** — Há um schema Prisma, um serviço transacional de cadastro, configuração inicial do Auth.js e um formatador de WhatsApp. As telas de login e vitrine, a proteção do painel e o provedor de imagens estão incompletos. As etapas abaixo descrevem o trabalho previsto.
+
+## Plano de execução
+
+O lojista cria e administra uma loja. O cliente visita o catálogo, monta o pedido sem conta e confirma o envio no WhatsApp. O primeiro lançamento deve permitir demonstrar esse percurso inteiro pelo celular. A logo e a identidade final da plataforma ficam a cargo do responsável pelo projeto.
+
+### 1. Dados e endereços
+
+- Evoluir o schema e as migrações. Adicionar perfil privado, confirmação de e-mail, estado de publicação, data da primeira publicação e escolha de layout. Separar rascunho, publicação e suspensão.
+- Manter a rota pública `/{storeSlug}`. Sugerir o nome normalizado, permitir ajuste antes da publicação e oferecer alternativa legível se estiver ocupado. Reservar rotas como `admin`, `login`, `cadastro` e `api`. Preservar os endereços existentes com sufixo.
+- Tornar nome e preço de produto opcionais. Gerar referência curta, imutável e única por loja, inclusive para registros existentes. Gerar o slug do produto independentemente do nome. Identificar itens antigos sem imagem para correção antes de exibi-los. Preservar preços zero e nomes existentes.
+
+**Aceite** — Migrar uma cópia do banco e testar cadastros simultâneos com o mesmo nome de loja. Cada endereço deve resolver uma única loja.
+
+### 2. Apresentação, cadastro e acesso
+
+- Criar a landing page em `/` com demonstração do catálogo e da mensagem, condições do teste, preço vigente e ações “Criar minha loja”, “Ver exemplo” e “Entrar”. Explicar que o cadastro é para lojistas e que clientes só precisam do link.
+- Em `/cadastro`, pedir nome completo, e-mail, senha e confirmação, CPF, nome da loja e endereço com CEP, logradouro, número ou indicação de sem número, bairro, cidade, UF e complemento opcional. Explicar a finalidade dos dados privados. Validar formato e dígitos do CPF, sem tratar essa validação como prova de identidade.
+- Criar conta, perfil, loja em rascunho e configurações iniciais juntos. Enviar link de verificação de uso único com expiração, reenvio limitado e recuperação após falha de entrega. Armazenar apenas o hash do token. Definir serviço de e-mail, proteção e retenção dos dados antes do piloto.
+- Completar `/login`, saída, recuperação de senha e proteção das operações do painel. Permitir preparar o rascunho enquanto o e-mail está pendente. No perfil, permitir correção dos dados e confirmar um novo e-mail antes da troca.
+
+**Aceite** — Cadastro repetido ou falha no envio do e-mail não duplica a loja. Link vencido pode ser reenviado. Uma conta não consegue ler ou alterar dados privados de outra.
+
+### 3. Painel, produtos e publicação
+
+- Em `/admin`, mostrar pendências para publicar e ações para copiar o link e abrir a vitrine. Organizar o painel em Produtos, Categorias, Aparência, WhatsApp, Perfil e Métricas.
+- Permitir criar, editar, ocultar e ordenar produtos. Exigir apenas imagem, com validação de conteúdo e tamanho no servidor. Exibir a referência ao lado da foto no painel e na vitrine. Criar e ordenar categorias, associar produtos e preservar os itens ao remover uma categoria.
+- Ao criar ou editar um produto, atualizar a prévia da mensagem a cada alteração, com quantidade inicial de uma unidade. Reservar a referência antes da prévia e reutilizá-la ao salvar. A descrição aparece na vitrine e pode ser incluída na mensagem por opção do lojista.
+- Oferecer grade e lista, cores com contraste legível, logo, banner opcional e títulos editáveis. Mostrar prévia móvel antes de aplicar as alterações. Permitir configurar número com DDI, saudação e encerramento e testar o link.
+
+**Aceite** — Publicar após verificar o e-mail, configurar um número válido e salvar ao menos um produto ativo com imagem. Um produto só com foto deve ser identificável na prévia e no pedido pela mesma referência.
+
+### 4. Vitrine e pedido
+
+- Exibir cabeçalho com identidade da loja, banner com título, faixa de filtros com “Todos” e categorias e catálogo. Itens sem categoria aparecem em “Todos”. Tratar loja indisponível, catálogo vazio e filtro sem resultados.
+- Ao selecionar produtos, mostrar barra inferior com quantidade, valor quando aplicável e botão “Fechar pedido” com ícone do WhatsApp. Reservar espaço para a barra sem cobrir os produtos.
+- Abrir a revisão com fotos, referências, quantidades editáveis, remoção, valores e comentário opcional. Preservar o carrinho por loja ao voltar. “Continuar no WhatsApp” abre a conversa preenchida. Oferecer cópia da mensagem se o link falhar ou o pedido for longo.
+
+| Situação | Regra compartilhada pela prévia e pelo pedido |
+| --- | --- |
+| Sem nome | Usar “Produto #A12”. Com nome, mostrar “Caneca Areia · #A12”. |
+| Sem preço | Mostrar “Preço a consultar”. Preço zero aparece como R$ 0,00. |
+| Todos com preço | Somar quantidade × preço e mostrar “Total estimado”. |
+| Alguns com preço | Mostrar “Subtotal dos itens com preço” e indicar quais dependem de consulta. |
+| Nenhum com preço | Omitir a soma e pedir confirmação dos valores. |
+
+**Aceite** — Testar as combinações acima, caracteres especiais, comentário vazio, alteração de preço e item removido durante a visita. O cliente revisa mudanças antes de continuar. O link leva texto com referências e o cliente confirma o envio no WhatsApp.
+
+### 5. Métricas e teste comercial
+
+- Exibir por período as sessões com visita, adição ao carrinho e clique final para WhatsApp. Calcular a conversão dividindo sessões com visita e clique pelas sessões com visita da mesma loja no período. Contar cada sessão uma vez e mostrar “Sem visitas” quando o denominador for zero. Excluir prévias e testes do painel.
+- Iniciar os 30 dias na primeira publicação, sem reiniciar ao republicar. Exibir vencimento e avisar antes do fim. Proposta para o piloto: confirmar a assinatura manualmente e pausar a vitrine ao vencer, preservando o painel e os dados para reativação.
+- A mensalidade inicial está em avaliação entre R$ 29 e R$ 39 por loja. Definir o valor e as condições antes de divulgar a oferta. Novos planos podem acompanhar funções futuras.
+
+**Aceite** — Abrir a revisão não aumenta os cliques. Repetir um clique na mesma sessão não aumenta a taxa. Testar vencimento e reativação com o mesmo link.
+
+### 6. Produção e piloto
+
+- Preparar uma VPS de baixo custo com Docker, Next.js, PostgreSQL, armazenamento persistente de imagens e Caddy para HTTPS. Separar configuração de produção e desenvolvimento, proteger segredos e automatizar backups externos do banco e das imagens.
+- Validar primeiro o link da plataforma. Para domínio próprio, vincular um hostname exclusivo à loja após comprovação por DNS. Configurar HTTPS apenas para endereços verificados e manter o painel no domínio da plataforma. Começar com configuração assistida.
+- Antes de convidar lojistas, testar restauração, retorno à versão anterior, entrega de e-mails e o percurso completo em celular e desktop com duas lojas. Acompanhar publicação, compartilhamento, cliques e adesão paga após o teste.
+
+**Aceite** — Um lojista publica, um cliente monta o pedido sem login e o lojista recebe a mensagem de teste. Os dois endereços exibem a mesma loja, e o painel registra apenas o clique observado.
 
 ---
 
