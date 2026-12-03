@@ -12,13 +12,7 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Iniciando seed de desenvolvimento...')
 
-  // Limpar dados existentes (ordem respeitando FK)
-  await prisma.catalogEvent.deleteMany()
-  await prisma.product.deleteMany()
-  await prisma.category.deleteMany()
-  await prisma.storeSettings.deleteMany()
-  await prisma.store.deleteMany()
-  await prisma.user.deleteMany()
+  if (await prisma.store.findUnique({ where: { slug: 'loja-demo' } })) return
 
   // ─── Usuário lojista de exemplo ────────────────────────────
   const user = await prisma.user.create({
