@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   // Output standalone para Docker
+  devIndicators: false,
   output: 'standalone',
 
   // Configuração de imagens permitidas
