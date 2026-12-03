@@ -23,4 +23,12 @@ if ($assunto.Length -gt 72 -or $assunto -cnotmatch '^(feat|fix|test|docs|refacto
 git commit -m $assunto
 ```
 
-5. Confira `git log develop..HEAD --format=%s` e o estado final. Direcione PRs para develop. Não faça merge, force push ou reescreva histórico compartilhado sem autorização.
+5. Faça commit de cada correção ou adição concluída. Confira assuntos com `git log origin/develop..HEAD --format=%s`, o diff completo e o estado final. Documente no PR o objetivo, adições, alterações, remoções, migrações, impacto nos dados, configuração, testes executados, pendências e como revisar ou reverter.
+6. Confira origem, destino, SHA, revisões e verificações antes de integrar. Use exclusivamente o método correspondente.
+
+| Origem | Destino | Método no GitHub |
+| --- | --- | --- |
+| feature/* | develop | Rebase and merge |
+| develop | main | Create a merge commit |
+
+Nunca use squash. Se o método exigido estiver indisponível, pare e informe. Não faça merge sem autorização nem reescreva histórico compartilhado. Após integrar, confirme o resultado remoto antes de iniciar a próxima tarefa.
