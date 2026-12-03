@@ -43,6 +43,7 @@ enum CatalogLayout {
 }
 
 model PrivateProfile {
+  sealed     String?
   userId     String  @id
   user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   cpf        String?
@@ -58,15 +59,37 @@ model PrivateProfile {
   @@map("private_profiles")
 }
 
+enum LinkKind {
+  VERIFY
+  CHANGE
+  RESET
+}
+
+model AccountLink {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      LinkKind
+  digest    String   @unique
+  target    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@id([userId, kind])
+  @@index([expiresAt])
+  @@map("account_links")
+}
+
 model User {
-  emailVerified DateTime?
-  profile       PrivateProfile?
-  id            String          @id @default(cuid())
-  name          String
-  email         String          @unique
-  passwordHash  String?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  sessionVersion Int             @default(0)
+  links          AccountLink[]
+  emailVerified  DateTime?
+  profile        PrivateProfile?
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  passwordHash   String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   store Store?
 
