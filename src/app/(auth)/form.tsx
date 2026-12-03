@@ -48,7 +48,7 @@ export default function AccessForm({ register = false }) {
   return <div className="sheet">
     {register && <small className="step">Etapa {second ? 2 : 1} de 2 · {second ? 'Titular' : 'Loja e acesso'}</small>}
     <h1 tabIndex={-1}>{second ? 'Dados privados' : register ? 'Crie sua loja' : 'Entre na sua loja'}</h1>
-    <p hidden={second}>{register ? 'Ao criar sua conta, você cria uma loja em rascunho.' : 'Use o e-mail e a senha da sua conta de lojista.'}</p>
+    <p hidden={second}>{register ? 'Seu cadastro cria uma loja em rascunho.' : 'Use o e-mail e a senha da sua conta de lojista.'}</p>
     <form action={action} onSubmit={e=>{
       if (!register || second) return
       e.preventDefault()
