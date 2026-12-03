@@ -1,0 +1,44 @@
+.home { background:var(--paper) }
+.home header,.hero,.demo { width:min(88%,1160px); margin:auto }
+.home header,.actions,.piece,.counter { display:flex; align-items:center }
+.home header { justify-content:space-between; padding:28px 0 }
+.enter { border:1px solid; padding:9px 22px; border-radius:10px; text-decoration:none }
+.hero { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:clamp(48px,6vw,96px) 0 }
+.home h1,.demo h2 { font:normal clamp(3rem,5.3vw,5.25rem)/1.04 Georgia,serif; letter-spacing:-.055em; color:var(--petrol) }
+.hero em { text-decoration:underline 5px var(--accent); text-underline-offset:6px }
+.hero p { max-width:445px; font-size:1.14rem; margin:27px 0 }
+.actions { gap:24px; flex-wrap:wrap }
+.actions a { text-underline-offset:4px }
+.home .primary { color:white; text-decoration:none; margin:0 }
+.hero small { font-size:.94rem; margin-top:22px }
+.hero img { width:100% }
+#exemplo { background:white; padding:64px 0 }
+.demo h2 { font-size:clamp(2.25rem,4vw,3.5rem); margin-bottom:16px }
+.example { display:grid; grid-template-columns:1fr 1fr; margin:30px 0 18px; border:1px solid #ccd7d4; border-radius:20px; overflow:hidden }
+.example>div { padding:clamp(20px,3vw,42px) }
+.example h3 { margin:0 0 18px; font-size:1.2rem }
+.piece { gap:14px; padding:12px 0; flex-wrap:wrap }
+.piece img { border-radius:12px }
+.piece small { margin-top:0 }
+.counter { border:1px solid #879699; border-radius:12px; margin-left:auto; gap:8px }
+.counter button { min-width:40px; height:44px; font-size:1.3rem }
+.counter button:disabled { cursor:default; opacity:.4 }
+.preview { background:#e2f0eb }
+.preview div { background:white; padding:20px; white-space:pre-line; border-radius:16px 16px 16px 0 }
+@media(max-width:920px) { .example { grid-template-columns:1fr } }
+@media(max-width:760px) {
+  .hero { grid-template-columns:1fr; padding:32px 0; gap:24px }
+  .home header { padding:20px 0; flex-wrap:wrap; gap:12px }
+  .hero img { max-width:480px; margin:auto }
+  .hero p { font-size:1rem }
+  .home h1 { font-size:clamp(2.35rem,10vw,3.8rem) }
+  .enter { padding:8px 12px }
+  .actions { gap:16px }
+  .home .primary { padding-inline:16px }
+  #exemplo { padding:40px 0 }
+}
+@media(max-width:490px) {
+  .piece { display:grid; grid-template-columns:70px 1fr; gap:8px 14px }
+  .piece img { grid-row:span 2 }
+  .counter { margin:0; justify-self:start }
+}
