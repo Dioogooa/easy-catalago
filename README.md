@@ -2,7 +2,9 @@
 
 Plataforma web para lojistas criarem e administrarem seu catálogo digital próprio, permitindo que visitantes montem carrinhos sem login e encaminhem pedidos organizados diretamente pelo WhatsApp.
 
-**Estado atual** — Há um schema Prisma, um serviço transacional de cadastro, configuração inicial do Auth.js e um formatador de WhatsApp. As telas de login e vitrine, a proteção do painel e o provedor de imagens estão incompletos. As etapas abaixo descrevem o trabalho previsto.
+**Estado atual** — A etapa 1 está implementada. A entrada leva ao cadastro ou ao painel, onde o lojista ajusta o endereço e a disposição do rascunho. O perfil privado nasce vazio. A coleta dos dados, a confirmação de e-mail e a publicação pelo painel ficam nas etapas seguintes.
+
+A migração mantém os links antigos. Como a versão inicial não registrava publicação, lojas ativas passam a rascunho e inativas ficam suspensas. Produtos antigos sem imagem aparecem no painel para correção. A referência vem de uma sequência do PostgreSQL, com unicidade por loja. Preserve as funções e os gatilhos SQL nas próximas migrações. Ao reservar uma nova rota, confira links existentes e atualize a validação do endereço e a proteção no banco.
 
 ## Plano de execução
 
@@ -157,7 +159,8 @@ Isso iniciará:
 
 ### 4. Executar Migrações e Seed do Prisma
 ```bash
-pnpm db:migrate
+pnpm db:generate
+pnpm db:migrate:deploy
 pnpm db:seed
 ```
 
@@ -170,6 +173,8 @@ Acesse [http://localhost:3000](http://localhost:3000) no navegador.
 ---
 
 ## 🧪 Testes e Qualidade de Código
+
+Prepare um PostgreSQL isolado com nome terminado em `_test`. Configure `TEST_DATABASE_URL` no terminal e aponte temporariamente `DATABASE_URL` para o mesmo banco ao executar `pnpm db:migrate:deploy` e `pnpm db:seed`. Restaure `DATABASE_URL` antes de iniciar o app. O Playwright usa a porta 3101 e exige Chromium instalado com `pnpm exec playwright install chromium`.
 
 - **Typecheck:**
   ```bash
