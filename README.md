@@ -2,7 +2,7 @@
 
 Plataforma web para lojistas criarem e administrarem seu catálogo digital próprio, permitindo que visitantes montem carrinhos sem login e encaminhem pedidos organizados diretamente pelo WhatsApp.
 
-**Estado atual** — A etapa 1 está implementada. A entrada leva ao cadastro ou ao painel, onde o lojista ajusta o endereço e a disposição do rascunho. O perfil privado nasce vazio. A coleta dos dados, a confirmação de e-mail e a publicação pelo painel ficam nas etapas seguintes.
+**Estado atual** — As fases 1 e 2 permitem conhecer a oferta, simular um pedido, criar a loja em rascunho, confirmar o e-mail, corrigir os dados privados, alterar o e-mail e recuperar a senha. O painel permite ajustar endereço e disposição da vitrine. Upload, publicação pelo painel, pedidos reais, métricas e cobrança continuam nas etapas seguintes.
 
 A migração mantém os links antigos. Como a versão inicial não registrava publicação, lojas ativas passam a rascunho e inativas ficam suspensas. Produtos antigos sem imagem aparecem no painel para correção. A referência vem de uma sequência do PostgreSQL, com unicidade por loja. Preserve as funções e os gatilhos SQL nas próximas migrações. Ao reservar uma nova rota, confira links existentes e atualize a validação do endereço e a proteção no banco.
 
@@ -56,7 +56,7 @@ O lojista cria e administra uma loja. O cliente visita o catálogo, monta o pedi
 
 - Exibir por período as sessões com visita, adição ao carrinho e clique final para WhatsApp. Calcular a conversão dividindo sessões com visita e clique pelas sessões com visita da mesma loja no período. Contar cada sessão uma vez e mostrar “Sem visitas” quando o denominador for zero. Excluir prévias e testes do painel.
 - Iniciar os 30 dias na primeira publicação, sem reiniciar ao republicar. Exibir vencimento e avisar antes do fim. Proposta para o piloto: confirmar a assinatura manualmente e pausar a vitrine ao vencer, preservando o painel e os dados para reativação.
-- A mensalidade inicial está em avaliação entre R$ 29 e R$ 39 por loja. Definir o valor e as condições antes de divulgar a oferta. Novos planos podem acompanhar funções futuras.
+- A mensalidade aprovada é de R$ 39 por loja após o teste. Planejar um código de desconto de três meses para novos lojistas prospectados pelo responsável. Percentual, elegibilidade e resgate ainda precisam ser definidos. Não há cupom público nem cobrança automatizada nesta versão.
 
 **Aceite** — Abrir a revisão não aumenta os cliques. Repetir um clique na mesma sessão não aumenta a taxa. Testar vencimento e reativação com o mesmo link.
 
@@ -149,11 +149,15 @@ Copie o arquivo de exemplo e ajuste se necessário:
 cp .env.example .env
 ```
 
+Configure `AUTH_URL` com a origem do app. Gere dois valores independentes para `AUTH_SECRET` e `PROFILE_KEY` com 32 bytes aleatórios cada, codificados em hexadecimal. Use um gerenciador de segredos em produção. Não substitua a chave de perfil em uso sem recifrar os registros.
+
 ### 3. Subir os serviços com Docker
 ```bash
 docker compose up -d
 ```
-Isso iniciará:
+O ambiente local inclui
+
+- **Mailpit** em [localhost:8026](http://localhost:8026), com SMTP local na porta 1026. Use apenas dados fictícios.
 - **PostgreSQL 16**: `localhost:5436` (banco: `easycatalago_dev`)
 - **MinIO Object Storage**: `localhost:9000` (Console web: `localhost:9001`)
 
@@ -171,6 +175,40 @@ pnpm dev
 Acesse [http://localhost:3000](http://localhost:3000) no navegador.
 
 ---
+
+## Fase 2 · Operação e revisão
+
+### Cadastro e privacidade
+
+O cadastro valida nome, acesso, CPF e endereço no servidor. Os dígitos verificadores detectam erros de digitação. A validação não comprova identidade. A criação de usuário, perfil, loja e configurações usa uma transação. O e-mail sai após o commit. Falha no envio mantém a loja e permite reenvio no painel.
+
+CPF e endereço novos são cifrados juntos com AES-256-GCM, nonce aleatório e ID do titular autenticado como dado associado. Nome e e-mail ficam na tabela de usuários. O perfil legado continua legível e os campos antigos são limpos quando o titular salva os dados. Verifique se há valores legados em texto claro antes de habilitar o piloto. Nunca copie dados reais para testes.
+
+### Links, sessões e retenção
+
+| Ação | Prazo | Efeito |
+| --- | --- | --- |
+| Confirmar cadastro | 24 horas | Libera o requisito de e-mail da publicação |
+| Alterar e-mail | 24 horas | Exige a senha atual e confirmação no destino antes de trocar o acesso |
+| Redefinir senha | 30 minutos | Exige confirmação da nova senha e segue as regras do cadastro |
+
+Um novo envio por conta e finalidade é permitido após 60 segundos. O novo link substitui o anterior. O segredo viaja no fragmento do link, é entregue ao servidor ao confirmar e fica no banco apenas como hash SHA-256. O consumo é transacional. Trocar e-mail ou senha invalida links e sessões anteriores. A recuperação responde de forma genérica mesmo sem conta correspondente.
+
+O consumo remove o link. Envios também limpam os registros expirados há mais de um minuto. Sem tráfego, esses registros podem permanecer no banco. Antes do piloto, agende limpeza diária de links expirados, aprove a política de retenção e exclusão de contas e backups e configure limites de requisições na infraestrutura. O perfil acompanha a conta e é excluído em cascata. Não há exclusão automática por inatividade. Restrinja o acesso a backups, proteja a chave separadamente e teste a restauração.
+
+### Entrega e reversão
+
+Use Mailpit somente no desenvolvimento. Para entrega real, configure SMTP autenticado com `SMTP_HOST`, `SMTP_PORT` (465 com TLS ou 587 com STARTTLS), `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` e `AUTH_URL` em HTTPS. Valide o domínio remetente e a entrega em caixas externas antes do piloto. Desative rastreamento de cliques, logs de corpos e captura de dados privados em ferramentas de observabilidade.
+
+Faça backup do banco e teste a migração incremental em cópia. Gere o cliente Prisma e aplique as migrações antes de iniciar o app. Para reverter, preserve as gravações posteriores e restaure banco, versão e chave correspondentes em conjunto. O código da fase 1 não interpreta perfis cifrados nem revoga sessões por versão.
+
+### Revisão manual
+
+1. Na entrada, altere quantidades e confira a mensagem. O exemplo não envia pedidos.
+2. Crie uma loja com dados fictícios. Corrija um CPF inválido, marque Sem número e conclua o cadastro.
+3. Altere o endereço da vitrine ainda em rascunho. Abra o e-mail no Mailpit e confirme. Tente reutilizar o link.
+4. Corrija o perfil, peça troca de e-mail e confirme na nova caixa. Entre novamente e teste a recuperação de senha.
+5. Repita com outra conta. Cada sessão deve ver apenas seu perfil e sua loja. O endereço público do rascunho deve permanecer indisponível.
 
 ## 🧪 Testes e Qualidade de Código
 
