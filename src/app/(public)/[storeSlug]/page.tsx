@@ -26,14 +26,13 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
   })
   if (!items.length) notFound()
   const grid = store.settings?.layout !== 'LIST'
-  return <main className="mx-auto max-w-5xl p-5 sm:p-10 break-words">
-    <h1 className="text-3xl font-bold mb-8">{store.name}</h1>
-    <ul className={grid ? 'grid grid-cols-2 md:grid-cols-4 gap-5' : 'grid gap-5'}>
-      {items.map(item => <li key={item.reference} className={grid ? '' : 'flex items-center gap-5'}>
-        <Image alt={item.name ?? item.reference} width={320} height={320} unoptimized src={item.src}
-          className={'object-cover aspect-square rounded-xl '+(grid ? 'w-full' : 'w-24')}/>
-        <div className="min-w-0 py-2">
-          <p className="text-sm text-gray-600">Ref. {item.reference}</p>
+  return <main className="catalog">
+    <h1>{store.name}</h1>
+    <ul className={grid ? 'tiles' : 'rows'}>
+      {items.map(item => <li key={item.reference}>
+        <Image alt={item.name ?? item.reference} width={320} height={320} unoptimized src={item.src}/>
+        <div>
+          <p>Ref. {item.reference}</p>
           {item.name && <h2>{item.name}</h2>}
           <strong>{item.price === null ? 'Sob consulta' : item.price.toNumber().toLocaleString('pt-BR',{style:'currency', currency:'BRL'})}</strong>
         </div>
