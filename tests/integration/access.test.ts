@@ -1,0 +1,78 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { randomUUID } from 'node:crypto'
+import { prisma } from '@/lib/db/prisma'
+import { profileSchema } from '@/lib/validations/profile'
+import { issue, consume } from '@/modules/auth/services/links'
+import { open } from '@/modules/auth/services/profile'
+import { registerUserAction } from '@/modules/auth/actions/register.user'
+import { updateProfile } from '@/app/admin/account'
+import { profile } from '../profile'
+
+const mocks = vi.hoisted(()=>({ auth:vi.fn(), send:vi.fn() }))
+vi.mock('@/auth',()=>({auth:mocks.auth}))
+vi.mock('next/cache',()=>({revalidatePath:vi.fn()}))
+vi.mock('@/modules/auth/services/mail',()=>({sendLink:mocks.send}))
+
+const emails:string[] = []
+function form() {
+  const email = randomUUID()+'@example.com'
+  emails.push(email)
+  const data = new FormData()
+  for (const [k,v] of Object.entries({...profile,email,name:'Pessoa Teste',storeName:randomUUID(),
+    password:'Exemplo@123',confirmPassword:'Exemplo@123'})) data.set(k,String(v))
+  return {email,data}
+}
+const create = (data:FormData)=>registerUserAction({status:'idle',message:''},data)
+afterEach(async()=>{
+  vi.resetAllMocks()
+  await prisma.user.deleteMany({where:{email:{in:emails.splice(0)}}})
+})
+
+it('rejeita CPF inválido e exige número ou indicação explícita',()=>{
+  for (const cpf of ['12345678900','11111111111','529x98224725','52998224724']) {
+    expect(profileSchema.safeParse({...profile,cpf}).success).toBe(false)
+  }
+  expect(profileSchema.safeParse({...profile,noNumber:false}).success).toBe(false)
+  expect(profileSchema.safeParse({...profile,number:'12'}).success).toBe(false)
+  expect(profileSchema.safeParse({...profile,number:'12',noNumber:false}).success).toBe(true)
+})
+
+it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',async()=>{
+  const {email,data} = form()
+  mocks.send.mockRejectedValueOnce(new Error())
+  expect((await create(data)).status).toBe('success')
+  expect((await create(data)).status).toBe('error')
+  const {id} = await prisma.user.findUniqueOrThrow({where:{email}})
+  expect(await prisma.store.count({where:{ownerId:id}})).toBe(1)
+  const request = ()=>issue(id,'VERIFY',email,0)
+  const token = ()=>mocks.send.mock.lastCall![2] as string
+  expect(await consume(token())).toBe(false)
+  expect(await request()).toBe('wait')
+  const expire = ()=>prisma.accountLink.updateMany({where:{userId:id},
+    data:{createdAt:new Date(0),expiresAt:new Date(1)}})
+  await expire()
+  expect((await Promise.all([request(),request()])).sort()).toEqual(['sent','wait'])
+  const old = token()
+  await expire()
+  expect(await consume(old)).toBe(false)
+  expect(await request()).toBe('sent')
+  expect(await consume(old)).toBe(false)
+  expect(await consume(token(),'Senha@123')).toBe(false)
+  expect((await prisma.accountLink.findFirstOrThrow({where:{userId:id}})).digest).not.toBe(token())
+  expect((await Promise.all([consume(token()),consume(token())])).sort()).toEqual([false,true])
+},15000)
+
+it('ignora ID de outro lojista e protege o conteúdo cifrado',async()=>{
+  const a = form(), b = form()
+  await Promise.all([create(a.data),create(b.data)])
+  const get = (email:string)=>prisma.user.findUniqueOrThrow({where:{email},include:{profile:true}})
+  const self = await get(a.email), other = await get(b.email)
+  expect(self.profile?.cpf).toBeNull()
+  expect(()=>open({...self.profile!,userId:other.id})).toThrow()
+  mocks.auth.mockResolvedValue({user:{id:self.id}})
+  a.data.set('userId',other.id)
+  a.data.set('city','Recife')
+  await updateProfile({message:''},a.data)
+  expect(open((await get(a.email)).profile).city).toBe('Recife')
+  expect(open((await get(b.email)).profile).city).toBe(profile.city)
+},15000)
