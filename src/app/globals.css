@@ -43,7 +43,7 @@ body { line-height:1.5; margin:0; font-family:"Segoe UI",system-ui,sans-serif }
 .field { flex:1; min-width:0 }
 .platform label, .platform legend { display:block; font-weight:620; font-size:.91rem; margin-bottom:6px }
 .input { position:relative; display:flex; align-items:center }
-.platform input:not([type=radio]) { width:100%; padding:12px 14px; border:1px solid #879699; border-radius:10px; min-width:0; background:white }
+.platform input:not([type=radio],[type=checkbox]), .platform select { width:100%; padding:12px 14px; border:1px solid #879699; border-radius:10px; min-width:0; background:white }
 .platform input::placeholder { color:#647479 }
 .platform input[aria-invalid=true] { border-color:#a33323 }
 .platform #password { padding-right:44px }
@@ -63,3 +63,15 @@ body { line-height:1.5; margin:0; font-family:"Segoe UI",system-ui,sans-serif }
   .access section { padding:32px 6% }
 }
 @media(max-width:510px) { .sheet .pair { flex-direction:column } }
+
+.platform select { font:inherit; color:inherit }
+.platform fieldset { min-width:0 }
+.platform [hidden] { display:none }
+.fields { display:grid; gap:16px; min-width:0; grid-template-columns:minmax(0,1fr) }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.platform .check { display:flex; align-items:center; gap:6px; margin:24px 0 0; cursor:pointer }
+.check input { width:20px; height:20px; accent-color:var(--petrol) }
+.platform input:disabled { opacity:.55 }
+.platform .step { color:var(--petrol); font-weight:650; margin:0 0 12px }
+.platform h1:focus { outline:none }
+@media(max-width:365px) { .columns { grid-template-columns:1fr } .platform .check { margin:0 } }
