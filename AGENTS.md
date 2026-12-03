@@ -35,3 +35,4 @@ Consulte o [plano de execução](README.md#plano-de-execução) ao implementar f
 - Para mudanças de código, execute `pnpm lint`, `pnpm typecheck` e os testes afetados. Verifique fluxos de interface pelo navegador em celular e desktop. Antes de publicar, execute também `pnpm build` e os testes de ponta a ponta pertinentes. Informe verificações pendentes.
 
 - Use a [skill Git](.agents/skills/git-easy-catalogo/SKILL.md) em toda tarefa. Parta de develop atualizada e faça commits pequenos com assunto tipo(escopo): descrição de até 72 caracteres.
+- Documente mudanças e verificações em cada PR. Use Rebase and merge para develop e Create a merge commit para entregas de develop a main.
