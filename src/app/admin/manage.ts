@@ -1,0 +1,153 @@
+'use server'
+
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
+import { currentShop } from './current'
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import type { Prisma } from '@prisma/client'
+import { auth } from '@/auth'
+import { prisma } from '@/lib/db/prisma'
+import { amount, palette } from '@/lib/catalog'
+import { include, validPhone, view } from '@/lib/shop'
+import { image, InputError } from '@/lib/storage/images'
+
+type Tx = Prisma.TransactionClient
+export type Result = {ok:boolean;message:string;reference?:string}
+const text = z.string().trim().max(120,'Use até 120 caracteres.')
+const long = z.string().trim().max(600,'Use até 600 caracteres.')
+const id = z.string().min(1).max(128)
+const day = 86400000
+
+async function change(run:(tx:Tx,storeId:string)=>Promise<string|void>, message:string):Promise<Result> {
+  const owner = (await auth())?.user?.id
+  if (!owner) redirect('/login')
+  try {
+    const reference = await prisma.$transaction(async tx=>{
+      const [store] = await tx.$queryRaw<{id:string}[]>`SELECT id FROM stores WHERE "ownerId"=${owner} FOR UPDATE`
+      if (!store) throw new InputError('Loja indisponível.')
+      return run(tx,store.id)
+    },{timeout:15000})
+    revalidatePath('/admin','layout')
+    return {ok:true,message,reference:reference||undefined}
+  } catch(e) {
+    return {ok:false,message:e instanceof InputError?e.message:e instanceof z.ZodError?
+      e.issues[0]?.message??'Confira os campos.':'Não foi possível salvar. Atualize a página e tente novamente.'}
+  }
+}
+
+export async function reserve() {
+  return change(async(tx,storeId)=>{
+    await tx.reservation.deleteMany({where:{storeId,createdAt:{lt:new Date(Date.now()-day)}}})
+    return (await tx.reservation.create({data:{storeId}})).reference
+  },'Referência reservada.')
+}
+
+async function replace(tx:Tx,storeId:string,form:FormData,field:string,old?:string|null) {
+  const file = await image(form.get(field),storeId)
+  if (!file && !form.has('remove-'+field)) return old ?? null
+  if (file) await tx.asset.create({data:file,select:{key:true}})
+  if (old) await tx.asset.deleteMany({where:{storeId,key:old}})
+  return file?.key??null
+}
+
+export async function product(form:FormData) {
+  return change(async(tx,storeId)=>{
+    const reference = id.parse(form.get('reference'))
+    const existing = form.get('id')
+    const old = existing ? await tx.product.findFirstOrThrow({where:{storeId,id:id.parse(existing),reference}}) : null
+    if (!old) {
+      const used = await tx.reservation.deleteMany({where:{storeId,reference,createdAt:{gt:new Date(Date.now()-day)}}})
+      if (!used.count) throw new InputError('Reserva vencida ou utilizada. Abra um novo produto.')
+    }
+    const categoryId = text.parse(form.get('categoryId')??'')||null
+    if (categoryId) await tx.category.findFirstOrThrow({where:{id:categoryId,storeId,status:'ACTIVE'}})
+    const imageKey = await replace(tx,storeId,form,'photo',old?.imageKey)
+    if (!imageKey) throw new InputError('Adicione uma foto do produto.')
+    const data = {categoryId,imageKey,price:amount.parse(form.get('price')??''),
+      name:text.parse(form.get('name')??'')||null,description:long.parse(form.get('description')??'')||null,
+      includeDescription:form.has('includeDescription')}
+    if (old) await tx.product.update({where:{id:old.id,storeId},data})
+    else {
+      const last = await tx.product.aggregate({where:{storeId},_max:{position:true}})
+      await tx.product.create({data:{storeId,reference,...data,position:(last._max.position??-1)+1}})
+    }
+  },'Produto salvo.')
+}
+
+export async function category(form:FormData) {
+  return change(async(tx,storeId)=>{
+    const name = text.min(1,'Informe o nome.').parse(form.get('name'))
+    const last = await tx.category.aggregate({where:{storeId},_max:{position:true}})
+    await tx.category.create({data:{storeId,name,slug:randomUUID(),position:(last._max.position??-1)+1}})
+  },'Categoria criada.')
+}
+
+export async function organize(kind:'product'|'category',key:string,operation:string) {
+  return change(async(tx,storeId)=>{
+    const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
+    const isProduct = z.enum(['product','category']).parse(kind)==='product'
+    const list = isProduct ? store.products : store.categories.filter(c=>c.status==='ACTIVE')
+    const index = list.findIndex(row=>row.id===key)
+    if (index<0) throw new InputError('Item indisponível.')
+    const where = {storeId,id:key}
+    if (operation==='remove' && !isProduct) {
+      await tx.category.delete({where})
+    } else if (isProduct && ['hide','show'].includes(operation)) {
+      const {visible,pieces} = view(store)
+      if (operation==='show' && !pieces[index]?.image) throw new InputError('Adicione uma imagem antes de exibir.')
+      if (operation==='hide' && store.publication==='PUBLISHED' && !visible.some(p=>p.id!==key))
+        throw new InputError('Pause a vitrine ou adicione outra peça antes de ocultar a última.')
+      await tx.product.update({where,data:{status:operation==='hide'?'INACTIVE':'ACTIVE'}})
+    } else {
+      const next = index + (z.enum(['up','down']).parse(operation)==='up'?-1:1)
+      if (!list[next]) return
+      for (const [i,item] of list.entries()) {
+        const position = i===index ? next : i===next ? index : i
+        if (item.position===position) continue
+        const args = {where:{storeId,id:item.id},data:{position}}
+        if (isProduct) await tx.product.update(args)
+        else await tx.category.update(args)
+      }
+    }
+  },'Alteração salva.')
+}
+
+export async function contact(form:FormData) {
+  return change(async(tx,storeId)=>{
+    const whatsappNumber = text.parse(form.get('whatsappNumber')).replace(/^\+/,'').replace(/[ ()-]/g,'')
+    if (!validPhone(whatsappNumber)) throw new InputError('Confira o número completo com DDI e DDD.')
+    await tx.storeSettings.update({where:{storeId},data:{whatsappNumber,
+      whatsappGreeting:long.parse(form.get('whatsappGreeting')),whatsappClosing:long.parse(form.get('whatsappClosing'))}})
+  },'WhatsApp salvo.')
+}
+
+export async function appearance(form:FormData) {
+  return change(async(tx,storeId)=>{
+    const colors = palette.parse(Object.fromEntries(form))
+    const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
+    const logoKey = await replace(tx,storeId,form,'logo',store.logoKey)
+    const heroImageKey = await replace(tx,storeId,form,'banner',store.settings?.heroImageKey)
+    await tx.store.update({where:{id:storeId},data:{logoKey,settings:{update:{
+      ...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero:true,heroImageKey,
+      heroTitle:text.parse(form.get('heroTitle')),heroDescription:long.parse(form.get('heroDescription')),
+    }}}})
+  },'Aparência aplicada.')
+}
+
+export async function publish(active:boolean,slug:string) {
+  return change(async(tx,storeId)=>{
+    const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
+    if (store.slug!==slug || store.publication==='SUSPENDED') throw new InputError('Confira o endereço e o estado da loja.')
+    if (z.boolean().parse(active) && !view(store).ready) throw new InputError('Conclua as três etapas antes de publicar.')
+    await tx.store.update({where:{id:storeId},data:{publication:active?'PUBLISHED':'DRAFT'}})
+  },active?'Vitrine publicada.':'Vitrine pausada.')
+}
+
+export async function testContact(expected:string) {
+  const number = (await currentShop()).settings?.whatsappNumber
+  if (!number || number!==expected || !validPhone(number))
+    return {ok:false,message:'O número mudou. Atualize a página e confira antes de testar.'}
+  return {ok:true,message:'Abrindo WhatsApp.',url:buildWhatsAppUrl(number,'Teste de contato da minha loja.')}
+}

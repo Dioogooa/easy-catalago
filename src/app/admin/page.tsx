@@ -1,42 +1,51 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import { CheckCircle2, Circle, ChevronRight, Plus, Link2 } from 'lucide-react'
 import { Verification } from './account-forms'
-import { redirect, notFound } from 'next/navigation'
-import { auth, signOut } from '@/auth'
 import { prisma } from '@/lib/db/prisma'
-import { Brand } from '../brand'
+import { view } from '@/lib/shop'
 import { Editor } from './editor'
-import './panel.css'
+import { currentShop } from './current'
+import { Publication } from './controls'
 
-export const metadata = { title: 'Minha loja' }
+export const metadata = {title:'Minha loja'}
 
 export default async function Panel() {
-  const ownerId = (await auth())?.user?.id
-  if (!ownerId) redirect('/login')
-  const store = await prisma.store.findUnique({
-    where: { ownerId },
-    include: { owner: { select: { emailVerified:true, links: {
-      where:{ kind:'VERIFY', expiresAt:{gt:new Date()} }, select:{kind:true},
-    } } }, settings: true, products: { where: { imageKey: null }, select: { reference: true, name: true } } },
-  })
-  if (!store) notFound()
-  const status = { DRAFT:'Rascunho', PUBLISHED:'Publicada', SUSPENDED:'Suspensa' }
-  return <div className="platform panel">
-    <header><Brand/><Link href='/admin/perfil'>Meu perfil</Link><form action={async () => { 'use server'; await signOut({ redirectTo:'/login' }) }}>
-      <button className="text-button">Sair</button>
-    </form></header>
-    <main>
-      <span className="badge">{status[store.publication]}</span>
-      <h1>{store.name}</h1>
-      <p>Endereço reservado <strong>/{store.slug}</strong></p>
-      {!store.owner.emailVerified && <Verification active={!!store.owner.links.length}/>}
-      {store.publication === 'DRAFT' && !store.firstPublishedAt && <section>
-        <h2>Configurações da vitrine</h2>
-        <Editor initial={store.slug} layout={store.settings?.layout ?? 'GRID'}/>
-      </section>}
-      {store.products.length > 0 && <section><h2>Produtos sem imagem</h2>
-        <p>Estes itens ficam ocultos até receberem uma imagem.</p>
-        <ul>{store.products.map(p => <li key={p.reference}>{p.reference} {p.name}</li>)}</ul>
-      </section>}
-    </main>
-  </div>
+  const store = await currentShop()
+  const {verified,connected,visible,pieces,ready} = view(store)
+  const sent = !verified && await prisma.accountLink.count({where:{userId:store.ownerId,kind:'VERIFY',expiresAt:{gt:new Date()}}})
+  const live = store.publication==='PUBLISHED'
+  const suspended = store.publication==='SUSPENDED'
+  const steps = [
+    [verified,verified?'E-mail confirmado':'Confirmar e-mail',verified?'/admin/perfil':'#confirmacao'],
+    [connected,connected?'WhatsApp configurado':'Configurar WhatsApp','/admin/whatsapp'],
+    [!!visible.length,visible.length?'Produto com foto':'Adicionar produto com foto','/admin/produtos'],
+  ] as const
+  const count = steps.filter(([ok])=>ok).length
+  return <main>
+    <div className="heading"><h1>Minha loja</h1><Link href="/admin/produtos" className="outline"><Plus/> Gerenciar produtos</Link></div>
+    <div className="shop-card">
+      <div><span className="badge">{live?'Publicada':suspended?'Suspensa':store.firstPublishedAt?'Pausada':'Rascunho'}</span>
+        <h2>{store.name}</h2><div><Link2/> /{store.slug}</div></div>
+      <Image src="/vila.svg" width={310} height={201} alt=""/>
+    </div>
+    <div className="split">
+      <section>
+        <div className="heading"><h2>{live?'Vitrine no ar':'Publicação'}</h2><strong>{count} de 3</strong></div>
+        <progress aria-label="Requisitos concluídos" max={3} value={count}/>
+        {steps.map(([ok,title,url])=><Link className="step-link" key={title} href={url}>
+          {ok?<CheckCircle2/>:<Circle/>}{title}<ChevronRight/></Link>)}
+        {!store.firstPublishedAt && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
+        <Publication slug={store.slug} live={live} ready={ready} suspended={suspended}/>
+      </section>
+      <section><h2>Configurações da vitrine</h2>
+        {!suspended&&!store.firstPublishedAt ? <Editor initial={store.slug} layout={store.settings?.layout??'GRID'}/> :
+          <p>Endereço reservado <strong>/{store.slug}</strong></p>}
+        <Link className="step-link" href="/admin/aparencia">Personalizar aparência <ChevronRight/></Link>
+      </section>
+    </div>
+    {!verified && <div id="confirmacao"><Verification active={!!sent}/></div>}
+    {pieces.some(p=>!p.image) && <section><h2>Produtos sem imagem</h2>
+      <p>Estes itens ficam ocultos até receberem uma imagem.</p><Link href="/admin/produtos">Corrigir nos produtos</Link></section>}
+  </main>
 }
