@@ -47,6 +47,14 @@ export function Publication({slug,live,ready,suspended}:{slug:string;live:boolea
   </div>
 }
 
+export function uploadData(form:HTMLFormElement) {
+  const data = new FormData(form)
+  for (const field of form.querySelectorAll<HTMLInputElement>('input[type=file]')) {
+    if (!field.files?.length) data.delete(field.name)
+  }
+  return data
+}
+
 export function Upload({name,label,url,update,optional=false}:{
   name:string;label:string;url:string|null;update:(url:string|null)=>void;optional?:boolean
 }) {
@@ -56,7 +64,7 @@ export function Upload({name,label,url,update,optional=false}:{
     <label htmlFor={name}>{label}</label>
     <div className="upload">
       {url?<Image src={url} unoptimized alt="" width={76} height={76}/>:<ImagePlus/>}
-      <div><input type="file" name={name} id={name} required={!optional&&!url} accept="image/jpeg,image/png,image/webp"
+      <div><span className="file-button">{url?"Trocar imagem":"Escolher imagem"}<input type="file" name={name} id={name} required={!optional&&!url} accept="image/jpeg,image/png,image/webp"
         onChange={e=>{
           const file = e.target.files?.[0]
           if (!file) return
@@ -65,7 +73,7 @@ export function Upload({name,label,url,update,optional=false}:{
           set(message)
           e.target.setCustomValidity(message)
           if (!invalid) update(URL.createObjectURL(file))
-        }}/><small>JPG, PNG ou WebP · até 5 MB</small></div>
+        }}/></span><small>JPG, PNG ou WebP · até 5 MB</small></div>
     </div>
     {optional && (url||error) && <button type="button" className="text-button" onClick={e=>{
       const input = e.currentTarget.parentElement!.querySelector('input')!

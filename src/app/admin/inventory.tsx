@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, EyeOff, Eye, 
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { category, organize, product, reserve } from './manage'
-import { Upload, useTask } from './controls'
+import { Upload, uploadData, useTask } from './controls'
 
 function Sort({i,length,run}:{i:number;length:number;run:(op:string)=>void}) {
   return <>
@@ -51,9 +51,9 @@ function ProductForm({initial,categories,contact,close}:Options & {initial:Piece
     <h1>{p.id?'Editar produto':'Novo produto'}</h1>
     <p>Só a foto é obrigatória. A referência identifica a peça no pedido.</p>
     <div className="split">
-      <section><form onSubmit={e=>{
+      <section><form id="piece" onSubmit={e=>{
         e.preventDefault()
-        const data = new FormData(e.currentTarget)
+        const data = uploadData(e.currentTarget)
         run(()=>product(data),()=>close(true))
       }}>
         <input type="hidden" name="reference" value={p.reference}/>
@@ -69,11 +69,11 @@ function ProductForm({initial,categories,contact,close}:Options & {initial:Piece
           onChange={e=>set({...p,description:e.target.value})}/></label>
         <label className="check"><input type="checkbox" name="includeDescription" checked={p.includeDescription}
           onChange={e=>set({...p,includeDescription:e.target.checked})}/> Incluir descrição na mensagem</label>
-        {notice}
-        <button className="primary" disabled={busy}>Salvar produto</button>
       </form></section>
       <section className="sticky"><h2>Prévia do pedido</h2><p>WhatsApp · 1 unidade</p>
         <div className="bubble">{preview(contact,orderItem({...p,price:price.data??null}))}</div>
+        {notice}
+        <button form="piece" className="primary wide" disabled={busy}>Salvar produto</button>
       </section>
     </div>
   </main>

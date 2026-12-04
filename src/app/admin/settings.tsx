@@ -5,7 +5,7 @@ import { ExternalLink, Check } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
 import { orderItem, preview } from '@/lib/whatsapp'
-import { Upload, useTask } from './controls'
+import { Upload, uploadData, useTask } from './controls'
 import { appearance, contact, testContact } from './manage'
 
 const sample:Piece = {id:'demo',categoryId:null,name:'Peça de exemplo',reference:'P1001',
@@ -25,7 +25,7 @@ export function Appearance({initial,name,pieces,categories,info}:{
     <div className="split">
       <section><form id="appearance" onSubmit={e=>{
         e.preventDefault()
-        const data = new FormData(e.currentTarget)
+        const data = uploadData(e.currentTarget)
         run(()=>appearance(data))
       }}>
         <label>Exibição<select name="layout" value={theme.layout} onChange={e=>set({...theme,layout:e.target.value})}>
