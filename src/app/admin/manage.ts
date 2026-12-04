@@ -1,5 +1,6 @@
 'use server'
 
+import { subscription } from '@/lib/subscription'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import { currentShop } from './current'
 import { randomUUID } from 'node:crypto'
@@ -140,6 +141,7 @@ export async function publish(active:boolean,slug:string) {
   return change(async(tx,storeId)=>{
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
     if (store.slug!==slug || store.publication==='SUSPENDED') throw new InputError('Confira o endereço e o estado da loja.')
+    if (active && subscription(store).expired) throw new InputError('Confirme a assinatura para publicar.')
     if (z.boolean().parse(active) && !view(store).ready) throw new InputError('Conclua as três etapas antes de publicar.')
     await tx.store.update({where:{id:storeId},data:{publication:active?'PUBLISHED':'DRAFT'}})
   },active?'Vitrine publicada.':'Vitrine pausada.')
