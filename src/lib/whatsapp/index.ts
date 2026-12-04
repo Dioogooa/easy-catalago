@@ -30,21 +30,33 @@ export function preview(contact:Contact,item:WhatsAppItem) {
     closing:contact.whatsappClosing,items:[item]})
 }
 
+export function itemLabel(item: Pick<WhatsAppItem, 'reference' | 'name'>) {
+  const name = item.name?.trim()
+  if (!item.reference) return name ?? 'Produto'
+  return name ? name + ' · #' + item.reference : 'Produto #' + item.reference
+}
+
+export function summary(items: WhatsAppItem[]) {
+  const known = items.filter(item => item.price !== null)
+  if (!known.length) return ''
+  const cents = known.reduce((sum, item) => sum + Math.round(item.price! * 100) * item.quantity, 0)
+  return (known.length === items.length ? 'Total estimado: ' : 'Subtotal dos itens com preço: ') + currency(cents / 100)
+}
+
 export function buildWhatsAppMessage({greeting,items,observation,closing}:WhatsAppMessageOptions) {
-  let cents = 0, known = 0
+  let known = 0
   const lines = items.map(item=>{
-    const label = [item.reference,item.name?.trim()].filter(Boolean).join(' · ')
+    const label = itemLabel(item)
     let price = 'Preço a consultar'
     if (item.price !== null) {
       known++
       const value = Math.round(item.price*100)*item.quantity
-      cents += value
       price = currency(value/100)
     }
     return [item.quantity+'x — '+label+' · '+price,item.description?.trim()].filter(Boolean).join('\n')
   })
   return [greeting?.trim(),lines.join('\n'),observation?.trim() && 'Observação: '+observation.trim(),
-    known ? (known===items.length?'Total estimado: ':'Subtotal dos itens com preço: ')+currency(cents/100) : '',
+    summary(items),
     known<items.length?'Pode confirmar os valores pendentes?':'',closing?.trim()].filter(Boolean).join('\n\n')
 }
 
