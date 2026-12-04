@@ -2,7 +2,7 @@
 
 Plataforma web para lojistas criarem e administrarem seu catálogo digital próprio, permitindo que visitantes montem carrinhos sem login e encaminhem pedidos organizados diretamente pelo WhatsApp.
 
-**Estado atual** — As fases 1 e 2 permitem conhecer a oferta, simular um pedido, criar a loja em rascunho, confirmar o e-mail, corrigir os dados privados, alterar o e-mail e recuperar a senha. O painel permite ajustar endereço e disposição da vitrine. Upload, publicação pelo painel, pedidos reais, métricas e cobrança continuam nas etapas seguintes.
+**Estado atual** — As fases 1 a 3 permitem conhecer a oferta, simular um pedido, criar a loja em rascunho, confirmar o e-mail, corrigir os dados privados, alterar o e-mail e recuperar a senha. O painel permite cadastrar e ordenar peças e categorias, configurar o WhatsApp, personalizar, publicar e pausar a vitrine. O cliente pode consultar as peças e a prévia individual. Carrinho, envio de pedidos, métricas e cobrança continuam nas etapas seguintes.
 
 A migração mantém os links antigos. Como a versão inicial não registrava publicação, lojas ativas passam a rascunho e inativas ficam suspensas. Produtos antigos sem imagem aparecem no painel para correção. A referência vem de uma sequência do PostgreSQL, com unicidade por loja. Preserve as funções e os gatilhos SQL nas próximas migrações. Ao reservar uma nova rota, confira links existentes e atualize a validação do endereço e a proteção no banco.
 
@@ -110,12 +110,12 @@ EasyCatalago/
 │   ├── lib/
 │   │   ├── auth/           # Configurações de autenticação
 │   │   ├── db/             # Prisma client singleton
-│   │   ├── storage/        # Abstração de Object Storage (MinIO / S3)
+│   │   ├── storage/        # Validação de fotos e contrato para armazenamento externo
 │   │   ├── validations/    # Schemas Zod compartilhados
 │   │   └── whatsapp/       # Gerador de links e mensagens do WhatsApp
 │   ├── modules/            # Módulos de domínio de negócio isolados
 │   ├── types/              # Tipos TypeScript compartilhados
-│   └── middleware.ts       # Proteção de rotas e proxy
+│   └── auth.ts             # Sessão verificada nas páginas e ações privadas
 ├── tests/
 │   ├── unit/               # Testes unitários (Vitest)
 │   ├── integration/        # Testes de integração (Vitest)
@@ -209,6 +209,31 @@ Faça backup do banco e teste a migração incremental em cópia. Gere o cliente
 3. Altere o endereço da vitrine ainda em rascunho. Abra o e-mail no Mailpit e confirme. Tente reutilizar o link.
 4. Corrija o perfil, peça troca de e-mail e confirme na nova caixa. Entre novamente e teste a recuperação de senha.
 5. Repita com outra conta. Cada sessão deve ver apenas seu perfil e sua loja. O endereço público do rascunho deve permanecer indisponível.
+
+## Fase 3 · Painel e publicação
+
+### Roteiro do lojista
+
+1. Entre em `/admin` e confira o endereço e os três requisitos. Confirme o e-mail pela mensagem recebida.
+2. Em Produtos, abra Novo produto. Confira a referência reservada e selecione uma foto. Nome, preço, descrição e categoria são opcionais. O preço aceita ponto ou vírgula decimal sem separador de milhar. Zero é exibido como R$ 0,00. O campo vazio indica consulta.
+3. Confira a mensagem com uma unidade. Marque a opção de incluir a descrição se desejar enviá-la. Salve e use as setas para ordenar. Ocultar retira a peça da vitrine. Remover uma categoria mantém as peças sem categoria.
+4. Configure o WhatsApp com DDI e DDD. A validação verifica a estrutura internacional do número. O botão de teste confere o número salvo e abre uma mensagem de teste sem enviá-la ou registrar métricas. Verifique pessoalmente que a conta pertence à loja.
+5. Em Aparência, escolha grade ou lista, uma paleta ou cores próprias, título, apresentação, logo e banner. O contraste mínimo do destaque e do texto com o fundo é 4,5 para 1. A prévia móvel usa a mesma vitrine pública e as alterações só entram em vigor ao aplicar.
+6. Publique após confirmar o e-mail, salvar o número e ter uma peça ativa com imagem. Copie o link e abra em outra sessão. Pause para retirar a vitrine do ar ou ocultar a última peça. A primeira publicação fixa a data e o endereço mesmo após a pausa. Uma suspensão administrativa impede republicar.
+
+### Dados e imagens
+
+A migração adiciona `assets`, `reservations` e a opção de descrição na mensagem, desativada inicialmente. Mantém preços, referências e links existentes. Uma reserva pertence à loja, vence em 24 horas e é consumida na transação do cadastro. Abrir outro produto limpa reservas vencidas da mesma loja. Cancelamentos podem deixar lacunas na sequência.
+
+As ações derivam a loja da sessão, bloqueiam o registro durante alterações concorrentes e verificam referências e categorias. O banco mantém as proteções da primeira publicação. O formatador compartilhado soma centavos, identifica peças sem nome pela referência e omite a soma quando todos os preços estão pendentes.
+
+Novas imagens ficam em PostgreSQL como WebP. O servidor confere assinatura, MIME, decodificação, tamanho de até 5 MB e limite de 24 megapixels. Sharp corrige orientação, reduz para até 1600 pixels por lado e remove metadados. O limite de 11 MB por ação permite enviar logo e banner juntos. A rota `/api/imagens/[key]` verifica visibilidade e titularidade e impede cache compartilhado. A substituição remove o arquivo anterior na mesma transação. As chaves antigas da própria loja continuam usando o provedor externo quando configurado.
+
+Não é necessário configurar MinIO para os novos uploads. Dimensione banco, tráfego, memória e backups antes do piloto. Verifique limites de corpo do proxy e do provedor, cotas por loja e eventual migração para armazenamento privado de objetos. O controle de acesso de objetos legados depende do provedor externo.
+
+### Implantação e reversão
+
+Faça backup, instale com `pnpm install --frozen-lockfile`, gere o cliente Prisma e aplique `pnpm db:migrate:deploy`. Valide o binário do Sharp na plataforma de destino. Para voltar, preserve alterações posteriores, inclusive imagens, e restaure versão, banco e chave do perfil correspondentes. A fase anterior não serve os novos arquivos.
 
 ## 🧪 Testes e Qualidade de Código
 
