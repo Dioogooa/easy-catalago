@@ -13,7 +13,7 @@ export const slugSchema = z
 // ─── Preço ────────────────────────────────────────────────────
 export const priceSchema = z
   .number()
-  .positive('Preço deve ser maior que zero')
+  .nonnegative('Preço não pode ser negativo')
   .multipleOf(0.01, 'Preço deve ter no máximo 2 casas decimais')
 
 // ─── WhatsApp ─────────────────────────────────────────────────
