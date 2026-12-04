@@ -15,7 +15,7 @@ export default async function Metrics({ searchParams }: { searchParams: Promise<
   const store = await currentShop()
   const requested = (await searchParams).dias
   const days = periods.find(value => String(value) === requested) ?? 30
-  const { visits, carts, clicks, from, to } = await metrics(store.id, days)
+  const { visits, carts, clicks, converted, from, to } = await metrics(store.id, days)
   const percent = (count: number) => visits ? count * 100 / visits : 0
   const rows = [
     [Eye, 'Visita à vitrine', visits],
@@ -36,10 +36,10 @@ export default async function Metrics({ searchParams }: { searchParams: Promise<
     <div className="report">
       <section className="rate">
         <h2>Conversão no WhatsApp</h2>
-        <div className="dial" style={{ '--rate': percent(clicks) + '%' } as React.CSSProperties}>
-          <b>{visits ? format(percent(clicks)) + '%' : '—'}</b>
+        <div className="dial" style={{ '--rate': percent(converted) + '%' } as React.CSSProperties}>
+          <b>{visits ? format(percent(converted)) + '%' : '—'}</b>
         </div>
-        {visits ? <div><b>{format(clicks)} de {format(visits)}</b> sessões com visita tiveram clique no WhatsApp.</div> :
+        {visits ? <div>Sessões com visita e clique no período<br/><b>{format(converted)} de {format(visits)}</b></div> :
           <div><b>Sem visitas</b><br/>Experimente outro período ou compartilhe a vitrine.</div>}
       </section>
       <section className="stages">
@@ -47,7 +47,7 @@ export default async function Metrics({ searchParams }: { searchParams: Promise<
         <p>Cada sessão conta uma vez por ação no período.</p>
         {rows.map(([Icon, label, count]) => <div className="stage" key={label}>
           <Icon/><span>{label}</span><strong>{format(count)}</strong>
-          <div aria-hidden="true"><i style={{ width: percent(count) + '%' }}/></div>
+          <div aria-hidden="true"><i style={{ width: (100 * count / Math.max(1, visits, carts, clicks)) + '%' }}/></div>
         </div>)}
         <small>O clique indica que o cliente escolheu continuar no WhatsApp. A confirmação da venda fica com você.</small>
       </section>
