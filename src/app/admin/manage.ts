@@ -1,5 +1,7 @@
 'use server'
 
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
+import { currentShop } from './current'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { redirect } from 'next/navigation'
@@ -141,4 +143,11 @@ export async function publish(active:boolean,slug:string) {
     if (z.boolean().parse(active) && !view(store).ready) throw new InputError('Conclua as três etapas antes de publicar.')
     await tx.store.update({where:{id:storeId},data:{publication:active?'PUBLISHED':'DRAFT'}})
   },active?'Vitrine publicada.':'Vitrine pausada.')
+}
+
+export async function testContact(expected:string) {
+  const number = (await currentShop()).settings?.whatsappNumber
+  if (!number || number!==expected || !validPhone(number))
+    return {ok:false,message:'O número mudou. Atualize a página e confira antes de testar.'}
+  return {ok:true,message:'Abrindo WhatsApp.',url:buildWhatsAppUrl(number,'Teste de contato da minha loja.')}
 }

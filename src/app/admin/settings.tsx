@@ -1,0 +1,98 @@
+'use client'
+
+import { useState } from 'react'
+import { ExternalLink, Check } from 'lucide-react'
+import { Shopfront } from '../shopfront'
+import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
+import { orderItem, preview } from '@/lib/whatsapp'
+import { Upload, useTask } from './controls'
+import { appearance, contact, testContact } from './manage'
+
+const sample:Piece = {id:'demo',categoryId:null,name:'Peça de exemplo',reference:'P1001',
+  description:null,includeDescription:false,price:null,status:'ACTIVE',image:'/demo.svg'}
+const presets = [
+  ['Maré',fallback],['Cacau',{primaryColor:'#743d36',backgroundColor:'#fff4eb',textColor:'#382b29'}],
+  ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
+] as const
+
+export function Appearance({initial,name,pieces,categories,info}:{
+  initial:Theme;name:string;pieces:Piece[];categories:Category[];info:Contact
+}) {
+  const [theme,set] = useState(initial)
+  const {run,busy,notice} = useTask()
+  const valid = palette.safeParse(theme).success
+  return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
+    <div className="split">
+      <section><form id="appearance" onSubmit={e=>{
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        run(()=>appearance(data))
+      }}>
+        <label>Exibição<select name="layout" value={theme.layout} onChange={e=>set({...theme,layout:e.target.value})}>
+          <option value="GRID">Grade</option><option value="LIST">Lista</option></select></label>
+        <fieldset><legend>Paleta</legend><div className="bar">
+          {presets.map(([name,colors])=>{
+            const selected = Object.entries(colors).every(([key,v])=>theme[key as keyof Theme]===v)
+            return <button type="button" className="outline" key={name} aria-pressed={selected}
+              onClick={()=>set({...theme,...colors})}>
+              <i style={{background:colors.primaryColor}}/>{name}{selected&&<Check/>}
+            </button>
+          })}
+        </div></fieldset>
+        <div className="bar colors">
+          {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
+            <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
+        </div>
+        {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
+        <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
+          onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
+        <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
+          onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
+        <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
+        <Upload optional name="banner" label="Banner" url={theme.banner} update={banner=>set({...theme,banner})}/>
+      </form></section>
+      <section className="sticky"><h2>Prévia no celular</h2>
+        {!pieces.length&&<small>Peça ilustrativa até você adicionar um produto.</small>}
+        <div className="device">
+          <Shopfront mini name={name} theme={theme} pieces={pieces.length?pieces:[sample]} contact={info}
+            categories={categories.filter(c=>pieces.some(p=>p.categoryId===c.id))}/>
+        </div>
+        {notice}
+        <button form="appearance" className="primary wide" disabled={busy||!valid}>Aplicar aparência</button>
+      </section>
+    </div>
+  </main>
+}
+
+export function WhatsApp({initial,piece,connected}:{initial:Contact;piece?:Piece;connected:boolean}) {
+  const [info,set] = useState(initial)
+  const {busy,run,notice} = useTask()
+  const changed = Object.entries(info).some(([key,value])=>initial[key as keyof Contact]!==value)
+  return <main><h1>WhatsApp</h1>
+    <p>Escolha o número que recebe os pedidos e personalize a mensagem.</p>
+    <div className="split">
+      <section><form onSubmit={e=>{
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        run(()=>contact(data),()=>set({whatsappNumber:info.whatsappNumber.replace(/\D/g,''),
+          whatsappGreeting:info.whatsappGreeting.trim(),whatsappClosing:info.whatsappClosing.trim()}))
+      }}>
+        <label>Número com DDI e DDD<input type="tel" name="whatsappNumber" value={info.whatsappNumber} required
+          placeholder="+55 (11) 99999-9999" onChange={e=>set({...info,whatsappNumber:e.target.value})}/></label>
+        {([['whatsappGreeting','Saudação'],['whatsappClosing','Encerramento']] as const).map(([key,label])=>
+          <label key={key}>{label}<textarea name={key} value={info[key]} maxLength={600}
+            onChange={e=>set({...info,[key]:e.target.value})}/></label>)}
+        {notice}<button disabled={busy} className="primary">Salvar WhatsApp</button>
+      </form></section>
+      <section><h2>Prévia da mensagem</h2><div className="bubble">{preview(info,orderItem(piece??sample))}</div>
+        <button className="outline" disabled={busy||changed||!connected} onClick={()=>run(async()=>{
+          const response = await testContact(initial.whatsappNumber)
+          if (response.url) location.assign(response.url)
+          return response
+        })}>
+          Testar número <ExternalLink/></button>
+        <small>Salve para abrir uma conversa de teste. Você decide se envia a mensagem.</small>
+      </section>
+    </div>
+  </main>
+}
