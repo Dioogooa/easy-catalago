@@ -123,3 +123,7 @@
 .file-button { display:inline-block; position:relative; border:1px solid #879699; border-radius:9px; background:white; font-weight:620; padding:10px 12px }
 .file-button input { position:absolute; inset:0; opacity:0; height:100%; cursor:pointer }
 .file-button:focus-within { outline:3px solid #227482; outline-offset:3px }
+
+.plan { display:flex; gap:14px; background:#e3efeb; border-radius:14px; margin-top:20px; padding:18px 22px; font-size:.94rem }
+.plan svg { margin-top:3px }
+.plan.due { background:#ffe4cf; color:#643420 }

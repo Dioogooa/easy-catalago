@@ -1,0 +1,26 @@
+.analytics nav { display: flex; gap: 4px; flex-wrap: wrap; background: #e9e7e0; border-radius: 14px; padding: 5px }
+.analytics nav a { padding: 10px 16px; border-radius: 10px; font-size: .92rem; text-decoration: none }
+.analytics nav a[aria-current] { background: white; box-shadow: 0 2px 6px #1d293026 }
+.analytics .period { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: .92rem }
+.report { display: grid; grid-template-columns: 2fr 3fr; gap: 20px }
+.report .rate { background: var(--petrol); color: white; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 24px }
+.rate>div:last-child { max-width: 32ch }
+.dial { display: grid; place-items: center; background: conic-gradient(var(--accent) var(--rate),#41747b 0); width: min(100%,190px); aspect-ratio: 1; border-radius: 50% }
+.dial b { width: 88%; height: 88%; border-radius: 50%; background: var(--petrol); display: grid; place-items: center; font-size: clamp(1.8rem,3vw,2.75rem); letter-spacing: -.05em }
+.stage { display: grid; grid-template-columns: auto 1fr auto; gap: 9px 12px; align-items: center; margin: 22px 0 }
+.stage strong { font-size: 1.25rem; font-variant-numeric: tabular-nums }
+.stage svg { color: var(--petrol) }
+.stage div { grid-column: 2 / -1; height: 9px; background: #e5edec; border-radius: 20px }
+.stage i { display: block; height: 100%; background: var(--petrol); border-radius: inherit }
+.stage:last-of-type i { background: #bb5539 }
+.analytics>.step-link { width: fit-content }
+@media(prefers-reduced-motion:no-preference) { .stage i { transition: width .3s ease-out } }
+@media(max-width:760px) {
+  .report { display: block }
+  .analytics nav { width: 100%; justify-content: space-between }
+  .analytics nav a { padding-inline: 8px }
+  .report .rate { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 8px 14px }
+  .rate .dial { width: clamp(92px,26vw,140px); grid-row: 1 / 3; grid-column: 2 }
+  .dial b { font-size: 1.3rem }
+  .rate>div:last-child { font-size: .9rem }
+}

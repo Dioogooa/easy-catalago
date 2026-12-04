@@ -127,6 +127,7 @@ model Store {
   logoKey          String?
   publication      Publication   @default(DRAFT)
   firstPublishedAt DateTime?
+  paidUntil        DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 

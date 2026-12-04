@@ -6,8 +6,8 @@ import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
 
-export function Shopfront({name,theme,pieces,categories,contact,mini=false}:{
-  name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean
+export function Shopfront({name,theme,pieces,categories,contact,controls,mini=false}:{
+  name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
 }) {
   const [filter,set] = useState('')
   const Heading = mini?'h3':'h1'
@@ -29,6 +29,7 @@ export function Shopfront({name,theme,pieces,categories,contact,mini=false}:{
             {p.name && <b>{p.name}</b>}
             {p.description && <div>{p.description}</div>}
             <b className="value">{p.price===null?'Preço a consultar':currency(Number(p.price))}</b>
+            {controls?.(p)}
             {!mini && <details><summary>Prévia do pedido</summary>{preview(contact,orderItem(p))}</details>}
           </div>
         </li>)}
