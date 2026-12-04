@@ -96,17 +96,39 @@ model User {
   @@map("users")
 }
 
+model Asset {
+  key     String @id
+  storeId String
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  body    Bytes
+
+  @@index([storeId])
+  @@map("assets")
+}
+
+model Reservation {
+  reference String   @id @default(dbgenerated("product_reference()"))
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([storeId])
+  @@map("reservations")
+}
+
 model Store {
-  id               String      @id @default(cuid())
-  ownerId          String      @unique
+  assets           Asset[]
+  reservations     Reservation[]
+  id               String        @id @default(cuid())
+  ownerId          String        @unique
   name             String
-  slug             String      @unique
+  slug             String        @unique
   description      String?
   logoKey          String?
-  publication      Publication @default(DRAFT)
+  publication      Publication   @default(DRAFT)
   firstPublishedAt DateTime?
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   owner      User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products   Product[]
@@ -142,19 +164,20 @@ model Category {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  storeId     String
-  categoryId  String?
-  reference   String   @default(dbgenerated("product_reference()"))
-  name        String?
-  slug        String   @default(uuid())
-  description String?
-  price       Decimal? @db.Decimal(10, 2)
-  imageKey    String?
-  status      Status   @default(ACTIVE)
-  position    Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  includeDescription Boolean  @default(false)
+  id                 String   @id @default(cuid())
+  storeId            String
+  categoryId         String?
+  reference          String   @default(dbgenerated("product_reference()"))
+  name               String?
+  slug               String   @default(uuid())
+  description        String?
+  price              Decimal? @db.Decimal(10, 2)
+  imageKey           String?
+  status             Status   @default(ACTIVE)
+  position           Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   store    Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
   category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)

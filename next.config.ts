@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   // Output standalone para Docker
+  experimental: { serverActions: { bodySizeLimit: '11mb' } },
   logging: false,
   devIndicators: false,
   output: 'standalone',
