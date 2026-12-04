@@ -43,6 +43,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   const [entries, setEntries] = useState(items)
   const [snapshot, refresh] = useState(initial)
   const [observation, comment] = useState('')
+  const [changed, setChanged] = useState(false)
   const [notice, report] = useState('')
   const [copied, markCopied] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -57,6 +58,12 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   useEffect(() => {
     void activity(slug, session).catch(() => {})
   }, [slug, session])
+
+  useEffect(() => {
+    if (notice && !busy && !changed && dialog.current?.open) {
+      dialog.current.scrollTo(0, dialog.current.scrollHeight)
+    }
+  }, [notice, busy, changed])
 
   const rows = entries.map(entry => ({ ...entry, piece: pieces.find(p => p.id === entry.id) }))
   const unavailable = rows.some(row => !row.piece)
@@ -95,12 +102,15 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   }
 
   async function proceed(open: boolean) {
+    setChanged(false)
     setBusy(true)
     report('Conferindo o pedido…')
     try {
       const selection = entries.map(e => ({ ...e, version: versions[e.id] ?? '' }))
       const result = await checkOrder(slug, session, selection, open)
       if (result.status === 'changed') {
+        setChanged(true)
+        dialog.current?.scrollTo(0, 0)
         refresh(result.snapshot)
         markCopied(false)
         report('A loja atualizou o pedido. Confira as peças, os preços e o número antes de continuar.')
@@ -137,6 +147,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
       <header><h2 id="review">Revise seu pedido</h2>
         <button disabled={busy} aria-label="Voltar à vitrine" onClick={() => dialog.current?.close()}><X/></button>
       </header>
+      {changed && <div role="status">{notice}</div>}
       {!entries.length ? <p>Seu pedido está vazio. Volte à vitrine para escolher uma peça.</p> : <>
         <p>{name} · +{contact.whatsappNumber}</p>
         {rows.map(row => <div className="order-row" key={row.id}>
@@ -166,7 +177,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
           </button>
         </>}
       </>}
-      <div role="status">{notice}</div>
+      {!changed && <div role="status">{notice}</div>}
     </dialog>
   </main>
 }
