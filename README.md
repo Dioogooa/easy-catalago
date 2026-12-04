@@ -2,7 +2,7 @@
 
 Plataforma web para lojistas criarem e administrarem seu catálogo digital próprio, permitindo que visitantes montem carrinhos sem login e encaminhem pedidos organizados diretamente pelo WhatsApp.
 
-**Estado atual** — As fases 1 a 3 permitem conhecer a oferta, simular um pedido, criar a loja em rascunho, confirmar o e-mail, corrigir os dados privados, alterar o e-mail e recuperar a senha. O painel permite cadastrar e ordenar peças e categorias, configurar o WhatsApp, personalizar, publicar e pausar a vitrine. O cliente pode consultar as peças e a prévia individual. Carrinho, envio de pedidos, métricas e cobrança continuam nas etapas seguintes.
+**Estado atual** — As fases 1 a 5 permitem conhecer a oferta, simular um pedido, criar a loja em rascunho, confirmar o e-mail, corrigir os dados privados, alterar o e-mail e recuperar a senha. O painel permite cadastrar e ordenar peças e categorias, configurar o WhatsApp, personalizar, publicar e pausar a vitrine. O cliente pode consultar as peças e a prévia individual. O cliente revisa o carrinho e confirma o envio no WhatsApp. O painel mede sessões e acompanha o vencimento. A assinatura é confirmada manualmente.
 
 A migração mantém os links antigos. Como a versão inicial não registrava publicação, lojas ativas passam a rascunho e inativas ficam suspensas. Produtos antigos sem imagem aparecem no painel para correção. A referência vem de uma sequência do PostgreSQL, com unicidade por loja. Preserve as funções e os gatilhos SQL nas próximas migrações. Ao reservar uma nova rota, confira links existentes e atualize a validação do endereço e a proteção no banco.
 
@@ -234,6 +234,22 @@ Não é necessário configurar MinIO para os novos uploads. Dimensione banco, tr
 ### Implantação e reversão
 
 Faça backup, instale com `pnpm install --frozen-lockfile`, gere o cliente Prisma e aplique `pnpm db:migrate:deploy`. Valide o binário do Sharp na plataforma de destino. Para voltar, preserve alterações posteriores, inclusive imagens, e restaure versão, banco e chave do perfil correspondentes. A fase anterior não serve os novos arquivos.
+
+## Fases 4 e 5 · Pedidos, métricas e assinatura
+
+O carrinho e o identificador aleatório da sessão ficam por loja e aba no sessionStorage. A observação fica em memória. Antes de copiar ou abrir o WhatsApp, o servidor compara peças, preços, contato e disponibilidade. Mudanças exigem nova revisão. Para links longos, copie a mensagem e cole na conversa.
+
+O painel agrupa sessões por ação em dias de Brasília, incluindo hoje. A conversão divide o número de sessões com visita e clique no período pelas sessões com visita. Sem denominador, mostra “Sem visitas”. A coleta usa identificadores derivados por hash e deduplica por loja, dia e ação. Exclui o titular autenticado, prévias e testes. O clique mede intenção. A venda depende do lojista.
+
+O teste termina 30 dias após a primeira publicação. O painel avisa nos últimos sete dias. A migração adiciona paidUntil e aplica a regra também às lojas existentes. Confira vencimentos antes da implantação. O bloqueio é verificado a cada acesso, preservando endereço e dados.
+
+Após confirmar o pagamento de R$ 39 por loja, o operador com acesso ao banco executa o comando abaixo com o slug real e o instante exclusivo de vencimento. Confira o banco de destino. A renovação preserva pausas e suspensões.
+
+```sh
+pnpm exec tsx prisma/confirm-subscription.ts minha-loja 2027-02-01T00:00:00-03:00
+```
+
+Faça backup, gere o cliente Prisma e aplique as migrações. Para reverter, preserve gravações posteriores e restaure versão, banco e chave correspondentes. A versão anterior deixa de verificar vencimentos. Cobrança automática e cupom continuam pendentes.
 
 ## 🧪 Testes e Qualidade de Código
 
