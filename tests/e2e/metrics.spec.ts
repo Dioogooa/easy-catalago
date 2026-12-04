@@ -1,0 +1,106 @@
+import { test, expect } from '@playwright/test'
+import { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { hash } from 'bcryptjs'
+
+const prisma = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL })
+test.afterAll(() => prisma.$disconnect())
+
+test('reativar, revisar mudanças e medir somente a escolha final', async ({ page, context }, info) => {
+  const slug = randomUUID()
+  const email = slug + '@example.com'
+  const password = 'Exemplo@123'
+  const firstPublishedAt = new Date(Date.now() - 31 * 86400000)
+  const owner = await prisma.user.create({ data: {
+    name: 'Pessoa Teste', email, passwordHash: await hash(password, 10), emailVerified: new Date(),
+    store: { create: { slug, firstPublishedAt, name: 'Ateliê Aurora',
+      settings: { create: { whatsappNumber: '5511999999999' } },
+      products: { create: [{ imageKey: 'demo.svg' }, { name: 'Maré', price: 0, imageKey: 'demo.svg' }] },
+    } },
+  }, include: { store: { include: { products: true } } } })
+  const store = owner.store!
+  const piece = store.products.find(p => !p.name)!
+  const other = store.products.find(p => p.name)!
+  const url = '/' + slug
+  const clicks = () => prisma.catalogEvent.count({ where: { storeId: store.id, eventType: 'WHATSAPP_REDIRECT' } })
+  try {
+    await prisma.store.update({ where: { slug }, data: { publication: 'PUBLISHED' } })
+    expect((await page.goto(url))?.status()).toBe(404)
+    await page.goto('/login')
+    await page.getByLabel('E-mail').fill(email)
+    await page.getByLabel('Senha', { exact: true }).fill(password)
+    await page.getByRole('button', { name: 'Entrar' }).click()
+    await expect(page.getByText(/Prazo encerrado/)).toBeVisible()
+    execFileSync(process.execPath, ['--import', 'tsx', 'prisma/confirm-subscription.ts', slug,
+      new Date(Date.now() + 5 * 86400000).toISOString()], {
+      env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
+    })
+    await page.goto(url)
+    const add = page.getByRole('button', { name: /Adicionar Produto/ })
+    await add.click()
+    await page.goto('/admin/metricas')
+    await expect(page.getByText('Sem visitas')).toBeVisible()
+    await expect(page.getByText(/5 dias restantes/)).toBeVisible()
+    const cookies = await context.cookies()
+    await context.clearCookies()
+    await page.goto(url)
+    await add.click()
+    await page.getByRole('button', { name: /Adicionar Maré/ }).click()
+    await page.reload()
+    const review = page.getByRole('button', { name: 'Fechar pedido' })
+    await review.click()
+    const dialog = page.getByRole('dialog')
+    const proceed = dialog.getByRole('button', { name: 'Continuar no WhatsApp' })
+    const text = dialog.locator('.review-text')
+    await expect(text).toContainText('Subtotal dos itens com preço')
+    await expect(text).toContainText('0,00')
+    expect(await clicks()).toBe(0)
+
+    const note = 'Azul & branco + café? #2'
+    await dialog.getByLabel(/Observação/).fill(note)
+    await prisma.product.update({ where: { id: piece.id }, data: { price: 10.5 } })
+    await prisma.storeSettings.update({ where: { storeId: store.id }, data: { whatsappNumber: '5521999999999' } })
+    await proceed.click()
+    await expect(dialog.getByText(/A loja atualizou/)).toBeVisible()
+    await expect(text).toContainText('21,00')
+    expect(await clicks()).toBe(0)
+    await prisma.product.update({ where: { id: other.id }, data: { status: 'INACTIVE' } })
+    await proceed.click()
+    await expect(dialog.getByText(/Indisponível. Remova/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Remover ' + other.reference }).click()
+    await expect(text).toContainText(note)
+    await context.grantPermissions(['clipboard-read','clipboard-write'])
+    await dialog.getByRole('button', { name: 'Copiar mensagem' }).click()
+    await expect(dialog.getByText('Mensagem copiada.')).toBeVisible()
+    expect(await clicks()).toBe(0)
+    await page.screenshot({ path: info.outputPath('revisao.png'), scale: 'css' })
+
+    const requests: URL[] = []
+    await page.route('https://wa.me/**', route => {
+      requests.push(new URL(route.request().url()))
+      return route.fulfill({ status: 204 })
+    })
+    for (let i = 1; i <= 2; i++) {
+      await proceed.click()
+      await expect.poll(() => requests.length).toBe(i)
+      expect(await clicks()).toBe(1)
+    }
+    expect(requests[0]!.pathname).toBe('/5521999999999')
+    expect(requests[0]!.searchParams.get('text')).toContain(note)
+    expect(requests[0]!.searchParams.get('text')).toContain(piece.reference)
+    const events = await prisma.catalogEvent.findMany({ where: { storeId: store.id } })
+    expect(events.every(e => e.metadata === null && e.productId === null)).toBe(true)
+
+    await context.addCookies(cookies)
+    await page.goto('/admin/metricas')
+    await page.getByRole('link', { name: '7 dias' }).click()
+    await expect(page).toHaveURL(/dias=7/)
+    await expect(page.locator('.dial')).toHaveText('100%')
+    await expect(page.locator('.stage strong')).toHaveText(['1','1','1'])
+    await page.screenshot({ path: info.outputPath('metricas.png'), fullPage: true, scale: 'css' })
+    expect((await prisma.store.findUniqueOrThrow({ where: { slug } })).firstPublishedAt).toEqual(firstPublishedAt)
+  } finally {
+    await prisma.user.delete({ where: { id: owner.id } })
+  }
+})
