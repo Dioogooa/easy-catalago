@@ -1,0 +1,42 @@
+.orders { color: #1d2930 }
+.orders button { cursor: pointer }
+.orders button:disabled { cursor: default; opacity: .62 }
+.orders svg { width: 20px; height: 20px; vertical-align: middle; flex: none }
+.orders :focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+.orders .stepper, .orders .add { display: flex; align-items: center; justify-content: space-between; color: var(--tone,#124e57); border: 1px solid; border-radius: 12px; width: min(100%,165px); margin-top: 8px }
+.orders .add { justify-content: center; gap: 5px; min-height: 46px; padding: 6px; font-weight: 620 }
+.stepper button { border: 0; padding: 6px; width: 40px; height: 44px }
+.orders .order-bar { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto; max-width: 1080px; background: white; box-shadow: 0 -5px 30px #1d293021; border-radius: 18px 18px 0 0; padding: 16px clamp(14px,4vw,38px) calc(16px + env(safe-area-inset-bottom)) }
+.orders small { display: block; color: #526268 }
+.orders .send, .copy-order { display: inline-flex; gap: 9px; align-items: center; justify-content: center; font-weight: 650; min-height: 48px; padding: 12px 18px; border-radius: 12px }
+.orders .send { background: #136247; color: white; box-shadow: inset 0 2px 0 #ffffff25, 0 2px 0 #073b29 }
+.send svg { width: 23px; height: 23px }
+.send:active { transform: translateY(1px) }
+.orders .send:focus-visible { outline-color: #136247 }
+.orders dialog { color: #1d2930; border: none; border-radius: 20px; width: min(94%,560px); max-height: 90dvh; padding: 0 clamp(18px,4vw,34px) 28px; overscroll-behavior: contain; overflow-wrap: anywhere }
+.orders dialog::backdrop { background: #10242ac2 }
+body:has(.orders dialog[open]) { overflow: hidden }
+.orders dialog header, .order-row { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.orders dialog header { position: sticky; top: 0; background: white; padding: 16px 0; z-index: 1 }
+.orders dialog :is(header,.order-row)>button { min-width: 40px; height: 44px }
+.orders dialog h2 { letter-spacing: -.03em }
+.orders dialog p { color: #526268; font-size: .95rem; margin-bottom: 12px }
+.order-row { border-top: 1px solid #dce4e2; padding: 14px 0 }
+.order-row>div { flex: 1; min-width: 0 }
+.order-row img { object-fit: cover; aspect-ratio: 1; border-radius: 10px }
+.orders dialog label { display: block; margin-top: 12px; font-weight: 620 }
+.orders textarea { display: block; margin-top: 6px; width: 100%; border-radius: 10px; padding: 10px; font: inherit; font-weight: 400; resize: vertical }
+.review-text { white-space: pre-wrap; padding: 18px; margin: 18px 0; border-radius: 14px 14px 14px 0; background: #e2f2ed; user-select: all }
+.orders dialog>button { width: 100%; margin-bottom: 10px }
+.copy-order { color: #124e57; border: 1px solid #879699 }
+.orders [role=status]:not(:empty) { background: #fff0e4; padding: 12px; border-radius: 12px }
+.orders :is(button,input,textarea,summary) { scroll-margin-block: 120px }
+@media(prefers-reduced-motion:no-preference) {
+  .copy-order svg { animation: copy .2s ease-out }
+  @keyframes copy { from { opacity: .3; filter: blur(3px); transform: scale(.85) } }
+}
+@media(max-width:540px) {
+  .orders dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)) }
+  .order-bar .send { padding-inline: 12px; font-size: .92rem; min-width: 144px }
+  .orders .add { font-size: .93rem }
+}
