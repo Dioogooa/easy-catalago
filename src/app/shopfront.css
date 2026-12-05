@@ -1,5 +1,6 @@
 .front { container-type:inline-size; min-height:100svh; overflow-wrap:anywhere }
 .front-inner { margin:auto; max-width:1160px; padding:clamp(16px,4cqw,48px) }
+.showcase + .front-inner { padding-top:0 }
 .front .identity { display:flex; gap:14px; align-items:center; margin:12px 0; color:var(--tone) }
 .identity img { aspect-ratio:1; object-fit:contain; border-radius:16px }
 .identity :is(h1,h3) { margin:0; font-size:clamp(1.45rem,4cqw,3rem); line-height:1.2; letter-spacing:-.04em }
@@ -71,7 +72,7 @@
 .front .mast .shop-logo:hover { box-shadow:none; transform:none }
 
 .showcase { background:var(--base); display:grid; align-items:center }
-.intro { padding:clamp(24px,5cqw,86px) max(5cqw,calc((100% - 1064px)/2)) }
+.intro { padding:clamp(16px,2cqw,24px) max(5cqw,calc((100% - 1064px)/2)) }
 .front .intro .identity { margin:0 }
 .intro p { margin-top:12px; line-height:1.6; text-wrap:pretty }
 
