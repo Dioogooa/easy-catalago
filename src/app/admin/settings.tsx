@@ -44,6 +44,20 @@ export function Appearance({initial,name,pieces,categories,info}:{
             <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
         </div>
         {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
+        <fieldset className="fields"><legend>Identidade e estilo</legend>
+          {([['logoAlign','Posição da logo'],['align','Alinhamento do título e da apresentação'],
+            ['cards','Fundo dos produtos'],['filters','Fundo dos filtros']] as const).map(([key,label]) =>
+            <label key={key}>{label}<select name={key} value={theme.design[key]}
+              onChange={e=>set({...theme,design:{...theme.design,[key]:e.target.value}})}>
+              {key==='align'||key==='logoAlign' ? <>
+                <option value="left">Esquerda</option><option value="center">Centro</option>
+                {key==='align' && <option value="right">Direita</option>}
+              </> : <><option value="clear">Transparente</option><option value="filled">Cor de destaque</option></>}
+            </select></label>)}
+          {([['titleSize','Título',20,52],['bodySize','Apresentação',14,24]] as const).map(([key,label,min,max]) =>
+            <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
+              value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
+        </fieldset>
         <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
           onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
         <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}

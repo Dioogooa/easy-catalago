@@ -195,6 +195,7 @@ model Product {
 }
 
 model StoreSettings {
+  design Json?
   layout           CatalogLayout @default(GRID)
   id               String        @id @default(cuid())
   storeId          String        @unique

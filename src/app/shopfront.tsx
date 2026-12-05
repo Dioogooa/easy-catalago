@@ -12,14 +12,19 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
 }) {
   const [filter,set] = useState('')
   const Heading = mini?'h3':'h1'
-  return <div className="front" style={{background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
+  const d = theme.design
+  return <div className="front" data-cards={d.cards} data-filters={d.filters} style={{
+    '--title':d.titleSize/16+'rem','--base':theme.backgroundColor,'--card':theme.primaryColor,background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
     <div className="front-inner">
+      <header className={'mast '+d.logoAlign}>
+        {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
+        <a href={theme.platform+'/login'} aria-label="Entrar como lojista">Entrar ↗</a>
+      </header>
       {theme.banner && <Image unoptimized src={theme.banner} className="banner" alt="" width={1200} height={400}/>}
-      <div className="identity">
-        {theme.logo && <Image unoptimized src={theme.logo} alt="" width={64} height={64}/>}
+      <div className="identity" style={{textAlign:d.align}}>
         <div>{theme.heroTitle && <b>{name}</b>}<Heading>{theme.heroTitle||name}</Heading></div>
       </div>
-      {theme.heroDescription && <div>{theme.heroDescription}</div>}
+      {theme.heroDescription && <p style={{textAlign:d.align,fontSize:d.bodySize/16+'rem',color:theme.textColor}}>{theme.heroDescription}</p>}
       {!!categories.length && <nav aria-label="Filtrar produtos">{[{id:'',name:'Todos'},...categories].map(c=>
         <button type="button" key={c.id} aria-pressed={filter===c.id} onClick={()=>set(c.id)}>{c.name}</button>
       )}</nav>}
@@ -37,6 +42,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
         </li>)}
       </ul>
       {!pieces.some(p=>!filter||p.categoryId===filter) && <div>Nenhum produto para mostrar.</div>}
+      <footer><span>© {name}</span>{!theme.pro && <a href={theme.platform}>Feito com Easy Catálogo ↗</a>}</footer>
     </div>
   </div>
 }

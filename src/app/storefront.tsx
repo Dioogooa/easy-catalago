@@ -9,7 +9,7 @@ import { cartEntry, type CartEntry, type Snapshot } from '@/lib/order'
 import type { Theme, Category, Piece } from '@/lib/catalog'
 import { buildWhatsAppMessage, buildWhatsAppUrl, orderItem, itemLabel, currency, summary } from '@/lib/whatsapp'
 import { Shopfront } from './shopfront'
-import { activity, checkOrder } from './order-actions'
+import { activity, checkOrder, contactNumber } from './order-actions'
 import './order.css'
 
 type Props = {
@@ -138,11 +138,23 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   return <main className="orders" style={{ background: theme.backgroundColor }}>
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
       contact={contact} controls={counter}/>
+    <div className="dock">
+      <button className="chat" aria-label="Falar com a loja no WhatsApp" disabled={busy} onClick={async () => {
+        setBusy(true)
+        try {
+          const number = await contactNumber(slug)
+          if (number === contact.whatsappNumber) location.assign('https://wa.me/'+number)
+          else alert('Contato alterado ou indisponível. Atualize a vitrine.')
+        } catch {
+          alert('Confira a conexão e tente novamente.')
+        } finally { setBusy(false) }
+      }}><FaWhatsapp/></button>
     {units > 0 && <div className="order-bar">
       <div><b><ShoppingBag/> {units} {units === 1 ? 'item' : 'itens'}</b>
         <small>{unavailable ? 'Revise a seleção' : summary(lines)}</small></div>
       <button className="send" onClick={() => dialog.current?.showModal()}><FaWhatsapp/> Fechar pedido</button>
     </div>}
+    </div>
     <dialog ref={dialog} aria-labelledby="review" onCancel={e => { if (busy) e.preventDefault() }}>
       <header><h2 id="review">Revise seu pedido</h2>
         <button disabled={busy} aria-label="Voltar à vitrine" onClick={() => dialog.current?.close()}><X/></button>

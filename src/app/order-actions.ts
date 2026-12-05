@@ -33,3 +33,8 @@ export async function checkOrder(slug: string, session: string, input: unknown, 
   }
   return { status: 'ok' } as const
 }
+
+export async function contactNumber(slug: string) {
+  if (!context.shape.slug.safeParse(slug).success) return null
+  return (await publicShop(slug))?.snapshot.contact.whatsappNumber ?? null
+}

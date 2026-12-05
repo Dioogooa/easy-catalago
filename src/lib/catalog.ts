@@ -25,6 +25,9 @@ export type Piece = {
 }
 export type Category = { id:string; name:string }
 export type Theme = typeof fallback & {
+  design: import('./design').Design
+  pro: boolean
+  platform: string
   layout:string; heroTitle:string; heroDescription:string; logo:string|null; banner:string|null
 }
 export type Contact = { whatsappNumber:string; whatsappGreeting:string; whatsappClosing:string }

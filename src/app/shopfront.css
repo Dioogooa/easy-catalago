@@ -16,3 +16,22 @@
 .front .value,.front summary { color:var(--tone) }
 .front summary { cursor:pointer; padding:8px 0 }
 @container(min-width:740px) { .front ul:not(.list) { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+
+.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; background:transparent; padding:0 0 18px; margin-bottom:22px; border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
+.front .mast.center { grid-template-columns:1fr minmax(52px,1fr) 1fr }
+.mast.center>:first-child { grid-column:2; justify-self:center }
+.mast img { max-height:62px; width:auto; object-fit:contain }
+.mast b { display:grid; place-items:center; background:var(--tone); color:var(--base); width:48px; height:48px; border-radius:15px; font-size:1.4rem }
+.front .mast a,.front footer a { color:var(--tone); font-weight:650; justify-self:end; padding:10px 0; text-underline-offset:4px }
+.front .identity { display:block; margin:24px 0 10px }
+.front .identity :is(h1,h3) { font-size:var(--title); text-wrap:balance }
+.front footer { border-top:1px solid currentColor; margin-top:48px; padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.9rem }
+.front[data-filters=filled] nav button { color:var(--base); background:var(--tone) }
+.front nav button[aria-pressed=true] { text-decoration:underline; text-underline-offset:4px }
+.front[data-cards=filled] li { background:var(--card); color:var(--base); --tone:var(--base); --button-ink:var(--card); padding:clamp(8px,2cqw,18px); border-radius:18px }
+.dock { position:sticky; bottom:0; pointer-events:none; z-index:2; padding-bottom:env(safe-area-inset-bottom) }
+.dock>* { pointer-events:auto }
+.orders .chat { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; color:white; background:linear-gradient(#197750,#105538); border:2px solid white; box-shadow:0 5px 18px #132e2440,inset 0 2px #ffffff40; margin:12px 16px 12px auto }
+.orders .chat svg { width:30px; height:30px }
+.orders .chat:focus-visible { outline-color:#124e57 }
+@media(prefers-reduced-motion:no-preference) { .chat { transition:transform .18s } .chat:hover { transform:translateY(-3px) } }
