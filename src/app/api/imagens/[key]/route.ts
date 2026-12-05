@@ -10,7 +10,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{key:string}
   const asset = await prisma.asset.findUnique({where:{key},select:{store:{
     select:{id:true,ownerId:true,publication:true,firstPublishedAt:true,paidUntil:true,logoKey:true,owner:{select:{emailVerified:true}},
       settings:{select:{whatsappNumber:true,heroImageKey:true,showHero:true}},
-      products:{where:{status:'ACTIVE',imageKey:key},take:1,select:{id:true}},
+      products:{where:{status:'ACTIVE',OR:[{imageKey:key},{galleryKeys:{has:key}}]},take:1,select:{id:true}},
     },
   }}})
   if (!asset) return missing()

@@ -1,0 +1,30 @@
+.front li { position:relative }
+.front li .cover { display:grid; width:100%; padding:0; border:0; border-radius:12px }
+.cover>* { grid-area:1/1 }
+.cover::after { content:''; position:absolute; inset:0; border-radius:14px }
+.cover:focus-visible::after { outline:3px solid currentColor; outline-offset:3px }
+.cover span { align-self:end; justify-self:end; margin:6px; background:#17272ae8; color:white; border-radius:10px; padding:6px; line-height:1 }
+.front li>div :is(button,details,.stepper) { position:relative }
+.front li>div>div:not(.stepper) { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.orders .front .add { width:100%; background:var(--tone); color:var(--button-ink,var(--paper-color)); border:0; box-shadow:inset 0 2px #ffffff40,inset 0 -3px #0002,0 3px 7px #0001 }
+.orders .front .add:focus-visible { outline-color:var(--tone) }
+.orders .front .stepper { width:100% }
+.orders .front .stepper button { padding:4px; border:0 }
+.front dialog.gallery { --tone:#124e57; --button-ink:white; width:min(94%,820px); color:#1d2930; padding:0 20px 28px; background:white }
+.front .gallery header { color:#124e57; padding-block:10px }
+.gallery-body { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px }
+.front .gallery .large { object-fit:contain; width:100%; max-height:56dvh; background:#f7f6f2 }
+.gallery-body h2 { margin-bottom:10px }
+.gallery-body p { white-space:pre-line; margin-top:16px }
+.thumbs { display:flex; gap:8px; margin-top:12px }
+.front .thumbs button { padding:3px; border-radius:12px; width:min(21%,64px) }
+.front .thumbs img { border-radius:8px }
+@media(max-width:620px) {
+  .gallery-body { grid-template-columns:1fr; gap:16px }
+  .front dialog.gallery { margin:auto; border-radius:18px }
+  .front .gallery .large { max-height:40dvh }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .orders .add { transition:transform .15s }
+  .orders .add:active { transform:scale(.97) }
+}
