@@ -1,6 +1,8 @@
 'use client'
 
 import { ProductPhoto } from './product-photo'
+import { ArrowUpRight, UserRound } from 'lucide-react'
+import { BrandIcon } from './brand'
 import Image from 'next/image'
 import { useState } from 'react'
 import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
@@ -18,7 +20,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
     <div className="front-inner">
       <header className={'mast '+d.logoAlign}>
         {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
-        <a href={theme.platform+'/login'} aria-label="Entrar como lojista">Entrar ↗</a>
+        <a href={theme.platform+'/login'} aria-label="Entrar como lojista"><UserRound aria-hidden="true"/>Entrar</a>
       </header>
       {theme.banner && <Image unoptimized src={theme.banner} className="banner" alt="" width={1200} height={400}/>}
       <div className="identity" style={{textAlign:d.align}}>
@@ -42,7 +44,14 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
         </li>)}
       </ul>
       {!pieces.some(p=>!filter||p.categoryId===filter) && <div>Nenhum produto para mostrar.</div>}
-      <footer><span>© {name}</span>{!theme.pro && <a href={theme.platform}>Feito com Easy Catálogo ↗</a>}</footer>
+      <footer>
+        <span>© {name}</span>
+        {!theme.pro && <a href={theme.platform}>
+          <BrandIcon/>
+          <span>Feito com <b>Easy Catálogo</b></span>
+          <ArrowUpRight aria-hidden="true"/>
+        </a>}
+      </footer>
     </div>
   </div>
 }
