@@ -49,15 +49,8 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
       </ul>
       {!results.length && <div role="status">Nenhum produto para mostrar.</div>}
       </div>
-      <footer>
-        <span>© {name}</span>
-        {!theme.pro && <a href={theme.platform}>
-          <BrandIcon/>
-          <span>Feito com <b>Easy Catálogo</b></span>
-          <ArrowUpRight aria-hidden="true"/>
-        </a>}
-      </footer>
     </Content>
+    <ShopFooter name={name} theme={theme}/>
   </div>
 }
 
@@ -110,4 +103,22 @@ function Filters({ categories, selected, select, query, search }: {
     </div>
     {!!(edges & 2) && <button type="button" aria-label="Mais categorias" onClick={()=>move(1)}><ChevronRight/></button>}
   </nav>
+}
+
+function ShopFooter({name,theme}:{name:string;theme:Theme}) {
+  return (
+      <footer>
+        <div className="foot-links">
+          <strong>{name}</strong>
+          <a href="#produtos">Produtos</a>
+          <a href="#inicio">Voltar ao início ↑</a>
+        </div>
+        <span>© {name}</span>
+        {!theme.pro && <a href={theme.platform}>
+          <BrandIcon/>
+          <span>Feito com <b>Easy Catálogo</b></span>
+          <ArrowUpRight aria-hidden="true"/>
+        </a>}
+      </footer>
+  )
 }
