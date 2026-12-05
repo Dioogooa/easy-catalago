@@ -33,7 +33,7 @@ function loadCart(key: string) {
 const subscribe = () => () => {}
 export function Storefront(props: Props) {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
-  if (!hydrated) return <div><Shopfront {...props} {...props.initial}/></div>
+  if (!hydrated) return <main><Shopfront {...props} {...props.initial}/></main>
   return <Order {...props}/>
 }
 
@@ -135,7 +135,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     }
   }
 
-  return <div className="orders" style={{ background: theme.backgroundColor }}>
+  return <main className="orders" style={{ background: theme.backgroundColor }}>
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
       contact={contact} controls={counter}/>
     <div className="dock">
@@ -191,5 +191,5 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
       </>}
       {!changed && <div role="status">{notice}</div>}
     </dialog>
-  </div>
+  </main>
 }
