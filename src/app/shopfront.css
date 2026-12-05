@@ -1,5 +1,6 @@
 .front { container-type:inline-size; min-height:100svh; overflow-wrap:anywhere }
-.front-inner { margin:auto; max-width:1160px; padding:clamp(16px,4cqw,48px) }
+.front { --gutter:max(clamp(16px,4cqw,48px),calc((100% - 1160px)/2 + 48px)) }
+.front-inner { min-height:60svh; margin:auto; max-width:1160px; padding:clamp(16px,4cqw,48px) }
 .front .identity { display:flex; gap:14px; align-items:center; margin:12px 0; color:var(--tone) }
 .identity img { aspect-ratio:1; object-fit:contain; border-radius:16px }
 .identity :is(h1,h3) { margin:0; font-size:clamp(1.45rem,4cqw,3rem); line-height:1.2; letter-spacing:-.04em }
@@ -17,7 +18,8 @@
 .front summary { cursor:pointer; padding:8px 0 }
 @container(min-width:740px) { .front ul:not(.list) { grid-template-columns:repeat(4,minmax(0,1fr)) } }
 
-.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; background:transparent; padding:0 0 18px; margin-bottom:22px; border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
+.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; position:sticky; top:0; z-index:3; background:var(--base);
+  padding:12px var(--gutter); box-shadow:0 4px 16px #1427290c; border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
 .front .mast.center { grid-template-columns:1fr minmax(52px,1fr) 1fr }
 .mast.center>:first-child { grid-column:2; justify-self:center }
 .mast img { max-height:62px; width:auto; object-fit:contain }
@@ -54,7 +56,7 @@
 
 .front .identity { display:block; margin:24px 0 10px }
 .front .identity :is(h1,h3) { font-size:var(--title); text-wrap:balance }
-.front footer { border-top:1px solid color-mix(in srgb,currentColor 18%,transparent); margin-top:48px; padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.9rem }
+.front footer { border-top:1px solid color-mix(in srgb,currentColor 18%,transparent); margin-top:24px; padding:26px var(--gutter); background:color-mix(in srgb,var(--base) 95%,var(--tone)); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.9rem }
 .front[data-filters=filled] nav button { color:var(--base); background:var(--tone) }
 .front nav button[aria-pressed=true] { text-decoration:underline; text-underline-offset:4px }
 .front[data-cards=filled] li { background:var(--card); color:var(--base); --tone:var(--base); --button-ink:var(--card); padding:clamp(8px,2cqw,18px); border-radius:18px }
@@ -64,3 +66,6 @@
 .orders .chat svg { width:30px; height:30px }
 .orders .chat:focus-visible { outline-color:#124e57 }
 @media(prefers-reduced-motion:no-preference) { .chat { transition:transform .18s } .chat:hover { transform:translateY(-3px) } }
+
+.device .front-inner { min-height:0 }
+.front-inner :focus-visible { scroll-margin-top:110px }
