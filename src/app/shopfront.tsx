@@ -1,5 +1,6 @@
 'use client'
 
+import { ProductPhoto } from './product-photo'
 import Image from 'next/image'
 import { useState } from 'react'
 import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
@@ -23,8 +24,9 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
         <button type="button" key={c.id} aria-pressed={filter===c.id} onClick={()=>set(c.id)}>{c.name}</button>
       )}</nav>}
       <ul className={theme.layout==='LIST'?'list':''}>
-        {pieces.filter(p=>!filter||p.categoryId===filter).map(p=><li key={p.id}>
-          <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/>
+        {pieces.filter(p=>!filter||p.categoryId===filter).map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
+          {mini ? <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
+            <ProductPhoto piece={p}>{controls?.(p)}</ProductPhoto>}
           <div><span>Ref. {p.reference}</span>
             {p.name && <b>{p.name}</b>}
             {p.description && <div>{p.description}</div>}
