@@ -70,20 +70,10 @@
 .front .shop-logo { display:block; width:fit-content; max-width:100%; text-decoration:none; border-radius:12px }
 .front .mast .shop-logo:hover { box-shadow:none; transform:none }
 
-.showcase { position:relative; isolation:isolate; background:var(--base); display:grid; align-items:center }
+.showcase { background:var(--base); display:grid; align-items:center }
 .intro { padding:clamp(24px,5cqw,86px) max(5cqw,calc((100% - 1064px)/2)) }
 .front .intro .identity { margin:0 }
 .intro p { margin-top:12px; line-height:1.6; text-wrap:pretty }
-@container(min-width:740px) {
-  .showcase:has(.banner) { min-height:clamp(300px,34cqw,540px) }
-  .showcase .banner { position:absolute; inset:0; height:100%; z-index:-2 }
-  .banner+.intro { padding-right:58% }
-  .banner+.intro::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(to right,var(--base) 42%,transparent 65%) }
-  [data-align=right] .banner+.intro { padding-left:58%; padding-right:5cqw }
-  [data-align=right] .intro::before { transform:scaleX(-1) }
-  [data-align=center] .banner+.intro { margin:auto; max-width:55%; background:var(--base); padding:32px; border-radius:18px }
-  [data-align=center] .intro::before { display:none }
-}
 
 .front nav { align-items:center; margin:0; scroll-margin-top:104px }
 .front nav>button { display:grid; place-items:center; width:42px; height:42px; padding:0; border:0; background:var(--tone); color:var(--base) }
