@@ -3,7 +3,7 @@
 .front .identity { display:flex; gap:14px; align-items:center; margin:12px 0; color:var(--tone) }
 .identity img { aspect-ratio:1; object-fit:contain; border-radius:16px }
 .identity :is(h1,h3) { margin:0; font-size:clamp(1.45rem,4cqw,3rem); line-height:1.2; letter-spacing:-.04em }
-.front .banner { width:100%; aspect-ratio:3; object-fit:cover; border-radius:14px }
+.front .banner { width:100%; aspect-ratio:3; object-fit:cover }
 .front nav { display:flex; gap:8px; flex-wrap:wrap; margin-top:22px }
 .front button { padding:7px 14px; border:1px solid currentColor; border-radius:24px; color:var(--tone); cursor:pointer; overflow-wrap:anywhere; max-width:100% }
 .front button[aria-pressed=true] { box-shadow:inset 0 0 0 1px; font-weight:700 }
@@ -69,3 +69,18 @@
 
 .front .shop-logo { display:block; width:fit-content; max-width:100%; text-decoration:none; border-radius:12px }
 .front .mast .shop-logo:hover { box-shadow:none; transform:none }
+
+.showcase { position:relative; isolation:isolate; background:var(--base); display:grid; align-items:center }
+.intro { padding:clamp(24px,5cqw,86px) max(5cqw,calc((100% - 1064px)/2)) }
+.front .intro .identity { margin:0 }
+.intro p { margin-top:12px; line-height:1.6; text-wrap:pretty }
+@container(min-width:740px) {
+  .showcase:has(.banner) { min-height:clamp(300px,34cqw,540px) }
+  .showcase .banner { position:absolute; inset:0; height:100%; z-index:-2 }
+  .banner+.intro { padding-right:58% }
+  .banner+.intro::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(to right,var(--base) 42%,transparent 65%) }
+  [data-align=right] .banner+.intro { padding-left:58%; padding-right:5cqw }
+  [data-align=right] .intro::before { transform:scaleX(-1) }
+  [data-align=center] .banner+.intro { margin:auto; max-width:55%; background:var(--base); padding:32px; border-radius:18px }
+  [data-align=center] .intro::before { display:none }
+}
