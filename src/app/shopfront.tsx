@@ -16,7 +16,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
   const Content = mini ? 'div' : 'main'
   const Heading = mini?'h3':'h1'
   const d = theme.design
-  return <div className="front" data-cards={d.cards} data-filters={d.filters} style={{
+  return <div id="inicio" className="front" data-cards={d.cards} data-filters={d.filters} style={{
     '--title':d.titleSize/16+'rem','--base':theme.backgroundColor,'--card':theme.primaryColor,background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
     <ShopHeader theme={theme} name={name}/>
     <Content className="front-inner">
@@ -57,7 +57,9 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
 function ShopHeader({theme,name}:{theme:Theme;name:string}) {
   return (
       <header className={'mast '+theme.design.logoAlign}>
-        {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
+        <a href="#inicio" className="shop-logo" aria-label={"Início do catálogo de "+name}>
+          {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
+        </a>
         <a href={theme.platform+'/login'} aria-label="Entrar como lojista"><UserRound aria-hidden="true"/>Entrar</a>
       </header>
   )
