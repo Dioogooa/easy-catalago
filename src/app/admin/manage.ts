@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache'
 import type { Prisma } from '@prisma/client'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/db/prisma'
+import { designSchema } from '@/lib/design'
 import { amount, palette } from '@/lib/catalog'
 import { include, validPhone, view } from '@/lib/shop'
 import { image, InputError } from '@/lib/storage/images'
@@ -126,12 +127,13 @@ export async function contact(form:FormData) {
 
 export async function appearance(form:FormData) {
   return change(async(tx,storeId)=>{
+    const design = designSchema.parse(Object.fromEntries(form))
     const colors = palette.parse(Object.fromEntries(form))
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
     const logoKey = await replace(tx,storeId,form,'logo',store.logoKey)
     const heroImageKey = await replace(tx,storeId,form,'banner',store.settings?.heroImageKey)
     await tx.store.update({where:{id:storeId},data:{logoKey,settings:{update:{
-      ...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero:true,heroImageKey,
+      design,...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero:true,heroImageKey,
       heroTitle:text.parse(form.get('heroTitle')),heroDescription:long.parse(form.get('heroDescription')),
     }}}})
   },'Aparência aplicada.')

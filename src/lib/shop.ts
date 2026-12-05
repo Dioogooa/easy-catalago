@@ -1,3 +1,4 @@
+import { designSchema } from './design'
 import type { Prisma } from '@prisma/client'
 import { isValidPhoneNumber } from 'libphonenumber-js/max'
 import { fallback, palette, type Piece } from './catalog'
@@ -24,6 +25,9 @@ export function view(store:Shop) {
     return null
   }
   const theme = {
+    design: designSchema.safeParse(s?.design).data ?? designSchema.parse({}),
+    pro: !!store.paidUntil && store.paidUntil.getTime() > Date.now(),
+    platform: new URL(process.env.AUTH_URL || 'http://localhost:3000').origin,
     ...(colors.success?colors.data:fallback),layout:s?.layout??'GRID',
     logo:url(store.logoKey),banner:s?.showHero?url(s.heroImageKey):null,
     heroTitle:s?.heroTitle??'',heroDescription:s?.heroDescription??'',
