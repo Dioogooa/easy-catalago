@@ -13,15 +13,13 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
   name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
 }) {
   const [filter,set] = useState('')
+  const Content = mini ? 'div' : 'main'
   const Heading = mini?'h3':'h1'
   const d = theme.design
   return <div className="front" data-cards={d.cards} data-filters={d.filters} style={{
     '--title':d.titleSize/16+'rem','--base':theme.backgroundColor,'--card':theme.primaryColor,background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
-    <div className="front-inner">
-      <header className={'mast '+d.logoAlign}>
-        {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
-        <a href={theme.platform+'/login'} aria-label="Entrar como lojista"><UserRound aria-hidden="true"/>Entrar</a>
-      </header>
+    <ShopHeader theme={theme} name={name}/>
+    <Content className="front-inner">
       {theme.banner && <Image unoptimized src={theme.banner} className="banner" alt="" width={1200} height={400}/>}
       <div className="identity" style={{textAlign:d.align}}>
         <div>{theme.heroTitle && <b>{name}</b>}<Heading>{theme.heroTitle||name}</Heading></div>
@@ -52,6 +50,15 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
           <ArrowUpRight aria-hidden="true"/>
         </a>}
       </footer>
-    </div>
+    </Content>
   </div>
+}
+
+function ShopHeader({theme,name}:{theme:Theme;name:string}) {
+  return (
+      <header className={'mast '+theme.design.logoAlign}>
+        {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
+        <a href={theme.platform+'/login'} aria-label="Entrar como lojista"><UserRound aria-hidden="true"/>Entrar</a>
+      </header>
+  )
 }

@@ -17,7 +17,7 @@
 .front summary { cursor:pointer; padding:8px 0 }
 @container(min-width:740px) { .front ul:not(.list) { grid-template-columns:repeat(4,minmax(0,1fr)) } }
 
-.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; background:transparent; padding:0 0 18px; margin-bottom:22px; border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
+.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; position:sticky; top:0; z-index:3; background:var(--base); padding:10px clamp(16px,3cqw,60px); border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
 .front .mast.center { grid-template-columns:1fr minmax(52px,1fr) 1fr }
 .mast.center>:first-child { grid-column:2; justify-self:center }
 .mast img { max-height:62px; width:auto; object-fit:contain }
@@ -64,3 +64,5 @@
 .orders .chat svg { width:30px; height:30px }
 .orders .chat:focus-visible { outline-color:#124e57 }
 @media(prefers-reduced-motion:no-preference) { .chat { transition:transform .18s } .chat:hover { transform:translateY(-3px) } }
+
+.front-inner :focus-visible { scroll-margin-top:110px }
