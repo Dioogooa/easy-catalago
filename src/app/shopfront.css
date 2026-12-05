@@ -55,8 +55,8 @@
 .front .identity { display:block; margin:24px 0 10px }
 .front .identity :is(h1,h3) { font-size:var(--title); text-wrap:balance }
 .front footer { border-top:1px solid color-mix(in srgb,currentColor 18%,transparent); margin-top:48px; padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.9rem }
-.front[data-filters=filled] nav button { color:var(--base); background:var(--tone) }
-.front nav button[aria-pressed=true] { text-decoration:underline; text-underline-offset:4px }
+.front[data-filters=filled] .chips button { background:color-mix(in srgb,var(--tone) 10%,var(--base)) }
+
 .front[data-cards=filled] li { background:var(--card); color:var(--base); --tone:var(--base); --button-ink:var(--card); padding:clamp(8px,2cqw,18px); border-radius:18px }
 .dock { position:sticky; bottom:0; pointer-events:none; z-index:2; padding-bottom:env(safe-area-inset-bottom) }
 .dock>* { pointer-events:auto }
@@ -84,3 +84,12 @@
   [data-align=center] .banner+.intro { margin:auto; max-width:55%; background:var(--base); padding:32px; border-radius:18px }
   [data-align=center] .intro::before { display:none }
 }
+
+.front nav { align-items:center; margin:0; scroll-margin-top:104px }
+.front nav>button { display:grid; place-items:center; width:42px; height:42px; padding:0; border:0; background:var(--tone); color:var(--base) }
+.front nav>button:first-child { color:var(--tone); background:color-mix(in srgb,var(--tone) 9%,var(--base)) }
+.front nav input { order:-1; flex-basis:100%; padding:12px 16px; border-radius:14px; border:1px solid; color:var(--tone); background:var(--base) }
+.chips { display:flex; gap:9px; flex:1; min-width:0; padding:5px; overflow-x:auto; scrollbar-width:none }
+.front .chips button { flex:none; padding:10px 18px; font-size:.92rem; font-weight:600; min-height:44px }
+.front nav .chips button[aria-pressed=true] { background:var(--tone); color:var(--base); box-shadow:none }
+@media(prefers-reduced-motion:no-preference) { .chips { scroll-behavior:smooth } }

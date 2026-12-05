@@ -1,10 +1,10 @@
 'use client'
 
 import { ProductPhoto } from './product-photo'
-import { ArrowUpRight, UserRound } from 'lucide-react'
+import { ArrowUpRight, UserRound, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { BrandIcon } from './brand'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
@@ -13,6 +13,11 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
   name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
 }) {
   const [filter,set] = useState('')
+  const [query, search] = useState('')
+  const normalize = (text:string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  const term = normalize(query.trim())
+  const results = pieces.filter(piece => (!filter || piece.categoryId === filter) &&
+    (!term || normalize([piece.name, '#'+piece.reference, piece.description].join(' ')).includes(term)))
   const Content = mini ? 'div' : 'main'
   const Heading = mini?'h3':'h1'
   const d = theme.design
@@ -28,11 +33,9 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
       {theme.heroDescription && <p style={{textAlign:d.align,fontSize:d.bodySize/16+'rem',color:theme.textColor}}>{theme.heroDescription}</p>}
       </div></div>
       <div className="front-inner">
-      {!!categories.length && <nav aria-label="Filtrar produtos">{[{id:'',name:'Todos'},...categories].map(c=>
-        <button type="button" key={c.id} aria-pressed={filter===c.id} onClick={()=>set(c.id)}>{c.name}</button>
-      )}</nav>}
+      <Filters categories={categories} selected={filter} select={set} query={query} search={search}/>
       <ul className={theme.layout==='LIST'?'list':''}>
-        {pieces.filter(p=>!filter||p.categoryId===filter).map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
+        {results.map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
           {mini ? <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
             <ProductPhoto piece={p}>{controls?.(p)}</ProductPhoto>}
           <div><span>Ref. {p.reference}</span>
@@ -44,7 +47,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
           </div>
         </li>)}
       </ul>
-      {!pieces.some(p=>!filter||p.categoryId===filter) && <div>Nenhum produto para mostrar.</div>}
+      {!results.length && <div role="status">Nenhum produto para mostrar.</div>}
       </div>
       <footer>
         <span>© {name}</span>
@@ -67,4 +70,44 @@ function ShopHeader({theme,name}:{theme:Theme;name:string}) {
         <a href={theme.platform+'/login'} aria-label="Entrar como lojista"><UserRound aria-hidden="true"/>Entrar</a>
       </header>
   )
+}
+
+function Filters({ categories, selected, select, query, search }: {
+  categories: Category[]; selected: string; select: (id:string)=>void
+  query: string; search: (text:string)=>void
+}) {
+  const rail = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const [expanded, expand] = useState(false)
+  const [edges, update] = useState(0)
+  useEffect(() => {
+    const row = rail.current!
+    const measure = () => update((row.scrollLeft > 1 ? 1 : 0) +
+      (row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? 2 : 0))
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    row.addEventListener('scroll', measure)
+    return () => { observer.disconnect(); row.removeEventListener('scroll', measure) }
+  }, [categories])
+  function move(direction:number) {
+    const row = rail.current!
+    row.scrollBy({ left: direction * row.clientWidth * .8 })
+  }
+  return <nav id="produtos" aria-label="Filtrar produtos">
+    <button type="button" aria-label={expanded?'Fechar busca':'Buscar produtos'} aria-expanded={expanded}
+      onClick={() => {
+        expand(!expanded)
+        if (expanded) search('')
+        else requestAnimationFrame(()=>input.current?.focus())
+      }}>{expanded?<X/>:<Search/>}</button>
+    {expanded && <input ref={input} type="search" aria-label="Buscar produtos" placeholder="Nome ou referência…"
+      value={query} onChange={event=>search(event.target.value)}/>}
+    {!!(edges & 1) && <button type="button" aria-label="Categorias anteriores" onClick={()=>move(-1)}><ChevronLeft/></button>}
+    <div className="chips" ref={rail}>
+      {[{id:'',name:'Todos'},...categories].map(category=>
+        <button type="button" key={category.id} aria-pressed={selected===category.id}
+          onClick={()=>select(category.id)}>{category.name}</button>)}
+    </div>
+    {!!(edges & 2) && <button type="button" aria-label="Mais categorias" onClick={()=>move(1)}><ChevronRight/></button>}
+  </nav>
 }
