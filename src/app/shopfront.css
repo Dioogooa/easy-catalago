@@ -1,9 +1,10 @@
 .front { container-type:inline-size; min-height:100svh; overflow-wrap:anywhere }
 .front-inner { margin:auto; max-width:1160px; padding:clamp(16px,4cqw,48px) }
+.showcase + .front-inner { padding-top:0 }
 .front .identity { display:flex; gap:14px; align-items:center; margin:12px 0; color:var(--tone) }
 .identity img { aspect-ratio:1; object-fit:contain; border-radius:16px }
 .identity :is(h1,h3) { margin:0; font-size:clamp(1.45rem,4cqw,3rem); line-height:1.2; letter-spacing:-.04em }
-.front .banner { width:100%; aspect-ratio:3; object-fit:cover; border-radius:14px }
+.front .banner { width:100%; aspect-ratio:3; object-fit:cover }
 .front nav { display:flex; gap:8px; flex-wrap:wrap; margin-top:22px }
 .front button { padding:7px 14px; border:1px solid currentColor; border-radius:24px; color:var(--tone); cursor:pointer; overflow-wrap:anywhere; max-width:100% }
 .front button[aria-pressed=true] { box-shadow:inset 0 0 0 1px; font-weight:700 }
@@ -17,17 +18,46 @@
 .front summary { cursor:pointer; padding:8px 0 }
 @container(min-width:740px) { .front ul:not(.list) { grid-template-columns:repeat(4,minmax(0,1fr)) } }
 
-.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; background:transparent; padding:0 0 18px; margin-bottom:22px; border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
+.front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; position:sticky; top:0; z-index:3; background:var(--base); padding:10px clamp(16px,3cqw,60px); border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
 .front .mast.center { grid-template-columns:1fr minmax(52px,1fr) 1fr }
 .mast.center>:first-child { grid-column:2; justify-self:center }
 .mast img { max-height:62px; width:auto; object-fit:contain }
 .mast b { display:grid; place-items:center; background:var(--tone); color:var(--base); width:48px; height:48px; border-radius:15px; font-size:1.4rem }
-.front .mast a,.front footer a { color:var(--tone); font-weight:650; justify-self:end; padding:10px 0; text-underline-offset:4px }
+.front .mast a:not(.shop-logo),.front footer>a {
+  display:inline-flex; align-items:center; gap:9px; justify-self:end;
+  text-decoration:none; font-size:.94rem; font-weight:650; line-height:1.2;
+  box-shadow:0 2px 5px #17282c12;
+}
+.front .mast a:not(.shop-logo) {
+  color:var(--base); background:var(--tone); padding:12px 19px;
+  min-height:44px; border-radius:999px;
+}
+.front .mast a:not(.shop-logo) svg,.front footer>a svg:last-child { width:18px; height:18px; flex:none }
+.front footer>a {
+  color:#124e57; background:#fff; border:1px solid #cadbd8;
+  border-radius:16px; padding:10px 15px; gap:11px;
+}
+.front footer>a svg:first-child { width:28px; height:32px; flex:none }
+.front footer>a span { font-size:.75rem; font-weight:500; text-align:left }
+.front footer>a b { display:block; font-size:1rem; letter-spacing:-.035em }
+.front footer>a svg:last-child { margin-left:6px }
+.front :is(.mast,footer) a:focus-visible { outline:3px solid var(--tone); outline-offset:4px }
+.front :is(.mast,footer) a:hover { box-shadow:0 5px 16px #17282c30 }
+@media(prefers-reduced-motion:no-preference) {
+  .front :is(.mast,footer) a { transition:transform .16s,box-shadow .16s }
+  .front :is(.mast,footer) a:hover { transform:translateY(-2px) }
+}
+@container(max-width:500px) {
+  .front .mast a:not(.shop-logo) { padding-inline:12px; gap:6px }
+  .front footer { flex-direction:column; text-align:center }
+}
+@container(max-width:330px) { .front .mast.center a svg { display:none } }
+
 .front .identity { display:block; margin:24px 0 10px }
 .front .identity :is(h1,h3) { font-size:var(--title); text-wrap:balance }
-.front footer { border-top:1px solid currentColor; margin-top:48px; padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.9rem }
-.front[data-filters=filled] nav button { color:var(--base); background:var(--tone) }
-.front nav button[aria-pressed=true] { text-decoration:underline; text-underline-offset:4px }
+.front footer { border-top:1px solid color-mix(in srgb,currentColor 18%,transparent); margin-top:40px; background:#19161d; color:#f9f7fb; padding:clamp(32px,5cqw,72px) max(5cqw,calc((100% - 1064px)/2)); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.9rem }
+.front[data-filters=filled] .chips button { background:color-mix(in srgb,var(--tone) 10%,var(--base)) }
+
 .front[data-cards=filled] li { background:var(--card); color:var(--base); --tone:var(--base); --button-ink:var(--card); padding:clamp(8px,2cqw,18px); border-radius:18px }
 .dock { position:sticky; bottom:0; pointer-events:none; z-index:2; padding-bottom:env(safe-area-inset-bottom) }
 .dock>* { pointer-events:auto }
@@ -35,3 +65,29 @@
 .orders .chat svg { width:30px; height:30px }
 .orders .chat:focus-visible { outline-color:#124e57 }
 @media(prefers-reduced-motion:no-preference) { .chat { transition:transform .18s } .chat:hover { transform:translateY(-3px) } }
+
+.front-inner :focus-visible { scroll-margin-top:110px }
+
+.front .shop-logo { display:block; width:fit-content; max-width:100%; text-decoration:none; border-radius:12px }
+.front .mast .shop-logo:hover { box-shadow:none; transform:none }
+
+.showcase { background:var(--base); display:grid; align-items:center }
+.intro { padding:clamp(16px,2cqw,24px) max(5cqw,calc((100% - 1064px)/2)) }
+.front .intro .identity { margin:0 }
+.intro p { margin-top:12px; line-height:1.6; text-wrap:pretty }
+
+.front nav { align-items:center; margin:0; scroll-margin-top:104px }
+.front nav>button { display:grid; place-items:center; width:42px; height:42px; padding:0; border:0; background:var(--tone); color:var(--base) }
+.front nav>button:first-child { color:var(--tone); background:color-mix(in srgb,var(--tone) 9%,var(--base)) }
+.front nav input { order:-1; flex-basis:100%; padding:12px 16px; border-radius:14px; border:1px solid; color:var(--tone); background:var(--base) }
+.chips { display:flex; gap:9px; flex:1; min-width:0; padding:5px; overflow-x:auto; scrollbar-width:none }
+.front .chips button { flex:none; padding:10px 18px; font-size:.92rem; font-weight:600; min-height:44px }
+.front nav .chips button[aria-pressed=true] { background:var(--tone); color:var(--base); box-shadow:none }
+@media(prefers-reduced-motion:no-preference) { .chips { scroll-behavior:smooth } }
+
+.foot-links { display:flex; align-items:center; flex-wrap:wrap; width:100%; gap:14px 26px; padding-bottom:26px; margin-bottom:12px; border-bottom:1px solid #ffffff30 }
+.front .foot-links strong { margin-right:auto; color:white; font-size:1.45rem; letter-spacing:-.03em }
+.front .foot-links a { color:inherit; text-decoration:none; padding:8px 0 }
+.front .foot-links a:hover { text-decoration:underline; box-shadow:none; transform:none }
+.front footer a:focus-visible { outline-color:white }
+@container(max-width:500px) { .foot-links { justify-content:center } .foot-links strong { width:100% } }
