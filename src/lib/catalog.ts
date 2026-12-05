@@ -19,6 +19,7 @@ export const palette = z.object({primaryColor:color,backgroundColor:color,textCo
 export const fallback = {primaryColor:'#124e57',backgroundColor:'#faf7f2',textColor:'#1d2930'}
 
 export type Piece = {
+  gallery?: string[]
   id:string; reference:string; name:string|null; price:string|null; description:string|null
   image:string|null; categoryId:string|null; includeDescription:boolean; status:string
 }

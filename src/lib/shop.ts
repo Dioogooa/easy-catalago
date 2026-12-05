@@ -36,6 +36,7 @@ export function view(store:Shop) {
   const ids = new Set(categories.map(c=>c.id))
   const pieces:Piece[] = store.products.map(p=>({
     id:p.id,reference:p.reference,status:p.status,name:p.name,price:p.price?.toFixed(2)??null,
+    gallery: p.galleryKeys.filter(key => keys.has(key)).map(key => '/api/imagens/' + key),
     description:p.description,includeDescription:p.includeDescription,image:url(p.imageKey),
     categoryId:p.categoryId && ids.has(p.categoryId)?p.categoryId:null,
   }))

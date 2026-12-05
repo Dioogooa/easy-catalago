@@ -59,6 +59,16 @@ function ProductForm({initial,categories,contact,close}:Options & {initial:Piece
         <input type="hidden" name="reference" value={p.reference}/>
         <input type="hidden" name="id" value={p.id}/>
         <Upload label={'Foto · Ref. '+p.reference} name="photo" url={p.image} update={image=>set({...p,image})}/>
+        <details open={!!initial.gallery?.length || undefined}>
+          <summary>Mais fotos (opcional)</summary>
+          {[0, 1, 2].map(index => <Upload key={index} optional name={'extra' + index}
+            label={'Foto adicional ' + (index + 1)} url={p.gallery?.[index] || null}
+            update={url => {
+              const gallery = [...p.gallery ?? []]
+              gallery[index] = url ?? ''
+              set({ ...p, gallery })
+            }}/>)}
+        </details>
         <label>Nome do produto<input name="name" value={p.name??''} maxLength={120} onChange={e=>set({...p,name:e.target.value})}/></label>
         <label>Preço (R$)<input inputMode="decimal" name="price" placeholder="Preço a consultar" value={p.price??''}
           aria-invalid={!price.success} onChange={e=>set({...p,price:e.target.value})}/></label>

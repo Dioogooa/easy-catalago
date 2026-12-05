@@ -165,6 +165,7 @@ model Category {
 }
 
 model Product {
+  galleryKeys String[] @default([])
   includeDescription Boolean  @default(false)
   id                 String   @id @default(cuid())
   storeId            String

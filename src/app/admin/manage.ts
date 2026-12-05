@@ -66,7 +66,15 @@ export async function product(form:FormData) {
     if (categoryId) await tx.category.findFirstOrThrow({where:{id:categoryId,storeId,status:'ACTIVE'}})
     const imageKey = await replace(tx,storeId,form,'photo',old?.imageKey)
     if (!imageKey) throw new InputError('Adicione uma foto do produto.')
-    const data = {categoryId,imageKey,price:amount.parse(form.get('price')??''),
+    const galleryKeys: string[] = []
+    for (let index = 0; index < 3; index++) {
+      const key = await replace(tx, storeId, form, 'extra' + index, old?.galleryKeys[index])
+      if (key) {
+        await tx.asset.findUniqueOrThrow({ where: { storeId, key }, select: { key: true } })
+        galleryKeys.push(key)
+      }
+    }
+    const data = {galleryKeys,categoryId,imageKey,price:amount.parse(form.get('price')??''),
       name:text.parse(form.get('name')??'')||null,description:long.parse(form.get('description')??'')||null,
       includeDescription:form.has('includeDescription')}
     if (old) await tx.product.update({where:{id:old.id,storeId},data})
