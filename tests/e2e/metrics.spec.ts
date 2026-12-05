@@ -37,6 +37,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
       env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
     })
     await page.goto(url)
+    await expect(page.getByRole('link',{name:/Feito com/})).toHaveCount(0)
     const add = page.getByRole('button', { name: /Adicionar Produto/ })
     await add.click()
     await page.goto('/admin/metricas')
