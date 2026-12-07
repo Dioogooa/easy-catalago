@@ -10,12 +10,24 @@
 .orders .front .add:focus-visible { outline-color:var(--tone) }
 .orders .front .stepper { width:100% }
 .orders .front .stepper button { padding:4px; border:0 }
-.front dialog.gallery { --tone:#124e57; --button-ink:white; width:min(94%,820px); color:#1d2930; padding:0 20px 28px; background:white }
-.front .gallery header { color:#124e57; padding-block:10px }
+@container (min-width:740px) {
+  .orders .front .list > li :is(.add,.stepper) {
+    width:fit-content;
+    min-width:132px;
+    max-width:100%;
+    justify-self:start;
+  }
+  .orders .front .list > li .add { padding-inline:16px }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .orders .front .list > li .add:enabled:hover:not(:active) { transform:translateY(-2px) }
+  }
+}
+.front dialog.gallery { width:min(94%,820px); color:inherit; padding:0 20px 28px; background:var(--product-surface) }
+.front .gallery header { display:flex; justify-content:flex-end; background:var(--product-surface); padding-block:10px }
 .gallery-body { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px }
-.front .gallery .large { object-fit:contain; width:100%; max-height:56dvh; background:#f7f6f2 }
+.front .gallery .large { object-fit:contain; width:100%; max-height:56dvh }
 .gallery-body h2 { margin-bottom:10px }
-.gallery-body p { white-space:pre-line; margin-top:16px }
+.front .gallery-body p { color:inherit; white-space:pre-line; margin-top:16px }
 .thumbs { display:flex; gap:8px; margin-top:12px }
 .front .thumbs button { padding:3px; border-radius:12px; width:min(21%,64px) }
 .front .thumbs img { border-radius:8px }
