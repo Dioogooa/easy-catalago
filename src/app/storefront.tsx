@@ -138,7 +138,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   return <div className="orders" style={{ background: theme.backgroundColor }}>
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
       contact={contact} controls={counter}/>
-    <div className="dock">
+    <div className="order-actions">
       <button className="chat" aria-label="Falar com a loja no WhatsApp" disabled={busy} onClick={async () => {
         setBusy(true)
         try {

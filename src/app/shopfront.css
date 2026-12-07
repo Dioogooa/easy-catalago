@@ -59,8 +59,6 @@
 .front[data-filters=filled] .chips button { background:color-mix(in srgb,var(--tone) 10%,var(--base)) }
 
 .front[data-cards=filled] li { background:var(--card); color:var(--base); --tone:var(--base); --button-ink:var(--card); padding:clamp(8px,2cqw,18px); border-radius:18px }
-.dock { position:sticky; bottom:0; pointer-events:none; z-index:2; padding-bottom:env(safe-area-inset-bottom) }
-.dock>* { pointer-events:auto }
 .orders .chat { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; color:white; background:linear-gradient(#197750,#105538); border:2px solid white; box-shadow:0 5px 18px #132e2440,inset 0 2px #ffffff40; margin:12px 16px 12px auto }
 .orders .chat svg { width:30px; height:30px }
 .orders .chat:focus-visible { outline-color:#124e57 }
