@@ -40,8 +40,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
         {results.map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
           {mini ? <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
             <ProductPhoto piece={p}>{controls?.(p)}</ProductPhoto>}
-          <div><span>Ref. {p.reference}</span>
-            {p.name && <b>{p.name}</b>}
+          <div>{p.name ? <b>{p.name}</b> : <span>Ref. {p.reference}</span>}
             {p.description && <div>{p.description}</div>}
             <b className="value">{p.price===null?'Preço a consultar':currency(Number(p.price))}</b>
             {controls?.(p)}

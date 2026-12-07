@@ -21,7 +21,7 @@ export function ProductPhoto({ piece, children }: { piece: Piece; children?: Rea
       <span><Expand size={15}/> {images.length > 1 && images.length}</span>
     </button>
     <dialog ref={dialog} className="gallery" aria-label={label} onClose={() => select(undefined)}>
-      <header><b>Ref. {piece.reference}</b>
+      <header>
         <button type="button" aria-label="Fechar detalhes" onClick={() => dialog.current?.close()}><X/></button>
       </header>
       {photo && <div className="gallery-body">
@@ -35,7 +35,7 @@ export function ProductPhoto({ piece, children }: { piece: Piece; children?: Rea
           </div>}
         </div>
         <div>
-          <h2>{piece.name || label}</h2>
+          <h2>{piece.name || 'Ref. ' + piece.reference}</h2>
           <b>{piece.price === null ? 'Preço a consultar' : currency(Number(piece.price))}</b>
           {piece.description && <p>{piece.description}</p>}
           {children}
