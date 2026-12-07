@@ -62,7 +62,6 @@
 .orders .chat { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; color:white; background:linear-gradient(#197750,#105538); border:2px solid white; box-shadow:0 5px 18px #132e2440,inset 0 2px #ffffff40; margin:12px 16px 12px auto }
 .orders .chat svg { width:30px; height:30px }
 .orders .chat:focus-visible { outline-color:#124e57 }
-@media(prefers-reduced-motion:no-preference) { .chat { transition:transform .18s } .chat:hover { transform:translateY(-3px) } }
 
 .front-inner :focus-visible { scroll-margin-top:110px }
 
