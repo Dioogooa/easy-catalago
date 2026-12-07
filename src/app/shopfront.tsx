@@ -9,8 +9,9 @@ import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
 
-export function Shopfront({name,theme,pieces,categories,contact,controls,mini=false}:{
+export function Shopfront({name,theme,pieces,categories,contact,controls,contactAction,mini=false}:{
   name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
+  contactAction?:React.ReactNode
 }) {
   const [filter,set] = useState('')
   const [query, search] = useState('')
@@ -31,6 +32,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,mini=fa
         <div>{theme.heroTitle && <b>{name}</b>}<Heading>{theme.heroTitle||name}</Heading></div>
       </div>
       {theme.heroDescription && <p style={{textAlign:d.align,fontSize:d.bodySize/16+'rem',color:theme.textColor}}>{theme.heroDescription}</p>}
+      {contactAction && <div className="intro-contact" style={{textAlign:d.align}}>{contactAction}</div>}
       </div></div>
       <div className="front-inner">
       <Filters categories={categories} selected={filter} select={set} query={query} search={search}/>
