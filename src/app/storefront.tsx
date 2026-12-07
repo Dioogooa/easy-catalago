@@ -135,24 +135,31 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     }
   }
 
+  async function openContact() {
+    setBusy(true)
+    try {
+      const number = await contactNumber(slug)
+      if (number === contact.whatsappNumber) location.assign('https://wa.me/'+number)
+      else alert('Contato alterado ou indisponível. Atualize a vitrine.')
+    } catch {
+      alert('Confira a conexão e tente novamente.')
+    } finally { setBusy(false) }
+  }
+
   return <div className="orders" style={{ background: theme.backgroundColor }}>
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
-      contact={contact} controls={counter}/>
+      contact={contact} controls={counter} contactAction={
+        <button className="contact-button order-motion" disabled={busy} onClick={openContact}>
+          <FaWhatsapp aria-hidden="true"/> Falar com a loja no WhatsApp
+        </button>
+      }/>
     <div className="order-actions">
-      {units === 0 && <button className="chat" aria-label="Falar com a loja no WhatsApp" disabled={busy} onClick={async () => {
-        setBusy(true)
-        try {
-          const number = await contactNumber(slug)
-          if (number === contact.whatsappNumber) location.assign('https://wa.me/'+number)
-          else alert('Contato alterado ou indisponível. Atualize a vitrine.')
-        } catch {
-          alert('Confira a conexão e tente novamente.')
-        } finally { setBusy(false) }
-      }}><FaWhatsapp/></button>}
+      {units === 0 && <button className="chat order-motion" aria-label="Falar com a loja no WhatsApp" disabled={busy}
+        onClick={openContact}><FaWhatsapp aria-hidden="true"/></button>}
     {units > 0 && <div className="order-bar">
       <div><b><ShoppingBag/> {units} {units === 1 ? 'item' : 'itens'}</b>
         <small>{unavailable ? 'Revise a seleção' : summary(lines)}</small></div>
-      <button className="send" onClick={() => dialog.current?.showModal()}><FaWhatsapp/> Fechar pedido</button>
+      <button className="send order-motion" onClick={() => dialog.current?.showModal()}><FaWhatsapp/> Fechar pedido</button>
     </div>}
     </div>
     <dialog ref={dialog} aria-labelledby="review" onCancel={e => { if (busy) e.preventDefault() }}>
