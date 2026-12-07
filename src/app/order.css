@@ -6,13 +6,36 @@
 .orders .stepper, .orders .add { display: flex; align-items: center; justify-content: space-between; color: var(--tone,#124e57); border: 1px solid; border-radius: 12px; width: min(100%,165px); margin-top: 8px }
 .orders .add { justify-content: center; gap: 5px; min-height: 46px; padding: 6px; font-weight: 620 }
 .stepper button { border: 0; padding: 6px; width: 40px; height: 44px }
-.orders .order-bar { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto; max-width: 1080px; background: white; box-shadow: 0 -5px 30px #1d293021; border-radius: 18px 18px 0 0; padding: 16px clamp(14px,4vw,38px) calc(16px + env(safe-area-inset-bottom)) }
+.orders { --order-bar-height: 80px }
+.order-actions { position: fixed; inset: auto 0 0; z-index: 2; pointer-events: none }
+.order-actions > * { pointer-events: auto }
+.order-actions:not(:has(.order-bar)) { padding-bottom: calc(var(--order-bar-height) + env(safe-area-inset-bottom)) }
+.orders:has(.order-bar) .front footer { padding-bottom: calc(var(--order-bar-height) + 32px + env(safe-area-inset-bottom)) }
+.orders .order-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto; min-height: calc(var(--order-bar-height) + env(safe-area-inset-bottom)); max-width: 1080px; background: white; box-shadow: 0 -5px 30px #1d293021; border-radius: 18px 18px 0 0; padding: 16px clamp(14px,4vw,38px) calc(16px + env(safe-area-inset-bottom)) }
+@media (max-width: 360px) {
+  .orders { --order-bar-height: 104px }
+}
 .orders small { display: block; color: #526268 }
 .orders .send, .copy-order { display: inline-flex; gap: 9px; align-items: center; justify-content: center; font-weight: 650; min-height: 48px; padding: 12px 18px; border-radius: 12px }
 .orders .send { background: #136247; color: white; box-shadow: inset 0 2px 0 #ffffff25, 0 2px 0 #073b29 }
 .send svg { width: 23px; height: 23px }
-.send:active { transform: translateY(1px) }
 .orders .send:focus-visible { outline-color: #136247 }
+@media (prefers-reduced-motion: no-preference) {
+  .order-actions :is(.chat, .send) {
+    transition: transform 180ms cubic-bezier(.2,.75,.3,1);
+  }
+  .order-actions .chat svg {
+    transition: transform 180ms cubic-bezier(.2,.75,.3,1);
+  }
+  @media (hover: hover) {
+    .order-actions :is(.chat, .send):enabled:hover { transform: translateY(-2px) }
+    .order-actions .chat:enabled:hover svg { transform: rotate(-9deg) }
+  }
+  .order-actions :is(.chat, .send):enabled:active {
+    transform: translateY(1px) scale(.96);
+    transition-duration: 90ms;
+  }
+}
 .orders dialog { color: #1d2930; border: none; border-radius: 20px; width: min(94%,560px); max-height: 90dvh; padding: 0 clamp(18px,4vw,34px) 28px; overscroll-behavior: contain; overflow-wrap: anywhere }
 .orders dialog::backdrop { background: #10242ac2 }
 body:has(.orders dialog[open]) { overflow: hidden }
