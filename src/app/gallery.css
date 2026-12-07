@@ -10,6 +10,18 @@
 .orders .front .add:focus-visible { outline-color:var(--tone) }
 .orders .front .stepper { width:100% }
 .orders .front .stepper button { padding:4px; border:0 }
+@container (min-width:740px) {
+  .orders .front .list > li :is(.add,.stepper) {
+    width:fit-content;
+    min-width:132px;
+    max-width:100%;
+    justify-self:start;
+  }
+  .orders .front .list > li .add { padding-inline:16px }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .orders .front .list > li .add:enabled:hover:not(:active) { transform:translateY(-2px) }
+  }
+}
 .front dialog.gallery { --tone:#124e57; --button-ink:white; width:min(94%,820px); color:#1d2930; padding:0 20px 28px; background:white }
 .front .gallery header { display:flex; justify-content:flex-end; color:#124e57; padding-block:10px }
 .gallery-body { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px }
