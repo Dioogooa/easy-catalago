@@ -101,6 +101,14 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     </div>
   }
 
+  function clearCart() {
+    setEntries([])
+    comment('')
+    report('')
+    setChanged(false)
+    markCopied(false)
+  }
+
   async function proceed(open: boolean) {
     setChanged(false)
     setBusy(true)
@@ -159,7 +167,12 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     {units > 0 && <div className="order-bar">
       <div><b><ShoppingBag/> {units} {units === 1 ? 'item' : 'itens'}</b>
         <small>{unavailable ? 'Revise a seleção' : summary(lines)}</small></div>
-      <button className="send order-motion" onClick={() => dialog.current?.showModal()}><FaWhatsapp/> Ver pedido</button>
+      <div className="order-buttons">
+        <button className="clear-cart order-motion" aria-label="Limpar carrinho" disabled={busy} onClick={clearCart}>
+          <Trash2 aria-hidden="true"/> Limpar
+        </button>
+        <button className="send order-motion" onClick={() => dialog.current?.showModal()}><FaWhatsapp/> Ver pedido</button>
+      </div>
     </div>}
     </div>
     <dialog ref={dialog} aria-labelledby="review" onCancel={e => { if (busy) e.preventDefault() }}>
