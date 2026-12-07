@@ -56,8 +56,11 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await page.goto(url)
     await add.click()
     await page.getByRole('button', { name: /Adicionar Maré/ }).click()
+    await expect.poll(() => prisma.catalogEvent.count({
+      where: { storeId: store.id, eventType: 'ADD_TO_CART' },
+    })).toBeGreaterThan(0)
     await page.reload()
-    const review = page.getByRole('button', { name: 'Fechar pedido' })
+    const review = page.getByRole('button', { name: 'Ver pedido' })
     await review.click()
     const dialog = page.getByRole('dialog')
     const proceed = dialog.getByRole('button', { name: 'Continuar no WhatsApp' })
