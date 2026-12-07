@@ -139,7 +139,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
       contact={contact} controls={counter}/>
     <div className="order-actions">
-      <button className="chat" aria-label="Falar com a loja no WhatsApp" disabled={busy} onClick={async () => {
+      {units === 0 && <button className="chat" aria-label="Falar com a loja no WhatsApp" disabled={busy} onClick={async () => {
         setBusy(true)
         try {
           const number = await contactNumber(slug)
@@ -148,7 +148,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
         } catch {
           alert('Confira a conexão e tente novamente.')
         } finally { setBusy(false) }
-      }}><FaWhatsapp/></button>
+      }}><FaWhatsapp/></button>}
     {units > 0 && <div className="order-bar">
       <div><b><ShoppingBag/> {units} {units === 1 ? 'item' : 'itens'}</b>
         <small>{unavailable ? 'Revise a seleção' : summary(lines)}</small></div>
