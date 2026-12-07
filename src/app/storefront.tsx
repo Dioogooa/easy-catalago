@@ -150,7 +150,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
       contact={contact} controls={counter} contactAction={
         <button className="contact-button order-motion" disabled={busy} onClick={openContact}>
-          <FaWhatsapp aria-hidden="true"/> Falar com a loja no WhatsApp
+          <FaWhatsapp aria-hidden="true"/> Falar com a loja
         </button>
       }/>
     <div className="order-actions">
