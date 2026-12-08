@@ -1,12 +1,13 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { ExternalLink, Check, ChevronDown, LayoutGrid, List } from 'lucide-react'
+import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
+import { favoritePaletteLimit, paletteKey, type Palette } from '@/lib/design'
 import { orderItem, preview } from '@/lib/whatsapp'
 import { Upload, uploadData, useTask } from './controls'
-import { appearance, contact, testContact } from './manage'
+import { appearance, contact, testContact, updateFavoritePalette } from './manage'
 
 const sample:Piece = {id:'demo',categoryId:null,name:'Peça de exemplo',reference:'P1001',
   description:null,includeDescription:false,price:null,status:'ACTIVE',image:'/demo.svg'}
@@ -39,15 +40,28 @@ function AppearanceSection({title, summary, children, open}:{
   </details>
 }
 
-export function Appearance({initial,bannerImage,showHero,name,pieces,categories,info}:{
+function PaletteSamples({colors}:{colors:Palette}) {
+  return <span className="palette-samples" aria-hidden="true">
+    {(['primaryColor','backgroundColor','textColor'] as const).map(key=>
+      <i key={key} style={{background:colors[key]}}/>)}
+  </span>
+}
+
+export function Appearance({initial,bannerImage,showHero,name,pieces,categories,info,favorites}:{
   initial:Theme;bannerImage:string|null;showHero:boolean;name:string;pieces:Piece[];categories:Category[];info:Contact
+  favorites:Palette[]
 }) {
   const [theme,set] = useState(initial)
   const [image,setImage] = useState(bannerImage)
   const [imageEnabled,setImageEnabled] = useState(showHero)
   const customColors = useRef<HTMLDetailsElement>(null)
   const {run,busy,notice} = useTask()
+  const {run:saveFavorite,busy:favoritesBusy,notice:favoriteNotice} = useTask()
   const valid = palette.safeParse(theme).success
+  const currentPalette = {primaryColor:theme.primaryColor,backgroundColor:theme.backgroundColor,textColor:theme.textColor}
+  const currentKey = paletteKey(currentPalette)
+  const isFavorite = favorites.some(colors => paletteKey(colors) === currentKey)
+  const favoritesFull = favorites.length >= favoritePaletteLimit
   const banner = imageEnabled ? image : null
   const activePalette = presets.find(([,colors]) =>
     colors.primaryColor === theme.primaryColor && colors.backgroundColor === theme.backgroundColor &&
@@ -70,15 +84,38 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
                 <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
             </div>
+            <div className="favorite-palettes">
+              <div className="favorite-heading"><strong>Paletas favoritas</strong><small>{favorites.length} de {favoritePaletteLimit}</small></div>
+              {favorites.length > 0 && <ul className="favorite-list">
+                {favorites.map(colors=>{
+                  const key = paletteKey(colors)
+                  return <li key={key}>
+                    <button type="button" className="outline favorite-use" aria-label={'Usar paleta favorita ' + key}
+                      aria-pressed={key === currentKey} onClick={()=>set({...theme,...colors})}>
+                      <PaletteSamples colors={colors}/>
+                      <span>{key.toUpperCase()}</span>
+                    </button>
+                    <button type="button" className="outline favorite-remove" aria-label={'Remover paleta favorita ' + key}
+                      disabled={favoritesBusy} onClick={()=>saveFavorite(()=>updateFavoritePalette(colors,false))}>
+                      <X aria-hidden="true"/>
+                    </button>
+                  </li>
+                })}
+              </ul>}
+              <button type="button" className="outline favorite-save" disabled={!valid || favoritesBusy || favoritesFull || isFavorite}
+                onClick={()=>saveFavorite(()=>updateFavoritePalette(currentPalette,true))}>
+                <Star aria-hidden="true" fill={isFavorite?'currentColor':'none'}/>
+                {isFavorite?'Paleta favoritada':favoritesFull?'Limite de 3 favoritas':'Favoritar cores atuais'}
+              </button>
+              {favoriteNotice}
+            </div>
           </details>
           <details className="appearance-subsection">
             <summary>Paletas prontas <ChevronDown aria-hidden="true"/></summary>
             <div className="appearance-palettes">
               {presets.map(([label,colors])=><button type="button" className="outline appearance-choice" key={label}
                 aria-pressed={activePalette === label} onClick={()=>set({...theme,...colors})}>
-                <span className="palette-samples" aria-hidden="true">
-                  {Object.entries(colors).map(([key,color])=><i key={key} style={{background:color}}/>)}
-                </span>
+                <PaletteSamples colors={colors}/>
                 <span>{label}</span>
                 <Check className="palette-check" aria-hidden="true"/>
               </button>)}
