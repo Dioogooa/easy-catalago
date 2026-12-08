@@ -6,6 +6,7 @@ export const designSchema = z.object({
   logoSize: z.enum(['small','medium','large']).default('medium'),
   align: z.enum(['left','center','right']).default('left'),
   titleSize: z.coerce.number().int().min(20).max(52).default(32),
+  nameSize: z.coerce.number().int().min(14).max(52).optional(),
   bodySize: z.coerce.number().int().min(14).max(24).default(16),
   cards: z.enum(['clear','filled']).default('clear'),
   filters: z.enum(['clear','filled']).default('clear'),
@@ -13,6 +14,10 @@ export const designSchema = z.object({
 })
 
 export type Design = z.infer<typeof designSchema>
+
+export function heroNameSize(design: Design, hasTitle: boolean) {
+  return design.nameSize ?? (hasTitle ? 16 : design.titleSize)
+}
 export type Palette = z.infer<typeof palette>
 export const favoritePaletteLimit = 3
 

@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { useState, useEffect, useRef } from 'react'
 import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
 import { contrast } from '@/lib/catalog'
+import { heroNameSize } from '@/lib/design'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
 
@@ -29,7 +30,8 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const heroAlign = withImage ? d.align : 'center'
   const heroBackground = d.heroBackground ?? theme.primaryColor
   const heroInk = contrast(heroBackground, '#ffffff') >= 4.5 ? '#ffffff' : '#000000'
-  const heroTitle = withImage ? theme.heroTitle : ''
+  const heroTitle = withImage ? theme.heroTitle.trim() : ''
+  const nameStyle = {fontSize:heroNameSize(d,!!heroTitle)/16+'rem'}
   const heroContact = contactAction ?? (mini && !withImage &&
     <span className="contact-button"><FaWhatsapp aria-hidden="true"/> Falar com a loja</span>)
   return <div id="inicio" className="front" data-cards={d.cards} data-filters={d.filters} style={{
@@ -44,7 +46,10 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
             {theme.logo ? <Image unoptimized src={theme.logo} alt="" width={76} height={76}/> :
               Array.from(name.trim())[0]?.toLocaleUpperCase('pt-BR')}
           </div>}
-          <div className="identity"><div>{heroTitle && <b>{name}</b>}<Heading>{heroTitle || name}</Heading></div></div>
+          <div className="identity"><div>
+            {heroTitle ? <><b style={nameStyle}>{name}</b><Heading>{heroTitle}</Heading></> :
+              <Heading style={nameStyle}>{name}</Heading>}
+          </div></div>
           {theme.heroDescription && <p style={{fontSize:d.bodySize/16+'rem'}}>{theme.heroDescription}</p>}
           {heroContact && <div className="intro-contact">{heroContact}</div>}
         </div>
