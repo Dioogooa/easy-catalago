@@ -2,7 +2,7 @@ import { Plan } from './plan'
 import { subscription } from '@/lib/subscription'
 import Link from 'next/link'
 import Image from 'next/image'
-import { CheckCircle2, Circle, ChevronRight, Plus, Link2 } from 'lucide-react'
+import { CheckCircle2, Circle, ChevronRight, Plus, Link2, ChartNoAxesColumn } from 'lucide-react'
 import { Verification } from './account-forms'
 import { prisma } from '@/lib/db/prisma'
 import { view } from '@/lib/shop'
@@ -26,7 +26,10 @@ export default async function Panel() {
   ] as const
   const count = steps.filter(([ok])=>ok).length
   return <main>
-    <div className="heading"><h1>Minha loja</h1><Link href="/admin/produtos" className="outline"><Plus/> Gerenciar produtos</Link></div>
+    <div className="heading"><h1>Minha loja</h1><div className="bar">
+      <Link href="/admin/metricas" className="outline"><ChartNoAxesColumn aria-hidden="true"/> Métricas</Link>
+      <Link href="/admin/produtos" className="outline"><Plus aria-hidden="true"/> Gerenciar produtos</Link>
+    </div></div>
     <div className="shop-card">
       <div><span className="badge">{live?'Publicada':suspended?'Suspensa':store.firstPublishedAt?'Pausada':'Rascunho'}</span>
         <h2>{store.name}</h2><div><Link2/> /{store.slug}</div></div>

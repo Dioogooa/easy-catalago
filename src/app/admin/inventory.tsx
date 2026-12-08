@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, EyeOff, Eye, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, EyeOff, Eye, Trash2, Tags } from 'lucide-react'
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { category, organize, product, reserve } from './manage'
@@ -103,14 +103,15 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
   if (current) return <ProductForm initial={current} contact={contact} categories={categories}
     close={ok=>{done(ok);focus()}}/>
   return <main>
-    <div className="heading"><h1>Produtos</h1>
+    <div className="heading"><h1>Produtos</h1><div className="bar">
+      <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button className="primary" disabled={busy} onClick={()=>{
         done(false)
         run(reserve,r=>focus({id:'',reference:r.reference!,name:null,description:null,price:null,
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
-      }}><Plus/> Novo produto</button>
-    </div>
-    <p>A ordem das peças aqui define a ordem na vitrine. <Link href="/admin/categorias">Organizar categorias</Link></p>
+      }}><Plus aria-hidden="true"/> Novo produto</button>
+    </div></div>
+    <p>A ordem das peças aqui define a ordem na vitrine.</p>
     {saved?<div role="status" className="saved">Produto salvo.</div>:notice}
     <section>
       {!pieces.length && <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
