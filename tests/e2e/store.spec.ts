@@ -218,6 +218,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(heroSwitch).toBeChecked()
     await expect(page.getByLabel('Cor de fundo do banner')).toBeVisible()
     await page.getByLabel('Imagem do banner',{exact:true}).setInputFiles(photo)
+    await expect(page.getByLabel('Cor de fundo do banner')).toBeHidden()
     await expect(page.locator('.device .banner')).toBeVisible()
     await expect(page.locator('.device')).toContainText(reference)
     await page.screenshot({path:info.outputPath('tema.png'),fullPage:true,scale:'css'})
@@ -227,6 +228,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     const savedImage = (await readSettings()).heroImageKey
     expect(savedImage).toBeTruthy()
     await heroSwitch.uncheck()
+    await expect(page.getByLabel('Imagem do banner',{exact:true})).toBeHidden()
     await page.getByLabel('Cor de fundo do banner').fill('#6d4a35')
     await expect(page.locator('.device .banner')).toHaveCount(0)
     await button('Aplicar aparência').click()
@@ -239,6 +241,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(heroSwitch).not.toBeChecked()
     await expect(page.getByLabel('Cor de fundo do banner')).toHaveValue('#6d4a35')
     await heroSwitch.check()
+    await expect(page.getByLabel('Imagem do banner',{exact:true})).toBeVisible()
     await expect(page.locator('.device .banner')).toBeVisible()
     await page.goto('/admin')
     await button('Publicar vitrine').click()
