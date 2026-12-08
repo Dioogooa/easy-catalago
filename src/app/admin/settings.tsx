@@ -71,7 +71,11 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" onInvalidCapture={e=>{
-        if (e.target instanceof HTMLElement) e.target.closest('details')?.setAttribute('open','')
+        if (e.target instanceof HTMLElement) {
+          for (let section = e.target.closest('details'); section; section = section.parentElement?.closest('details') ?? null) {
+            section.open = true
+          }
+        }
       }} onSubmit={e=>{
         e.preventDefault()
         const data = uploadData(e.currentTarget)
@@ -133,18 +137,14 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
         </AppearanceSection>
         {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
         <AppearanceSection title="Topo da vitrine" summary={(theme.logo ? 'Com logo' : 'Sem logo') + (banner ? ' · Banner com imagem' : ' · Banner de cor sólida')}>
+          <AppearanceSection title="Logo" summary={theme.logo ? 'Imagem configurada' : 'Inicial da loja'}>
           <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
           <label>Posição da logo<select name="logoAlign" value={theme.design.logoAlign}
             onChange={e=>set({...theme,design:{...theme.design,logoAlign:e.target.value as Theme['design']['logoAlign']}})}>
             <option value="left">Esquerda</option><option value="center">Centro</option>
           </select></label>
-          <div hidden={!banner}>
-            <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
-              onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
-          </div>
-          <div hidden={!!banner}><strong>{name}</strong><p>Nome exibido no banner sem imagem.</p></div>
-          <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
-            onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
+          </AppearanceSection>
+          <AppearanceSection title="Banner" summary={banner ? 'Com imagem' : 'Cor sólida'}>
           <fieldset className="hero-settings"><legend>Banner</legend>
             <label className="hero-switch">
               <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
@@ -160,6 +160,15 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
                 onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
             </div>
           </fieldset>
+          </AppearanceSection>
+          <AppearanceSection title="Textos" summary={(banner && theme.heroTitle) || name}>
+          <div hidden={!banner}>
+            <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
+              onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
+          </div>
+          <div hidden={!!banner}><strong>{name}</strong><p>Nome exibido no banner sem imagem.</p></div>
+          <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
+            onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
           <details className="appearance-subsection">
             <summary>Ajustes de texto <ChevronDown aria-hidden="true"/></summary>
             <div className="fields">
@@ -173,6 +182,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
                   value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
             </div>
           </details>
+          </AppearanceSection>
         </AppearanceSection>
         <AppearanceSection title="Produtos e filtros" summary={layoutSummary + ' · ' + surfaceSummary}>
           <fieldset><legend>Exibição dos produtos</legend>
