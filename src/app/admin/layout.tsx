@@ -1,7 +1,6 @@
-import { signOut } from '@/auth'
 import { Brand } from '../brand'
 import { Menu } from './menu'
-import { LogOut } from 'lucide-react'
+import { SignOut } from './sign-out'
 import './panel.css'
 
 export default function Layout({children}:{children:React.ReactNode}) {
@@ -9,9 +8,7 @@ export default function Layout({children}:{children:React.ReactNode}) {
     <aside className="rail">
       <Brand/>
       <Menu/>
-      <form action={async()=>{ 'use server'; await signOut({redirectTo:'/login'}) }}>
-        <button><LogOut/> Sair</button>
-      </form>
+      <SignOut/>
     </aside>
     {children}
   </div>
