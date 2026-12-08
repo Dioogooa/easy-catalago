@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 
@@ -202,34 +202,50 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await palettes.click()
     await productsSection.click()
     await page.getByRole('radio',{name:'Grade'}).check()
-    await expect(page.locator('.preview-viewport ul')).not.toHaveClass('list')
-    await button('Desktop').click()
-    const desktopFrame = page.locator('.preview-viewport')
-    await expect(desktopFrame).toHaveCSS('width','1280px')
-    await expect.poll(()=>desktopFrame.locator('ul').evaluate(el=>
-      getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4)
-    await button('Expandir prévia').click()
+    const narrow = (page.viewportSize()?.width ?? 1280) <= 780
     const expandedPreview = page.getByRole('dialog',{name:'Prévia da vitrine'})
-    await expect(expandedPreview.getByRole('button',{name:'Desktop'})).toHaveAttribute('aria-pressed','true')
-    await expandedPreview.getByRole('button',{name:'Voltar à edição'}).click()
-    await button('Celular').click()
+    async function inspectPreview(check: (frame: Locator) => Promise<void>) {
+      if (narrow) {
+        await expect(button('Ver prévia')).toBeInViewport()
+        await button('Ver prévia').click()
+        await expect(expandedPreview.getByRole('button',{name:'Celular'})).toHaveAttribute('aria-pressed','true')
+      }
+      const frame = page.locator('.preview-viewport:visible')
+      await expect(frame).toBeVisible()
+      await check(frame)
+      if (narrow) {
+        await expandedPreview.getByRole('button',{name:'Voltar à edição'}).click()
+        await expect(button('Ver prévia')).toBeFocused()
+      }
+    }
+    await inspectPreview(async frame=>{
+      await expect(frame.locator('ul')).not.toHaveClass('list')
+      await (narrow ? expandedPreview.getByRole('button',{name:'Desktop'}) : button('Desktop')).click()
+      await expect(frame).toHaveCSS('width','1280px')
+      await expect.poll(()=>frame.locator('ul').evaluate(el=>
+        getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4)
+      if (!narrow) {
+        await button('Expandir prévia').click()
+        await expect(expandedPreview.getByRole('button',{name:'Desktop'})).toHaveAttribute('aria-pressed','true')
+        await expandedPreview.getByRole('button',{name:'Voltar à edição'}).click()
+        await button('Celular').click()
+      }
+    })
     await page.getByRole('radio',{name:'Lista'}).check()
-    await expect(page.locator('.preview-viewport ul')).toHaveClass('list')
     const cardBackground = page.getByRole('group',{name:'Fundo dos cards'})
     const filterBackground = page.getByRole('group',{name:'Fundo dos filtros'})
     await cardBackground.getByRole('radio',{name:'Cor de destaque'}).check()
     await filterBackground.getByRole('radio',{name:'Cor de destaque'}).check()
-    await expect(page.locator('.preview-viewport .front')).toHaveAttribute('data-filters','filled')
+    await inspectPreview(async frame=>{
+      await expect(frame.locator('.front')).toHaveAttribute('data-filters','filled')
+    })
     await filterBackground.getByRole('radio',{name:'Transparente'}).check()
-    await expect(page.locator('.preview-viewport .front')).toHaveAttribute('data-filters','clear')
-    await expect(page.locator('.preview-viewport .front')).toHaveAttribute('data-cards','filled')
     await productsSection.click()
     await expect(page.getByLabel('Logo',{exact:true})).toBeAttached()
     await page.getByRole('group',{name:'Alinhamento do título e da apresentação'}).getByRole('radio',{name:'Centro'}).check()
     await page.getByLabel('Logo',{exact:true}).setInputFiles(photo)
     await page.getByRole('group',{name:'Posição da logo'}).getByRole('radio',{name:'Centro'}).check()
     await page.getByRole('group',{name:'Tamanho da logo'}).getByRole('radio',{name:'Grande'}).check()
-    await expect(page.locator('.preview-viewport .mast img')).toHaveCSS('height','80px')
     await page.getByLabel('Apresentação',{exact:true}).fill('Uma pausa no meio do dia.')
     const heroSwitch = page.getByRole('switch',{name:'Usar imagem no banner'})
     await expect(heroSwitch).toBeChecked()
@@ -239,12 +255,21 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(page.getByLabel('Título da vitrine',{exact:true})).toBeVisible()
     await page.getByLabel('Título da vitrine',{exact:true}).fill('Novidades da loja')
     await page.getByRole('slider',{name:/Nome da loja/}).fill('42')
-    await expect(page.locator('.preview-viewport .identity b')).toHaveCSS('font-size','42px')
-    await expect(page.locator('.preview-viewport .identity h3')).toHaveCSS('font-size','32px')
     await expect(page.getByLabel('Cor de fundo do banner')).toBeHidden()
-    await expect(page.locator('.preview-viewport .banner')).toBeVisible()
-    await expect(page.locator('.preview-viewport')).toContainText(reference)
-    await page.screenshot({path:info.outputPath('tema.png'),fullPage:true,scale:'css'})
+    await inspectPreview(async frame=>{
+      await expect(frame.locator('ul')).toHaveClass('list')
+      await expect(frame.locator('.front')).toHaveAttribute('data-filters','clear')
+      await expect(frame.locator('.front')).toHaveAttribute('data-cards','filled')
+      await expect(frame.locator('.mast img')).toHaveCSS('height','80px')
+      await expect(frame.locator('.identity b')).toHaveCSS('font-size','42px')
+      await expect(frame.locator('.identity h3')).toHaveCSS('font-size','32px')
+      await expect(frame.locator('.banner')).toBeVisible()
+      await expect(frame).toContainText(reference)
+      await page.screenshot({path:info.outputPath('tema.png'),fullPage:!narrow,scale:'css'})
+    })
+    await expect(page.getByLabel('Título da vitrine',{exact:true})).toHaveValue('Novidades da loja')
+    expect(await page.getByLabel('Imagem do banner',{exact:true}).evaluate(el=>(el as HTMLInputElement).files?.length)).toBe(1)
+    expect(await page.getByLabel('Logo',{exact:true}).evaluate(el=>(el as HTMLInputElement).files?.length)).toBe(1)
     await button('Aplicar aparência').click()
     await expect(page.getByText('Aparência aplicada.')).toBeVisible()
     const readSettings = () => prisma.storeSettings.findUniqueOrThrow({where:{storeId}})
@@ -253,8 +278,10 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await heroSwitch.uncheck()
     await expect(page.getByLabel('Imagem do banner',{exact:true})).toBeHidden()
     await page.getByLabel('Cor de fundo do banner').fill('#6d4a35')
-    await expect(page.locator('.preview-viewport .banner')).toHaveCount(0)
-    await expect(page.locator('.preview-viewport .identity h3')).toHaveCSS('font-size','42px')
+    await inspectPreview(async frame=>{
+      await expect(frame.locator('.banner')).toHaveCount(0)
+      await expect(frame.locator('.identity h3')).toHaveCSS('font-size','42px')
+    })
     await button('Aplicar aparência').click()
     await expect.poll(async () => (await readSettings()).showHero).toBe(false)
     expect((await readSettings()).heroImageKey).toBe(savedImage)
@@ -266,7 +293,9 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(page.getByLabel('Cor de fundo do banner')).toHaveValue('#6d4a35')
     await heroSwitch.check()
     await expect(page.getByLabel('Imagem do banner',{exact:true})).toBeVisible()
-    await expect(page.locator('.preview-viewport .banner')).toBeVisible()
+    await inspectPreview(async frame=>{
+      await expect(frame.locator('.banner')).toBeVisible()
+    })
     await page.goto('/admin')
     await button('Publicar vitrine').click()
     await expect(page.getByRole('link',{name:'Abrir vitrine'})).toHaveAttribute('href',url)
