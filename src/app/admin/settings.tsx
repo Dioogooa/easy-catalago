@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ExternalLink, Check, ChevronDown } from 'lucide-react'
+import { ExternalLink, Check, ChevronDown, LayoutGrid, List } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
 import { orderItem, preview } from '@/lib/whatsapp'
@@ -14,6 +14,8 @@ const presets = [
   ['Maré',fallback],['Cacau',{primaryColor:'#743d36',backgroundColor:'#fff4eb',textColor:'#382b29'}],
   ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
 ] as const
+const layouts = [['GRID','Grade',LayoutGrid],['LIST','Lista',List]] as const
+const surfaceLabel = {clear:'fundo transparente',filled:'cor de destaque'}
 
 function AppearanceSection({title, summary, children, open}:{
   title:string;summary:string;children:React.ReactNode;open?:boolean
@@ -39,6 +41,8 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   const activePalette = presets.find(([,colors]) =>
     colors.primaryColor === theme.primaryColor && colors.backgroundColor === theme.backgroundColor &&
     colors.textColor === theme.textColor)?.[0]
+  const layoutSummary = theme.layout === 'LIST' ? 'Lista' : 'Grade'
+  const surfaceSummary = `Cards com ${surfaceLabel[theme.design.cards]} · Filtros com ${surfaceLabel[theme.design.filters]}`
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" onInvalidCapture={e=>{
@@ -48,8 +52,6 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
         const data = uploadData(e.currentTarget)
         run(()=>appearance(data))
       }}>
-        <label>Exibição<select name="layout" value={theme.layout} onChange={e=>set({...theme,layout:e.target.value})}>
-          <option value="GRID">Grade</option><option value="LIST">Lista</option></select></label>
         <AppearanceSection title="Cores da vitrine" summary={activePalette ? 'Paleta ' + activePalette : 'Cores personalizadas'} open>
           <fieldset><legend>Paletas prontas</legend><div className="appearance-palettes">
             {presets.map(([label,colors])=><button type="button" className="outline appearance-choice" key={label}
@@ -111,13 +113,22 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
             </div>
           </details>
         </AppearanceSection>
-        <fieldset className="fields"><legend>Identidade e estilo</legend>
-          {([['cards','Fundo dos produtos'],['filters','Fundo dos filtros']] as const).map(([key,label]) =>
+        <AppearanceSection title="Produtos e filtros" summary={layoutSummary + ' · ' + surfaceSummary}>
+          <fieldset><legend>Exibição dos produtos</legend>
+            <div className="appearance-layouts">
+              {layouts.map(([value,label,Icon])=><label className="option appearance-layout" key={value}>
+                <Icon aria-hidden="true"/>
+                <span><input type="radio" name="layout" value={value} checked={theme.layout===value}
+                  onChange={()=>set({...theme,layout:value})}/>{label}</span>
+              </label>)}
+            </div>
+          </fieldset>
+          {([['cards','Fundo dos cards'],['filters','Fundo dos filtros']] as const).map(([key,label]) =>
             <label key={key}>{label}<select name={key} value={theme.design[key]}
               onChange={e=>set({...theme,design:{...theme.design,[key]:e.target.value}})}>
               <option value="clear">Transparente</option><option value="filled">Cor de destaque</option>
             </select></label>)}
-        </fieldset>
+        </AppearanceSection>
       </form></section>
       <section className="sticky"><h2>Prévia no celular</h2>
         {!pieces.length&&<small>Peça ilustrativa até você adicionar um produto.</small>}
