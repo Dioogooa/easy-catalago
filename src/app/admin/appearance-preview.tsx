@@ -52,7 +52,8 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
   const dialog = useRef<HTMLDialogElement>(null)
   const sampleNotice = hasSample && <small>Peça ilustrativa até você adicionar um produto.</small>
 
-  function expand() {
+  function expand(initialMode = mode) {
+    setMode(initialMode)
     dialog.current?.showModal()
     setExpanded(true)
   }
@@ -62,7 +63,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
       <div className="preview-inline">
         <div className="preview-toolbar">
           <h2>Prévia da vitrine</h2>
-          <button type="button" className="outline preview-button" onClick={expand}>
+          <button type="button" className="outline preview-button" onClick={()=>expand()}>
             <Maximize2 aria-hidden="true"/> Expandir prévia
           </button>
         </div>
@@ -71,7 +72,12 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
         {!expanded && <PreviewFrame mode={mode}>{children}</PreviewFrame>}
       </div>
       {notice}
-      <button form="appearance" className="primary wide" disabled={disabled}>Aplicar aparência</button>
+      <div className="preview-actions">
+        <button type="button" className="outline preview-button preview-open-mobile" onClick={()=>expand('mobile')}>
+          Ver prévia
+        </button>
+        <button form="appearance" className="primary wide" disabled={disabled}>Aplicar aparência</button>
+      </div>
     </section>
     <dialog ref={dialog} className="appearance-preview-dialog" aria-labelledby="expanded-preview-title" onClose={()=>setExpanded(false)}>
       <div className="preview-toolbar">
