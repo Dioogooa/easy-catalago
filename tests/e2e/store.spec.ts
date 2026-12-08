@@ -8,6 +8,8 @@ test.afterAll(async () => prisma.$disconnect())
 
 test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, info) => {
   const id = randomUUID().slice(0,8)
+  const narrow = (page.viewportSize()?.width ?? 1280) <= 780
+  const mobileNav = page.getByRole('navigation',{name:'Navegação principal do painel'})
   let email = id + '@example.com'
   let password = 'Exemplo@123'
   const name = 'Ateliê Aurora '+id
@@ -108,6 +110,13 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(page.getByText('Confira o e-mail e a senha.')).toBeVisible()
     await login()
     await page.getByRole('button',{name:'Entrar'}).click()
+    if (narrow) {
+      await expect(mobileNav.getByRole('link')).toHaveText(['Minha loja','Produtos','Aparência','Ajustes'])
+      await mobileNav.getByRole('link',{name:'Ajustes'}).click()
+      await expect(page.getByRole('heading',{name:'Ajustes'})).toBeVisible()
+    } else {
+      await expect(page.getByRole('navigation',{name:'Painel',exact:true})).toBeVisible()
+    }
     await page.getByRole('button',{name:'Sair'}).click()
     await login()
     await page.getByRole('button',{name:'Entrar'}).click()
@@ -202,7 +211,6 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await palettes.click()
     await productsSection.click()
     await page.getByRole('radio',{name:'Grade'}).check()
-    const narrow = (page.viewportSize()?.width ?? 1280) <= 780
     const expandedPreview = page.getByRole('dialog',{name:'Prévia da vitrine'})
     async function inspectPreview(check: (frame: Locator) => Promise<void>) {
       if (narrow) {
@@ -296,7 +304,21 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await inspectPreview(async frame=>{
       await expect(frame.locator('.banner')).toBeVisible()
     })
-    await page.goto('/admin')
+    if (narrow) {
+      await expect(mobileNav.getByRole('link',{name:'Aparência'})).toHaveAttribute('aria-current','page')
+      await mobileNav.getByRole('link',{name:'Produtos'}).click()
+      await expect(page.getByRole('heading',{name:'Produtos'})).toBeVisible()
+      await page.getByRole('link',{name:'Categorias',exact:true}).click()
+      await expect(page.getByRole('heading',{name:'Categorias'})).toBeVisible()
+      await expect(mobileNav.getByRole('link',{name:'Produtos'})).toHaveAttribute('aria-current','location')
+      await mobileNav.getByRole('link',{name:'Ajustes'}).click()
+      await page.getByRole('link',{name:'WhatsApp',exact:true}).click()
+      await expect(mobileNav.getByRole('link',{name:'Ajustes'})).toHaveAttribute('aria-current','location')
+      await mobileNav.getByRole('link',{name:'Minha loja'}).click()
+      await expect(page.getByRole('link',{name:'Métricas',exact:true})).toBeVisible()
+    } else {
+      await page.goto('/admin')
+    }
     await button('Publicar vitrine').click()
     await expect(page.getByRole('link',{name:'Abrir vitrine'})).toHaveAttribute('href',url)
     await page.context().grantPermissions(['clipboard-read','clipboard-write'])

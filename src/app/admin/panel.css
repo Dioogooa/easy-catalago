@@ -37,7 +37,7 @@
 .rail nav a[aria-current] { background:var(--petrol); color:white }
 .panel .rail form { margin-top:auto; border-top:1px solid #e2e6e4; padding-top:12px }
 .panel svg:not(.brand svg) { width:20px; height:20px; vertical-align:middle; flex:none; stroke-width:1.8 }
-.rail .toggle { display:none }
+.rail .panel-mobile-nav { display:none }
 .panel main { width:min(91%,1120px); min-width:0; padding:40px 0 80px; margin:0 auto }
 .panel .narrow { max-width:720px }
 .panel section { min-width:0; margin-top:22px; padding:clamp(18px,2.3vw,32px); box-shadow:0 4px 12px #17383805 }
@@ -63,6 +63,8 @@
 .step-link { display:flex; align-items:center; gap:12px; border-bottom:1px solid #e1eae8; padding:16px 0; text-decoration:none }
 .step-link:hover { text-decoration:underline }
 .step-link svg:last-child { margin-left:auto }
+.panel button.step-link { width:100%; text-align:start; cursor:pointer }
+.panel button.step-link svg { margin-left:0 }
 .panel section .step-link+p { margin-top:16px }
 .publication,.panel section form { margin-top:18px }
 .publication,.fields { display:grid; gap:14px }
@@ -200,18 +202,50 @@
   .hero-switch input::before { transition:transform 160ms ease-out }
 }
 .wide { width:100% }
-@media(max-width:1040px) {
-  .panel { display:block }
-  .panel .rail { position:static; height:auto; flex-direction:row; flex-wrap:wrap; padding:14px 4%; align-items:center; gap:8px; border-bottom:1px solid #dee5e3 }
-  .rail .brand { margin:0 auto 0 0; font-size:1.18rem }
-  .rail .toggle { display:block; width:44px; height:44px; order:2; background:var(--paper); border-radius:10px }
-  .panel .rail form { padding:0; border:0; margin:0 }
-  .rail form button { padding:8px; gap:6px }
-  .rail nav { display:none; order:3; width:100%; margin:8px 0 }
-  .rail nav.open { display:grid; grid-template-columns:repeat(auto-fit,minmax(144px,1fr)) }
-  .rail nav a { padding:12px; gap:8px }
+@media (780px < width <= 1040px) {
+  .panel { grid-template-columns:184px minmax(0,1fr) }
+  .panel .rail { padding-inline:12px }
+  .rail .brand { margin-inline:0; font-size:1.1rem }
 }
 @media(max-width:780px) {
+  .panel {
+    --panel-nav-height:calc(64px + env(safe-area-inset-bottom));
+    display:block;
+    padding-bottom:var(--panel-nav-height);
+  }
+  .panel .rail { position:static; height:auto; padding:14px 4%; border:0; border-bottom:1px solid #dee5e3 }
+  .rail .brand { margin:0; font-size:1.18rem }
+  .rail .panel-desktop-nav,.panel .rail form { display:none }
+  .rail .panel-mobile-nav {
+    position:fixed;
+    z-index:5;
+    inset:auto 0 0;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;
+    min-height:var(--panel-nav-height);
+    margin:0;
+    padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+    background:white;
+    border-top:1px solid #d6dedc;
+  }
+  .rail .panel-mobile-nav a {
+    flex-direction:column;
+    justify-content:center;
+    gap:4px;
+    min-height:48px;
+    padding:4px 2px;
+    text-align:center;
+    line-height:1.15;
+    font-size:.75rem;
+    touch-action:manipulation;
+  }
+  .rail .panel-mobile-nav a[aria-current] {
+    background:#e5f0ee;
+    color:var(--petrol);
+    font-weight:700;
+  }
+  .rail .panel-mobile-nav a:focus-visible { outline:2px solid var(--petrol); outline-offset:-2px }
   .split { display:block }
   .panel main { padding-top:24px }
   .sticky { position:static }
@@ -221,7 +255,11 @@
   .panel .tools { margin-left:0 }
   .entry:has(img) .tools { flex-basis:100% }
 }
-@media(max-width:380px) { .rail form svg { display:none } .upload { flex-wrap:wrap } }
+@media(max-width:380px) { .upload { flex-wrap:wrap } }
+@media(prefers-reduced-motion:no-preference) {
+  .rail .panel-mobile-nav a { transition:transform 160ms ease-out }
+  .rail .panel-mobile-nav a:active { transform:translateY(1px) scale(.97) }
+}
 
 .file-button { display:inline-block; position:relative; border:1px solid #879699; border-radius:9px; background:white; font-weight:620; padding:10px 12px }
 .file-button input { position:absolute; inset:0; opacity:0; height:100%; cursor:pointer }
