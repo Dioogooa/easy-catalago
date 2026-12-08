@@ -37,7 +37,7 @@
 .rail nav a[aria-current] { background:var(--petrol); color:white }
 .panel .rail form { margin-top:auto; border-top:1px solid #e2e6e4; padding-top:12px }
 .panel svg:not(.brand svg) { width:20px; height:20px; vertical-align:middle; flex:none; stroke-width:1.8 }
-.rail .panel-mobile-nav { display:none }
+.rail .panel-mobile-nav,.rail .panel-menu-toggle,.rail .panel-menu-settings { display:none }
 .panel main { width:min(91%,1120px); min-width:0; padding:40px 0 80px; margin:0 auto }
 .panel .narrow { max-width:720px }
 .panel section { min-width:0; margin-top:22px; padding:clamp(18px,2.3vw,32px); box-shadow:0 4px 12px #17383805 }
@@ -213,9 +213,47 @@
     display:block;
     padding-bottom:var(--panel-nav-height);
   }
-  .panel .rail { position:static; height:auto; padding:14px 4%; border:0; border-bottom:1px solid #dee5e3 }
+  .panel .rail {
+    position:static;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px;
+    height:auto;
+    padding:10px 4%;
+    border:0;
+    border-bottom:1px solid #dee5e3;
+  }
   .rail .brand { margin:0; font-size:1.18rem }
   .rail .panel-desktop-nav,.panel .rail form { display:none }
+  .rail .panel-menu-toggle {
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+    border:1px solid #d6dedc;
+    border-radius:10px;
+    background:var(--paper);
+    color:var(--petrol);
+    touch-action:manipulation;
+  }
+  .rail .panel-menu-toggle:focus-visible { outline:2px solid var(--petrol); outline-offset:2px }
+  .rail .panel-desktop-nav[data-open=true] {
+    display:grid;
+    grid-column:1 / -1;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px;
+    margin:0;
+  }
+  .rail .panel-desktop-nav a { min-height:44px; padding:8px; gap:8px }
+  .rail .panel-menu-settings { display:flex }
+  .panel .rail:has(.panel-desktop-nav[data-open=true]) > form {
+    display:block;
+    grid-column:1 / -1;
+    margin:0;
+    padding-top:4px;
+  }
+  .panel .rail > form button { min-height:44px }
   .rail .panel-mobile-nav {
     position:fixed;
     z-index:5;
@@ -257,8 +295,8 @@
 }
 @media(max-width:380px) { .upload { flex-wrap:wrap } }
 @media(prefers-reduced-motion:no-preference) {
-  .rail .panel-mobile-nav a { transition:transform 160ms ease-out }
-  .rail .panel-mobile-nav a:active { transform:translateY(1px) scale(.97) }
+  .rail .panel-mobile-nav a,.rail .panel-menu-toggle { transition:transform 160ms ease-out }
+  .rail .panel-mobile-nav a:active,.rail .panel-menu-toggle:active { transform:translateY(1px) scale(.97) }
 }
 
 .file-button { display:inline-block; position:relative; border:1px solid #879699; border-radius:9px; background:white; font-weight:620; padding:10px 12px }
