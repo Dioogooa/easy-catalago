@@ -2,10 +2,12 @@
 
 import { ProductPhoto } from './product-photo'
 import { ArrowUpRight, UserRound, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { FaWhatsapp } from 'react-icons/fa'
 import { BrandIcon } from './brand'
 import Image from 'next/image'
 import { useState, useEffect, useRef } from 'react'
 import type { Category, Contact, Piece, Theme } from '@/lib/catalog'
+import { contrast } from '@/lib/catalog'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
 
@@ -23,18 +25,30 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const Content = mini ? 'div' : 'main'
   const Heading = mini?'h3':'h1'
   const d = theme.design
+  const withImage = Boolean(theme.banner)
+  const heroAlign = withImage ? d.align : 'center'
+  const heroBackground = d.heroBackground ?? theme.primaryColor
+  const heroInk = contrast(heroBackground, '#ffffff') >= 4.5 ? '#ffffff' : '#000000'
+  const heroTitle = withImage ? theme.heroTitle : ''
+  const heroContact = contactAction ?? (mini && !withImage &&
+    <span className="contact-button"><FaWhatsapp aria-hidden="true"/> Falar com a loja</span>)
   return <div id="inicio" className="front" data-cards={d.cards} data-filters={d.filters} style={{
     '--title':d.titleSize/16+'rem','--base':theme.backgroundColor,'--card':theme.primaryColor,background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
     <ShopHeader theme={theme} name={name}/>
     <Content>
-      <div className="showcase" data-align={d.align}>
-      {theme.banner && <Image unoptimized src={theme.banner} className="banner" alt="" width={1200} height={400}/>}
-      <div className="intro"><div className="identity" style={{textAlign:d.align}}>
-        <div>{theme.heroTitle && <b>{name}</b>}<Heading>{theme.heroTitle||name}</Heading></div>
+      <div className={withImage ? 'showcase' : 'showcase hero-surface'} data-align={heroAlign}
+        style={withImage ? undefined : {'--hero-background':heroBackground,'--hero-ink':heroInk} as React.CSSProperties}>
+        {theme.banner && <Image unoptimized src={theme.banner} className="banner" alt="" width={1200} height={400}/>}
+        <div className="intro" style={{textAlign:heroAlign}}>
+          {!withImage && <div className="hero-mark" aria-hidden="true">
+            {theme.logo ? <Image unoptimized src={theme.logo} alt="" width={76} height={76}/> :
+              Array.from(name.trim())[0]?.toLocaleUpperCase('pt-BR')}
+          </div>}
+          <div className="identity"><div>{heroTitle && <b>{name}</b>}<Heading>{heroTitle || name}</Heading></div></div>
+          {theme.heroDescription && <p style={{fontSize:d.bodySize/16+'rem'}}>{theme.heroDescription}</p>}
+          {heroContact && <div className="intro-contact">{heroContact}</div>}
+        </div>
       </div>
-      {theme.heroDescription && <p style={{textAlign:d.align,fontSize:d.bodySize/16+'rem',color:theme.textColor}}>{theme.heroDescription}</p>}
-      {contactAction && <div className="intro-contact" style={{textAlign:d.align}}>{contactAction}</div>}
-      </div></div>
       <div className="front-inner">
       <Filters categories={categories} selected={filter} select={set} query={query} search={search}/>
       <ul className={theme.layout==='LIST'?'list':''}>

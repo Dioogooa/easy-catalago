@@ -15,12 +15,15 @@ const presets = [
   ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
 ] as const
 
-export function Appearance({initial,name,pieces,categories,info}:{
-  initial:Theme;name:string;pieces:Piece[];categories:Category[];info:Contact
+export function Appearance({initial,bannerImage,showHero,name,pieces,categories,info}:{
+  initial:Theme;bannerImage:string|null;showHero:boolean;name:string;pieces:Piece[];categories:Category[];info:Contact
 }) {
   const [theme,set] = useState(initial)
+  const [image,setImage] = useState(bannerImage)
+  const [imageEnabled,setImageEnabled] = useState(showHero)
   const {run,busy,notice} = useTask()
   const valid = palette.safeParse(theme).success
+  const banner = imageEnabled ? image : null
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" onSubmit={e=>{
@@ -58,17 +61,37 @@ export function Appearance({initial,name,pieces,categories,info}:{
             <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
               value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
         </fieldset>
-        <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
-          onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
+        <fieldset className="hero-settings"><legend>Banner da vitrine</legend>
+          <label className="hero-switch">
+            <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
+            Usar imagem no banner
+          </label>
+          <input type="hidden" name="showHero" value={String(imageEnabled)}/>
+          <fieldset hidden={!imageEnabled} disabled={!imageEnabled}>
+            <Upload optional name="banner" label="Imagem do banner" url={image} update={setImage}/>
+          </fieldset>
+          <div hidden={!!banner}>
+            <strong>{name}</strong>
+            <p>Exibido com a logo e a apresentação quando o banner estiver sem imagem.</p>
+          </div>
+          <div hidden={!!banner} className="hero-color">
+            <label>Cor de fundo do banner<input type="color" name="heroBackground" disabled={!!banner && !theme.design.heroBackground}
+              value={theme.design.heroBackground ?? theme.primaryColor}
+              onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
+          </div>
+          <div hidden={!banner}>
+            <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
+              onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
+          </div>
+        </fieldset>
         <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
           onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
         <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
-        <Upload optional name="banner" label="Banner" url={theme.banner} update={banner=>set({...theme,banner})}/>
       </form></section>
       <section className="sticky"><h2>Prévia no celular</h2>
         {!pieces.length&&<small>Peça ilustrativa até você adicionar um produto.</small>}
         <div className="device">
-          <Shopfront mini name={name} theme={theme} pieces={pieces.length?pieces:[sample]} contact={info}
+          <Shopfront mini name={name} theme={{...theme,banner}} pieces={pieces.length?pieces:[sample]} contact={info}
             categories={categories.filter(c=>pieces.some(p=>p.categoryId===c.id))}/>
         </div>
         {notice}

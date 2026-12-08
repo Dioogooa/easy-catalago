@@ -138,10 +138,11 @@ export async function appearance(form:FormData) {
     const design = designSchema.parse(Object.fromEntries(form))
     const colors = palette.parse(Object.fromEntries(form))
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
+    const showHero = z.enum(['true','false']).parse(form.get('showHero') ?? String(store.settings?.showHero ?? true)) === 'true'
     const logoKey = await replace(tx,storeId,form,'logo',store.logoKey)
-    const heroImageKey = await replace(tx,storeId,form,'banner',store.settings?.heroImageKey)
+    const heroImageKey = showHero ? await replace(tx,storeId,form,'banner',store.settings?.heroImageKey) : store.settings?.heroImageKey
     await tx.store.update({where:{id:storeId},data:{logoKey,settings:{update:{
-      design,...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero:true,heroImageKey,
+      design,...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero,heroImageKey,
       heroTitle:text.parse(form.get('heroTitle')),heroDescription:long.parse(form.get('heroDescription')),
     }}}})
   },'Aparência aplicada.')

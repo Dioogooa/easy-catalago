@@ -7,11 +7,11 @@ import { Appearance, WhatsApp } from '../settings'
 export default async function Section({params}:{params:Promise<{section:string}>}) {
   const {section} = await params
   const store = await currentShop()
-  const {theme,contact,categories,pieces,visible,connected,name} = view(store)
+  const {theme,bannerImage,showHero,contact,categories,pieces,visible,connected,name} = view(store)
   switch (section) {
     case 'produtos': return <Inventory pieces={pieces} contact={contact} categories={categories}/>
     case 'categorias': return <Categories items={categories}/>
-    case 'aparencia': return <Appearance initial={theme} name={name} pieces={visible} info={contact}
+    case 'aparencia': return <Appearance initial={theme} bannerImage={bannerImage} showHero={showHero} name={name} pieces={visible} info={contact}
       categories={store.settings?.showCategories?categories:[]}/>
     case 'whatsapp': return <WhatsApp initial={contact} piece={visible[0]} connected={connected}/>
     default: notFound()
