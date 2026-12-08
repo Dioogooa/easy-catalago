@@ -162,8 +162,8 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
             <ChoiceButtons name="logoSize" label="Tamanho da logo" value={theme.design.logoSize}
               choices={logoSizes} onChange={logoSize=>set({...theme,design:{...theme.design,logoSize}})}/>
           </AppearanceSection>
-          <AppearanceSection title="Banner" summary={banner ? 'Com imagem' : 'Cor sólida'}>
-          <fieldset className="hero-settings"><legend>Banner</legend>
+          <AppearanceSection title="Banner" summary={banner ? 'Com imagem' : imageEnabled ? 'Cor sólida · Sem arquivo' : 'Cor sólida'}>
+          <div className="hero-settings">
             <label className="hero-switch">
               <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
               Usar imagem no banner
@@ -177,7 +177,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
                 value={theme.design.heroBackground ?? theme.primaryColor}
                 onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
             </div>
-          </fieldset>
+          </div>
           </AppearanceSection>
           <AppearanceSection title="Textos" summary={(banner && theme.heroTitle) || name}>
           <div hidden={!banner}>
