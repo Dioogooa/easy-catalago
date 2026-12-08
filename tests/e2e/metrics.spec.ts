@@ -52,7 +52,9 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     if ((page.viewportSize()?.width ?? 0) > 620) {
       const photo = await gallery.locator('.large').boundingBox()
       const action = await galleryReview.boundingBox()
+      const quantity = await gallery.locator('.stepper').boundingBox()
       expect(action!.y + action!.height).toBeCloseTo(photo!.y + photo!.height)
+      expect(action!.x + action!.width).toBeCloseTo(quantity!.x + quantity!.width)
     }
     await galleryReview.click()
     await expect(gallery).toBeHidden()

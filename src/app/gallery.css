@@ -18,6 +18,7 @@
     justify-self:start;
   }
   .orders .front .list > li .add { padding-inline:16px }
+  .orders .front .list > li .gallery-details :is(.add,.stepper) { margin-inline-start:auto }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
     .orders .front .list > li .add:enabled:hover:not(:active) { transform:translateY(-2px) }
   }
@@ -36,8 +37,9 @@
   .gallery-body { position:relative; grid-template-rows:auto 1fr }
   .gallery-body .large { grid-area:1 / 1; align-self:start }
   .gallery-body .thumbs { grid-area:2 / 1; align-self:start }
-  .gallery-details { grid-area:1 / 2 / span 2 }
-  .gallery-actions { position:absolute; grid-area:1 / 1 / 2 / 2; inset:auto 0 0 auto }
+  .gallery-details { grid-area:1 / 2; contain:size; overflow:auto }
+  .gallery-body:has(.gallery-actions) .gallery-details { margin-bottom:60px }
+  .gallery-actions { position:absolute; grid-area:1 / 2 / 2 / 3; inset:auto 0 0 auto }
 }
 @media(max-width:620px) {
   .gallery-body { grid-template-columns:minmax(0,1fr) }
