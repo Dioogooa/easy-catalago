@@ -2,7 +2,24 @@
 
 Plataforma web para lojistas criarem e administrarem seu catálogo digital próprio, permitindo que visitantes montem carrinhos sem login e encaminhem pedidos organizados diretamente pelo WhatsApp.
 
-**Estado atual** — As fases 1 a 5 permitem conhecer a oferta, simular um pedido, criar a loja em rascunho, confirmar o e-mail, corrigir os dados privados, alterar o e-mail e recuperar a senha. O painel permite cadastrar e ordenar peças e categorias, configurar o WhatsApp, personalizar, publicar e pausar a vitrine. O cliente pode consultar as peças e a prévia individual. O cliente revisa o carrinho e confirma o envio no WhatsApp. O painel mede sessões e acompanha o vencimento. A assinatura é confirmada manualmente.
+## Estado atual
+
+As fases funcionais 1 a 5 estão concluídas no escopo do catálogo. A vitrine pública está funcional, e o projeto entrou na fase de lapidação. A validação em um ambiente real de testes faz parte da fase 6 e está pendente.
+
+| Fase | Entrega disponível |
+| --- | --- |
+| 1. Dados e endereços | Links públicos por loja, estados de publicação e referências estáveis para produtos. |
+| 2. Cadastro e acesso | Criação da loja em rascunho, confirmação de e-mail, perfil privado e recuperação de senha. A apresentação inicial já tem uma demonstração. |
+| 3. Painel e publicação | Gestão de produtos e categorias, personalização com prévia, configuração de WhatsApp, publicação e pausa. |
+| 4. Vitrine e pedido | Busca e filtros, layouts em grade e lista, detalhes da peça, carrinho sem cadastro e revisão antes de abrir o WhatsApp. |
+| 5. Métricas e teste comercial | Sessões e cliques no WhatsApp, teste de 30 dias e confirmação manual da assinatura. |
+
+### Próximas entregas
+
+- Subir um ambiente real de testes com HTTPS, banco persistente e SMTP autenticado. Validar backup e restauração antes do piloto.
+- Finalizar a interface e os fluxos do painel administrativo e da landing page.
+- Analisar, priorizar e corrigir bugs. Validar a jornada completa em celular e desktop com duas lojas, do cadastro ao recebimento da mensagem no WhatsApp.
+
 
 A migração mantém os links antigos. Como a versão inicial não registrava publicação, lojas ativas passam a rascunho e inativas ficam suspensas. Produtos antigos sem imagem aparecem no painel para correção. A referência vem de uma sequência do PostgreSQL, com unicidade por loja. Preserve as funções e os gatilhos SQL nas próximas migrações. Ao reservar uma nova rota, confira links existentes e atualize a validação do endereço e a proteção no banco.
 
