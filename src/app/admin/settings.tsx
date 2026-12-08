@@ -53,7 +53,16 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
         run(()=>appearance(data))
       }}>
         <AppearanceSection title="Cores da vitrine" summary={activePalette ? 'Paleta ' + activePalette : 'Cores personalizadas'} open>
-          <fieldset><legend>Paletas prontas</legend><div className="appearance-palettes">
+          <details className="appearance-subsection" open>
+            <summary>Personalizar cores <ChevronDown aria-hidden="true"/></summary>
+            <div className="bar colors">
+              {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
+                <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
+            </div>
+          </details>
+          <details className="appearance-subsection">
+            <summary>Paletas prontas <ChevronDown aria-hidden="true"/></summary>
+            <div className="appearance-palettes">
             {presets.map(([label,colors])=><button type="button" className="outline appearance-choice" key={label}
               aria-pressed={activePalette === label} onClick={()=>set({...theme,...colors})}>
               <span className="palette-samples" aria-hidden="true">
@@ -61,12 +70,6 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               </span>
               {label}{activePalette === label && <Check aria-hidden="true"/>}
             </button>)}
-          </div></fieldset>
-          <details className="appearance-subsection">
-            <summary>Personalizar cores <ChevronDown aria-hidden="true"/></summary>
-            <div className="bar colors">
-              {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
-                <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
             </div>
           </details>
         </AppearanceSection>
