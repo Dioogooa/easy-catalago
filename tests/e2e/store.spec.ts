@@ -143,7 +143,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     const image = (await page.locator('.entry img').getAttribute('src'))!
     const visitor = await page.context().browser()!.newContext({baseURL:'http://localhost:3101'})
     expect((await visitor.request.get(image)).status()).toBe(404)
-    await page.getByRole('link',{name:'Organizar categorias'}).click()
+    await page.getByRole('main').getByRole('link',{name:'Categorias',exact:true}).click()
     await page.getByLabel('Nome da categoria').fill('Novidades')
     await button('Criar categoria').click()
     await expect(page.getByText('Categoria criada.')).toBeVisible()
@@ -215,6 +215,9 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     async function inspectPreview(check: (frame: Locator) => Promise<void>) {
       if (narrow) {
         await expect(button('Ver prévia')).toBeInViewport()
+        const actions = await page.locator('.preview-actions').boundingBox()
+        const navigation = await mobileNav.boundingBox()
+        expect(actions!.y + actions!.height).toBeLessThan(navigation!.y)
         await button('Ver prévia').click()
         await expect(expandedPreview.getByRole('button',{name:'Celular'})).toHaveAttribute('aria-pressed','true')
       }

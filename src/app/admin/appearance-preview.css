@@ -39,10 +39,13 @@ body:has(.appearance-preview-dialog[open]) { overflow:hidden }
 @media (max-width:780px) {
   .panel .appearance-preview {
     position:sticky;
-    bottom:0;
+    bottom:var(--panel-nav-height,0px);
     z-index:4;
-    padding:12px 12px max(12px,env(safe-area-inset-bottom));
+    padding:12px;
     border-radius:14px 14px 0 0;
+  }
+  .panel #appearance :is(input,textarea,select,button,summary) {
+    scroll-margin-block-end:calc(var(--panel-nav-height,0px) + 72px);
   }
   .preview-inline { display:none }
   .preview-actions { display:flex; flex-wrap:wrap; gap:8px }
