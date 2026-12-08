@@ -10,7 +10,7 @@ import { revalidatePath } from 'next/cache'
 import type { Prisma } from '@prisma/client'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/db/prisma'
-import { designSchema } from '@/lib/design'
+import { designSchema, favoritePaletteLimit, paletteKey, readFavoritePalettes } from '@/lib/design'
 import { amount, palette } from '@/lib/catalog'
 import { include, validPhone, view } from '@/lib/shop'
 import { image, InputError } from '@/lib/storage/images'
@@ -142,10 +142,28 @@ export async function appearance(form:FormData) {
     const logoKey = await replace(tx,storeId,form,'logo',store.logoKey)
     const heroImageKey = showHero ? await replace(tx,storeId,form,'banner',store.settings?.heroImageKey) : store.settings?.heroImageKey
     await tx.store.update({where:{id:storeId},data:{logoKey,settings:{update:{
-      design,...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero,heroImageKey,
+      design:{...design,favoritePalettes:readFavoritePalettes(store.settings?.design)},
+      ...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero,heroImageKey,
       heroTitle:text.parse(form.get('heroTitle')),heroDescription:long.parse(form.get('heroDescription')),
     }}}})
   },'Aparência aplicada.')
+}
+
+export async function updateFavoritePalette(input: unknown, save: boolean) {
+  return change(async(tx,storeId)=>{
+    const colors = palette.parse(input)
+    const add = z.boolean().parse(save)
+    const { design } = await tx.storeSettings.findUniqueOrThrow({where:{storeId},select:{design:true}})
+    const favorites = readFavoritePalettes(design)
+    const key = paletteKey(colors)
+    const exists = favorites.some(item => paletteKey(item) === key)
+    if (exists === add) return
+    if (add && favorites.length >= favoritePaletteLimit)
+      throw new InputError('Você pode salvar até três paletas favoritas.')
+    const favoritePalettes = add ? [...favorites,colors] : favorites.filter(item => paletteKey(item) !== key)
+    const previous = design && typeof design === 'object' && !Array.isArray(design) ? design : {}
+    await tx.storeSettings.update({where:{storeId},data:{design:{...previous,favoritePalettes}}})
+  },save?'Paleta salva nos favoritos.':'Paleta removida dos favoritos.')
 }
 
 export async function publish(active:boolean,slug:string) {

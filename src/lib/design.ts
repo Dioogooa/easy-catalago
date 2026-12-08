@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { palette } from './catalog'
 
 export const designSchema = z.object({
   logoAlign: z.enum(['left','center']).default('left'),
@@ -11,3 +12,17 @@ export const designSchema = z.object({
 })
 
 export type Design = z.infer<typeof designSchema>
+export type Palette = z.infer<typeof palette>
+export const favoritePaletteLimit = 3
+
+const savedPalettes = z.object({
+  favoritePalettes: z.array(palette).max(favoritePaletteLimit),
+})
+
+export function readFavoritePalettes(design: unknown) {
+  return savedPalettes.safeParse(design).data?.favoritePalettes ?? []
+}
+
+export function paletteKey({primaryColor,backgroundColor,textColor}: Palette) {
+  return [primaryColor,backgroundColor,textColor].join(' ').toLowerCase()
+}
