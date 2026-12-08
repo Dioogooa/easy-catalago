@@ -48,6 +48,14 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     const galleryReview = gallery.getByRole('button', { name: 'Ver pedido' })
     await expect(galleryReview).toHaveCount(0)
     await gallery.getByRole('button', { name: /Adicionar Maré/ }).click()
+    await expect(galleryReview).toBeVisible()
+    if ((page.viewportSize()?.width ?? 0) > 620) {
+      const photo = await gallery.locator('.large').boundingBox()
+      const action = await galleryReview.boundingBox()
+      const quantity = await gallery.locator('.stepper').boundingBox()
+      expect(action!.y + action!.height).toBeCloseTo(photo!.y + photo!.height)
+      expect(action!.x + action!.width).toBeCloseTo(quantity!.x + quantity!.width)
+    }
     await galleryReview.click()
     await expect(gallery).toBeHidden()
     const reviewDialog = page.getByRole('dialog', { name: 'Revise seu pedido' })
