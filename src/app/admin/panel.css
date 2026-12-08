@@ -93,6 +93,43 @@
 .bubble { white-space:pre-line; background:#e2f2ed; border-radius:16px 16px 16px 0; margin:20px 0; padding:20px }
 .bar i { width:16px; height:16px; border-radius:50% }
 .colors label { flex:1 }
+.appearance-section {
+  border:1px solid #d6dedc;
+  border-radius:14px;
+  background:white;
+}
+.appearance-section > summary,.appearance-subsection > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:44px;
+  list-style:none;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.appearance-section > summary { padding:14px 16px; border-radius:13px }
+.appearance-subsection > summary { padding:10px 0 }
+.appearance-section > summary::-webkit-details-marker,
+.appearance-subsection > summary::-webkit-details-marker { display:none }
+.appearance-section > summary:hover { background:#f4f8f7 }
+.appearance-section > summary:focus-visible,.appearance-subsection > summary:focus-visible {
+  outline:2px solid var(--petrol);
+  outline-offset:2px;
+}
+.appearance-section > summary small { display:block; margin-top:3px; color:var(--muted); overflow-wrap:anywhere }
+.appearance-section[open] > summary > svg,.appearance-subsection[open] > summary > svg { transform:rotate(180deg) }
+.appearance-fields { display:grid; gap:16px; padding:0 16px 16px; min-width:0 }
+.appearance-subsection { border-top:1px solid #d6dedc }
+.appearance-palettes { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+.panel .appearance-choice { justify-content:flex-start; gap:7px; min-height:44px }
+.palette-samples { display:flex; gap:3px }
+.palette-samples i { width:12px; height:12px; border:1px solid #748580; border-radius:50% }
+@media (prefers-reduced-motion:no-preference) {
+  .appearance-section > summary > svg,.appearance-subsection > summary > svg,
+  .appearance-choice { transition:transform 160ms ease-out }
+  .appearance-choice:active { transform:translateY(1px) scale(.98) }
+}
 .panel .colors input[type=color] { padding:4px; height:44px; cursor:pointer }
 .panel .hero-settings > * + * { margin-top:12px }
 .panel .hero-switch { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer }

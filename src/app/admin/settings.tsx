@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ExternalLink, Check } from 'lucide-react'
+import { ExternalLink, Check, ChevronDown } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
 import { orderItem, preview } from '@/lib/whatsapp'
@@ -15,6 +15,18 @@ const presets = [
   ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
 ] as const
 
+function AppearanceSection({title, summary, children, open}:{
+  title:string;summary:string;children:React.ReactNode;open?:boolean
+}) {
+  return <details className="appearance-section" open={open}>
+    <summary>
+      <span><strong>{title}</strong><small>{summary}</small></span>
+      <ChevronDown aria-hidden="true"/>
+    </summary>
+    <div className="appearance-fields">{children}</div>
+  </details>
+}
+
 export function Appearance({initial,bannerImage,showHero,name,pieces,categories,info}:{
   initial:Theme;bannerImage:string|null;showHero:boolean;name:string;pieces:Piece[];categories:Category[];info:Contact
 }) {
@@ -24,6 +36,9 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   const {run,busy,notice} = useTask()
   const valid = palette.safeParse(theme).success
   const banner = imageEnabled ? image : null
+  const activePalette = presets.find(([,colors]) =>
+    colors.primaryColor === theme.primaryColor && colors.backgroundColor === theme.backgroundColor &&
+    colors.textColor === theme.textColor)?.[0]
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" onSubmit={e=>{
@@ -33,19 +48,24 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
       }}>
         <label>Exibição<select name="layout" value={theme.layout} onChange={e=>set({...theme,layout:e.target.value})}>
           <option value="GRID">Grade</option><option value="LIST">Lista</option></select></label>
-        <fieldset><legend>Paleta</legend><div className="bar">
-          {presets.map(([name,colors])=>{
-            const selected = Object.entries(colors).every(([key,v])=>theme[key as keyof Theme]===v)
-            return <button type="button" className="outline" key={name} aria-pressed={selected}
-              onClick={()=>set({...theme,...colors})}>
-              <i style={{background:colors.primaryColor}}/>{name}{selected&&<Check/>}
-            </button>
-          })}
-        </div></fieldset>
-        <div className="bar colors">
-          {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
-            <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
-        </div>
+        <AppearanceSection title="Cores da vitrine" summary={activePalette ? 'Paleta ' + activePalette : 'Cores personalizadas'} open>
+          <fieldset><legend>Paletas prontas</legend><div className="appearance-palettes">
+            {presets.map(([label,colors])=><button type="button" className="outline appearance-choice" key={label}
+              aria-pressed={activePalette === label} onClick={()=>set({...theme,...colors})}>
+              <span className="palette-samples" aria-hidden="true">
+                {Object.values(colors).map((color,index)=><i key={index} style={{background:color}}/>)}
+              </span>
+              {label}{activePalette === label && <Check aria-hidden="true"/>}
+            </button>)}
+          </div></fieldset>
+          <details className="appearance-subsection">
+            <summary>Personalizar cores <ChevronDown aria-hidden="true"/></summary>
+            <div className="bar colors">
+              {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
+                <label key={key}>{label}<input name={key} type="color" value={theme[key]} onChange={e=>set({...theme,[key]:e.target.value})}/></label>)}
+            </div>
+          </details>
+        </AppearanceSection>
         {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
         <fieldset className="fields"><legend>Identidade e estilo</legend>
           {([['logoAlign','Posição da logo'],['align','Alinhamento do título e da apresentação'],
