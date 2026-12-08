@@ -151,7 +151,7 @@
 .panel .appearance-layout > svg { width:26px; height:26px; color:var(--petrol) }
 .appearance-layout:has(:focus-visible) { outline:2px solid var(--petrol); outline-offset:2px }
 .header-choices { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
-.panel .header-choice { position:relative; display:grid; place-items:center; min-height:44px; padding:8px 10px; text-align:center }
+.panel .header-choice { position:relative; display:grid; place-items:center; min-width:max-content; min-height:44px; padding:8px 10px; text-align:center; white-space:nowrap }
 .panel .header-choice input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
 .header-choice:has(:focus-visible) { outline:2px solid var(--petrol); outline-offset:2px }
 @media (prefers-reduced-motion:no-preference) {
