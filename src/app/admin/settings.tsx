@@ -26,7 +26,22 @@ const presets = [
   ['Retrô / vintage',{primaryColor:'#765323',backgroundColor:'#f7e9c9',textColor:'#542c3b'}],
 ] as const
 const layouts = [['GRID','Grade',LayoutGrid],['LIST','Lista',List]] as const
+const logoSizes = [['small','Pequena'],['medium','Média'],['large','Grande']] as const
 const surfaceLabel = {clear:'fundo transparente',filled:'cor de destaque'}
+
+function ChoiceButtons<Value extends string>({name,label,value,choices,onChange}:{
+  name:string;label:string;value:Value;choices:readonly (readonly [Value,string])[];onChange:(value:Value)=>void
+}) {
+  return <fieldset>
+    <legend>{label}</legend>
+    <div className="header-choices">
+      {choices.map(([option,text])=><label className="option header-choice" key={option}>
+        <input type="radio" name={name} value={option} checked={value===option} onChange={()=>onChange(option)}/>
+        {text}
+      </label>)}
+    </div>
+  </fieldset>
+}
 
 function AppearanceSection({title, summary, children, open}:{
   title:string;summary:string;children:React.ReactNode;open?:boolean
@@ -137,12 +152,15 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
         </AppearanceSection>
         {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
         <AppearanceSection title="Topo da vitrine" summary={(theme.logo ? 'Com logo' : 'Sem logo') + (banner ? ' · Banner com imagem' : ' · Banner de cor sólida')}>
-          <AppearanceSection title="Logo" summary={theme.logo ? 'Imagem configurada' : 'Inicial da loja'}>
-          <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
-          <label>Posição da logo<select name="logoAlign" value={theme.design.logoAlign}
-            onChange={e=>set({...theme,design:{...theme.design,logoAlign:e.target.value as Theme['design']['logoAlign']}})}>
-            <option value="left">Esquerda</option><option value="center">Centro</option>
-          </select></label>
+          <AppearanceSection title="Logo" summary={(theme.logo ? 'Com imagem' : 'Inicial da loja') +
+            ' · ' + (theme.design.logoAlign === 'center' ? 'Centro' : 'Esquerda') +
+            ' · ' + logoSizes.find(([size])=>size===theme.design.logoSize)?.[1]}>
+            <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
+            <ChoiceButtons name="logoAlign" label="Posição da logo" value={theme.design.logoAlign}
+              choices={ [['left','Esquerda'],['center','Centro']] }
+              onChange={logoAlign=>set({...theme,design:{...theme.design,logoAlign}})}/>
+            <ChoiceButtons name="logoSize" label="Tamanho da logo" value={theme.design.logoSize}
+              choices={logoSizes} onChange={logoSize=>set({...theme,design:{...theme.design,logoSize}})}/>
           </AppearanceSection>
           <AppearanceSection title="Banner" summary={banner ? 'Com imagem' : 'Cor sólida'}>
           <fieldset className="hero-settings"><legend>Banner</legend>

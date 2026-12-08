@@ -3,6 +3,7 @@ import { palette } from './catalog'
 
 export const designSchema = z.object({
   logoAlign: z.enum(['left','center']).default('left'),
+  logoSize: z.enum(['small','medium','large']).default('medium'),
   align: z.enum(['left','center','right']).default('left'),
   titleSize: z.coerce.number().int().min(20).max(52).default(32),
   bodySize: z.coerce.number().int().min(14).max(24).default(16),
