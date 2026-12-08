@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
-import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
+import { contrast, fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
 import { favoritePaletteLimit, heroNameSize, paletteKey, type Palette } from '@/lib/design'
 import { orderItem, preview } from '@/lib/whatsapp'
 import { Upload, uploadData, useTask } from './controls'
@@ -29,15 +29,18 @@ const layouts = [['GRID','Grade',LayoutGrid],['LIST','Lista',List]] as const
 const logoSizes = [['small','Pequena'],['medium','Média'],['large','Grande']] as const
 const surfaceLabel = {clear:'fundo transparente',filled:'cor de destaque'}
 
-function ChoiceButtons<Value extends string>({name,label,value,choices,onChange}:{
+function ChoiceButtons<Value extends string>({name,label,value,choices,onChange,surface}:{
   name:string;label:string;value:Value;choices:readonly (readonly [Value,string])[];onChange:(value:Value)=>void
+  surface?:{fill:string;ink:string}
 }) {
+  const style = surface ? {'--surface-fill':surface.fill,'--surface-ink':surface.ink} as React.CSSProperties : undefined
   return <fieldset>
     <legend>{label}</legend>
-    <div className="header-choices">
-      {choices.map(([option,text])=><label className="option header-choice" key={option}>
+    <div className="header-choices" style={style}>
+      {choices.map(([option,text])=><label className="option header-choice" data-surface={surface ? option : undefined} key={option}>
         <input type="radio" name={name} value={option} checked={value===option} onChange={()=>onChange(option)}/>
         {text}
+        {surface && <Check aria-hidden="true"/>}
       </label>)}
     </div>
   </fieldset>
@@ -85,6 +88,10 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
     colors.textColor === theme.textColor)?.[0]
   const layoutSummary = theme.layout === 'LIST' ? 'Lista' : 'Grade'
   const surfaceSummary = `Cards com ${surfaceLabel[theme.design.cards]} · Filtros com ${surfaceLabel[theme.design.filters]}`
+  const surface = {
+    fill:theme.primaryColor,
+    ink:valid ? theme.backgroundColor : contrast(theme.primaryColor,'#ffffff') >= 4.5 ? '#ffffff' : '#000000',
+  }
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" onInvalidCapture={e=>{
@@ -219,10 +226,9 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
             </div>
           </fieldset>
           {([['cards','Fundo dos cards'],['filters','Fundo dos filtros']] as const).map(([key,label]) =>
-            <label key={key}>{label}<select name={key} value={theme.design[key]}
-              onChange={e=>set({...theme,design:{...theme.design,[key]:e.target.value}})}>
-              <option value="clear">Transparente</option><option value="filled">Cor de destaque</option>
-            </select></label>)}
+            <ChoiceButtons key={key} name={key} label={label} value={theme.design[key]} surface={surface}
+              choices={[['clear','Transparente'],['filled','Cor de destaque']]}
+              onChange={value=>set({...theme,design:{...theme.design,[key]:value}})}/>)}
         </AppearanceSection>
       </form></section>
       <section className="sticky"><h2>Prévia no celular</h2>

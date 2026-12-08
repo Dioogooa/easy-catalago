@@ -154,6 +154,11 @@
 .panel .header-choice { position:relative; display:grid; place-items:center; min-width:max-content; min-height:44px; padding:8px 10px; text-align:center; white-space:nowrap }
 .panel .header-choice input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
 .header-choice:has(:focus-visible) { outline:2px solid var(--petrol); outline-offset:2px }
+.panel .header-choice[data-surface] { display:flex; justify-content:space-between; gap:8px; box-shadow:none }
+.panel .header-choice[data-surface=clear] { background:transparent; color:var(--petrol); border-color:var(--petrol) }
+.panel .header-choice[data-surface=filled] { background:var(--surface-fill); color:var(--surface-ink); border-color:var(--surface-fill) }
+.panel .header-choice[data-surface] svg { width:16px; height:16px; visibility:hidden }
+.panel .header-choice[data-surface]:has(:checked) svg { visibility:visible }
 @media (prefers-reduced-motion:no-preference) {
   .header-choice { transition:transform 160ms ease-out }
   .header-choice:active { transform:translateY(1px) scale(.98) }
