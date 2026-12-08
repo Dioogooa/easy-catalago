@@ -35,21 +35,6 @@
   font-size: .85rem;
 }
 .orders .clear-cart svg { width: 16px; height: 16px }
-.intro-contact { margin-top: 16px }
-.front .intro-contact .contact-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 9px 14px;
-  border: 1px solid #136247;
-  border-radius: 12px;
-  background: #136247;
-  color: white;
-  font-weight: 650;
-  text-align: start;
-  outline-color: #136247;
-}
 @media (prefers-reduced-motion: no-preference) {
   .orders .order-motion {
     transition: transform 180ms cubic-bezier(.2,.75,.3,1);

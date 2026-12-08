@@ -38,6 +38,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     })
     await page.goto(url)
     await expect(page.getByRole('link',{name:/Feito com/})).toHaveCount(0)
+    await expect(page.locator('.hero-surface .hero-mark')).toHaveText('A')
     const add = page.getByRole('button', { name: /Adicionar Produto/ })
     const namedCard = page.locator('.front li').filter({ has: page.getByRole('button', { name: /Ver detalhes de Maré/ }) })
     await expect(namedCard.locator(':scope > div > span')).toHaveCount(0)

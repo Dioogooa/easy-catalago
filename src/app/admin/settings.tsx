@@ -91,7 +91,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
       <section className="sticky"><h2>Prévia no celular</h2>
         {!pieces.length&&<small>Peça ilustrativa até você adicionar um produto.</small>}
         <div className="device">
-          <Shopfront mini name={name} theme={{...theme,banner,heroTitle:banner ? theme.heroTitle : ''}} pieces={pieces.length?pieces:[sample]} contact={info}
+          <Shopfront mini name={name} theme={{...theme,banner}} pieces={pieces.length?pieces:[sample]} contact={info}
             categories={categories.filter(c=>pieces.some(p=>p.categoryId===c.id))}/>
         </div>
         {notice}
