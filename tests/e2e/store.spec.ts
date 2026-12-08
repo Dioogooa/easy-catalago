@@ -112,8 +112,22 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByRole('button',{name:'Entrar'}).click()
     if (narrow) {
       await expect(mobileNav.getByRole('link')).toHaveText(['Minha loja','Produtos','Aparência','Ajustes'])
-      await mobileNav.getByRole('link',{name:'Ajustes'}).click()
+      const toggle = page.getByRole('button',{name:'Menu do painel'})
+      const shortcuts = page.getByRole('navigation',{name:'Painel',exact:true})
+      await expect(toggle).toHaveAttribute('aria-expanded','false')
+      await toggle.click()
+      await expect(shortcuts.getByRole('link')).toHaveText([
+        'Minha loja','Produtos','Categorias','Aparência','WhatsApp','Métricas','Meu perfil','Ajustes',
+      ])
+      await expect(mobileNav).toBeInViewport()
+      await shortcuts.getByRole('link',{name:'Métricas'}).focus()
+      await page.keyboard.press('Escape')
+      await expect(toggle).toBeFocused()
+      await expect(shortcuts).toBeHidden()
+      await toggle.click()
+      await shortcuts.getByRole('link',{name:'Ajustes'}).click()
       await expect(page.getByRole('heading',{name:'Ajustes'})).toBeVisible()
+      await expect(toggle).toHaveAttribute('aria-expanded','false')
     } else {
       await expect(page.getByRole('navigation',{name:'Painel',exact:true})).toBeVisible()
     }
