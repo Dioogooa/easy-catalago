@@ -1,0 +1,84 @@
+'use client'
+
+import { useActionState, useState } from 'react'
+import { ProfileFields } from '../profile-fields'
+import { registerSchema } from '@/lib/validations/auth.schema'
+import type { RegisterActionState } from '@/modules/auth/actions/register.user'
+import Link from 'next/link'
+import { suggestAddress } from '@/lib/store-address'
+import { enter } from './actions'
+
+const empty = { storeName: '', name: '', email: '', password: '', confirmPassword: '' }
+
+export default function AccessForm({ register = false }) {
+  const [values, set] = useState(empty)
+  const [visible, show] = useState(false)
+  const [second,step] = useState(false)
+  const [local,errors] = useState<RegisterActionState>()
+  function move(next:boolean) {
+    step(next)
+    requestAnimationFrame(() => document.querySelector('h1')?.focus())
+  }
+  const [result,action,pending] = useActionState(async (previous:RegisterActionState, form:FormData) => {
+    const response = await enter(register,previous,form)
+    errors(undefined)
+    if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) move(false)
+    return response
+  }, {status:'idle',message:''})
+  const state = local ?? result
+  function field(name: keyof typeof empty, label: string, hint: string, auto: string) {
+    const password = auto.endsWith('password')
+    const error = state.fieldErrors?.[name]?.[0]
+    return <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <div className="input">
+        <input id={name} name={name} required autoComplete={auto} placeholder={hint}
+          type={password && !visible ? 'password' : name === 'email' ? 'email' : 'text'}
+          value={values[name]} onChange={e => set({...values, [name]: e.target.value})}
+          aria-invalid={!!error} aria-describedby={error ? name+'-error' : password && register ? 'rules' : undefined}/>
+        {name === 'password' && <button type="button" className="eye" aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => show(!visible)}>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="M3 3L21 21"/>}
+          </svg>
+        </button>}
+      </div>
+      {error && <small id={name+'-error'} className="error">{error}</small>}
+    </div>
+  }
+  return <div className="sheet">
+    {register && <small className="step">Etapa {second ? 2 : 1} de 2 · {second ? 'Titular' : 'Loja e acesso'}</small>}
+    <h1 tabIndex={-1}>{second ? 'Dados privados' : register ? 'Crie sua loja' : 'Entre na sua loja'}</h1>
+    <p hidden={second}>{register ? 'Seu cadastro cria uma loja em rascunho.' : 'Use o e-mail e a senha da sua conta de lojista.'}</p>
+    <form action={action} onSubmit={e=>{
+      if (!register || second) return
+      e.preventDefault()
+      const valid = registerSchema.safeParse(values)
+      if (!valid.success) {
+        errors({status:'error',message:'Confira os campos destacados.',fieldErrors:valid.error.flatten().fieldErrors})
+        return
+      }
+      errors({status:'idle',message:''})
+      move(true)
+    }}>
+      <div className="fields" hidden={second}>
+      {register && <>
+        <div>{field('storeName','Nome da loja','Ex. Ateliê Aurora','organization')}
+          <small>Link sugerido <strong>/{values.storeName ? suggestAddress(values.storeName) : 'sua-loja'}</strong> · Ajustável no painel</small></div>
+        {field('name','Seu nome completo','Nome e sobrenome','name')}
+      </>}
+      {field('email','E-mail','voce@exemplo.com','email')}
+      <div><div className="pair">
+        {field('password','Senha',register ? 'Crie uma senha' : 'Sua senha', register ? 'new-password' : 'current-password')}
+        {register && field('confirmPassword','Confirmar senha','Repita a senha','new-password')}
+      </div>
+      {register && <small id="rules">Use 8 a 64 caracteres com maiúscula, minúscula, número e símbolo.</small>}</div>
+      {!register && <Link href="/recuperar-senha">Esqueci minha senha</Link>}
+      </div>
+      {register && <fieldset hidden={!second} disabled={!second}><ProfileFields errors={state.fieldErrors}/></fieldset>}
+      {state.message && <p role="alert" className="error">{state.message}</p>}
+      <button className="primary" disabled={pending}>{pending ? 'Aguarde…' : register ? second ? 'Criar minha loja' : 'Continuar' : 'Entrar'} <span aria-hidden="true">→</span></button>
+      {second && <button type="button" disabled={pending} onClick={()=>move(false)}>← Voltar à loja e acesso</button>}
+    </form>
+    <p className="switch">{register ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'} <Link href={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar minha loja'}</Link></p>
+  </div>
+}

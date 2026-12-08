@@ -12,18 +12,13 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Iniciando seed de desenvolvimento...')
 
-  // Limpar dados existentes (ordem respeitando FK)
-  await prisma.catalogEvent.deleteMany()
-  await prisma.product.deleteMany()
-  await prisma.category.deleteMany()
-  await prisma.storeSettings.deleteMany()
-  await prisma.store.deleteMany()
-  await prisma.user.deleteMany()
+  if (await prisma.store.findUnique({ where: { slug: 'loja-demo' } })) return
 
   // ─── Usuário lojista de exemplo ────────────────────────────
   const user = await prisma.user.create({
     data: {
       name: 'Lojista Demo',
+      profile: { create: {} },
       email: 'demo@easycatalago.com',
       // Senha: "demo1234" — hash de exemplo, NÃO usar em produção
       passwordHash: '$2b$12$placeholder_hash_substituir_na_fase1',
@@ -76,15 +71,16 @@ async function main() {
       slug: 'produto-exemplo',
       description: 'Descrição do produto de exemplo para desenvolvimento.',
       price: 99.9,
+      imageKey: 'demo.svg',
       status: 'ACTIVE',
       position: 0,
     },
   })
 
   console.log('✅ Seed concluído!')
-  console.log(`   Usuário: ${user.email}`)
+
   console.log(`   Loja: ${store.name} (slug: ${store.slug})`)
-  console.log(`   Acesse: http://localhost:3000/${store.slug}`)
+  console.log(`   Rascunho: /${store.slug}`)
 }
 
 main()

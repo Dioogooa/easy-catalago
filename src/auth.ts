@@ -5,6 +5,22 @@ import { prisma } from '@/lib/db/prisma'
 import { compare } from 'bcryptjs'
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user && 'sessionVersion' in user) token.version = user.sessionVersion
+      if (!token.sub) return null
+      const current = await prisma.user.findUnique({
+        where: { id: token.sub }, select: { sessionVersion: true },
+      })
+      if (!current || current.sessionVersion !== (token.version ?? 0)) return null
+      return token
+    },
+    session({ session, token }) {
+      if (token.sub) session.user.id = token.sub
+      return session
+    },
+  },
+  logger: { error() { console.error("Falha na autenticação") } },
   providers: [
     Credentials({
       credentials: {
@@ -48,6 +64,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         return {
           id: user.id,
+          sessionVersion: user.sessionVersion,
           name: user.name,
           email: user.email,
         }

@@ -1,45 +1,33 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import { Brand } from './brand'
+import { Example } from './example'
+import './home.css'
 
-export default function HomePage() {
-  return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-8 text-center">
-      <div className="max-w-2xl mx-auto space-y-8">
-        {/* Logo / Nome */}
-        <div className="space-y-2">
-          <h1 className="text-5xl font-bold tracking-tight">
-            Easy Catalago
-          </h1>
-          <p className="text-xl text-gray-600">
-            Crie seu catálogo digital e receba pedidos pelo WhatsApp
-          </p>
+export default function Home() {
+  return <div className="platform home">
+    <header><Brand/><Link className="enter" href="/admin">Entrar ↗</Link></header>
+    <main>
+      <section className="hero">
+        <div>
+          <h1>Sua vitrine online.<br/>Seus pedidos no <em>WhatsApp.</em></h1>
+          <p>Crie sua loja e compartilhe um único link. Seu cliente escolhe os produtos sem cadastro e confirma o envio do pedido no WhatsApp.</p>
+          <div className="actions">
+            <Link className="primary" href="/cadastro">Criar minha loja →</Link>
+            <a href="#exemplo">Ver exemplo ↓</a>
+          </div>
+          <small>30 dias grátis a partir da primeira publicação.<br/>Depois, <strong>R$ 39 por mês por loja.</strong></small>
         </div>
-
-        {/* Status da fundação */}
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-800">
-          ✅ <strong>Fase 0 — Fundação</strong>: Aplicação iniciada com sucesso.
-          PostgreSQL, Prisma e estrutura modular configurados.
+        <Image src="/vila.svg" alt="" width={540} height={350} priority/>
+      </section>
+      <section id="exemplo">
+        <div className="demo">
+          <h2>Da vitrine à mensagem</h2>
+          <p>Ajuste as quantidades para ver o pedido. Este exemplo não envia mensagens.</p>
+          <Example/>
+          <p>O lojista combina o pagamento e confirma a venda com o cliente.</p>
         </div>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link
-            href="/cadastro"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-black text-white font-medium hover:bg-gray-800 transition-colors"
-          >
-            Criar minha loja
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-gray-300 font-medium hover:bg-gray-50 transition-colors"
-          >
-            Entrar
-          </Link>
-        </div>
-
-        <p className="text-xs text-gray-400">
-          Easy Catalago — versão MVP em desenvolvimento
-        </p>
-      </div>
+      </section>
     </main>
-  )
+  </div>
 }

@@ -4,10 +4,10 @@ import { registerSchema } from './auth.schema';
 describe('registerSchema', () => {
 
   const validData = {
-    name: 'Diogo Oliveira',
-    email: 'oa.dioguinho@gmail.com',
-    password: 'Diogada139@',
-    confirmPassword: 'Diogada139@',
+    name: 'Pessoa Teste',
+    email: 'lojista@example.com',
+    password: 'Exemplo139@',
+    confirmPassword: 'Exemplo139@',
     storeName: 'Easy Catalagos'
   };
 
@@ -44,13 +44,13 @@ describe('registerSchema', () => {
   it('Deve normalizar o email', () => {
     const result = registerSchema.safeParse({
       ...validData,
-      email: 'OA.DIOGUINHO@GMAIL.COM',
+      email: 'LOJISTA@EXAMPLE.COM',
     })
 
     expect(result.success).toBe(true)
 
     if (result.success) {
-      expect(result.data.email).toBe('oa.dioguinho@gmail.com')
+      expect(result.data.email).toBe('lojista@example.com')
     }
   })
 

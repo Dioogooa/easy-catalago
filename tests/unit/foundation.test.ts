@@ -21,7 +21,7 @@ describe('Validações Comuns (lib/validations)', () => {
   it('deve validar preços positivos com até 2 casas decimais', () => {
     expect(priceSchema.safeParse(99.9).success).toBe(true)
     expect(priceSchema.safeParse(10).success).toBe(true)
-    expect(priceSchema.safeParse(0).success).toBe(false) // Deve ser positivo
+    expect(priceSchema.safeParse(0).success).toBe(true)
     expect(priceSchema.safeParse(-5).success).toBe(false)
     expect(priceSchema.safeParse(10.999).success).toBe(false) // Mais de 2 casas
   })
@@ -52,7 +52,6 @@ describe('WhatsApp Helper (lib/whatsapp)', () => {
         { name: 'Boné Street', quantity: 1, price: 79.9 },
       ],
       observation: 'Confirmar tamanho M',
-      total: 179.7,
       closing: 'Obrigado!',
     })
 

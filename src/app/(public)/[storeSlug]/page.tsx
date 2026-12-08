@@ -1,31 +1,13 @@
 import { notFound } from 'next/navigation'
+import { publicShop } from '@/lib/public-shop'
+import { Storefront } from '@/app/storefront'
 
-interface StorePageProps {
-  params: Promise<{ storeSlug: string }>
-}
+export const dynamic = 'force-dynamic'
 
-// Placeholder — implementado na Fase 4
-export default async function StorePage({ params }: StorePageProps) {
+export default async function StorePage({ params }: { params: Promise<{ storeSlug: string }> }) {
   const { storeSlug } = await params
-
-  // TODO Fase 4: buscar loja pelo slug, renderizar catálogo
-  if (!storeSlug) {
-    notFound()
-  }
-
-  return (
-    <main className="min-h-screen p-8">
-      <h1 className="text-2xl font-bold">Catálogo: {storeSlug}</h1>
-      <p className="text-gray-500 mt-2">
-        Catálogo público será implementado na Fase 4.
-      </p>
-    </main>
-  )
-}
-
-export async function generateMetadata({ params }: StorePageProps) {
-  const { storeSlug } = await params
-  return {
-    title: storeSlug,
-  }
+  const shop = await publicShop(storeSlug)
+  if (!shop) notFound()
+  return <Storefront key={shop.id} storeId={shop.id} slug={storeSlug} name={shop.name}
+    theme={shop.theme} categories={shop.categories} initial={shop.snapshot}/>
 }

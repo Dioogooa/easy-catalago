@@ -1,0 +1,48 @@
+'use client'
+
+import { useActionState, useState } from 'react'
+import { ProfileFields } from '../profile-fields'
+import type { Profile } from '@/lib/validations/profile'
+import { resend, updateProfile, changeEmail } from './account'
+
+export function Verification({active}:{active:boolean}) {
+  const [message,action,pending] = useActionState(resend,'')
+  return <section>
+    <h2>Confirme seu e-mail</h2>
+    <p>Você pode preparar o rascunho enquanto aguarda.</p>
+    <p role="status">{message || (active ? 'Confira o link na caixa de entrada ou no spam.' :
+      'Nenhum link ativo. Se o envio falhou ou o link venceu, peça outro.')}</p>
+    <form action={action}><button disabled={pending} className="text-button">{pending?'Enviando…':'Reenviar confirmação'}</button></form>
+  </section>
+}
+
+export function AccountForms({initial,name,email}:{initial:Profile;name:string;email:string}) {
+  const [owner,setOwner] = useState(name)
+  const [target,setTarget] = useState('')
+  const [profile,save,saving] = useActionState(updateProfile,{message:''})
+  const [message,change,sending] = useActionState(changeEmail,'')
+  return <>
+    <section><h2>Dados do titular</h2>
+      <form action={save}>
+        <div><label htmlFor="name">Seu nome completo</label>
+          <input id="name" name="name" required autoComplete="name" value={owner}
+            onChange={e=>setOwner(e.target.value)} aria-invalid={!!profile.errors?.name}/>
+          {profile.errors?.name && <small className="error">{profile.errors.name[0]}</small>}</div>
+        <ProfileFields initial={initial} errors={profile.errors}/>
+        <p role="status">{profile.message}</p>
+        <button disabled={saving} className="primary">{saving?'Salvando…':'Salvar perfil'}</button>
+      </form>
+    </section>
+    <section><h2>Alterar e-mail</h2>
+      <p>Seu acesso continua em <strong>{email}</strong> até você confirmar o novo e-mail. Depois, entre novamente.</p>
+      <form action={change}>
+        <div><label htmlFor="email">Novo e-mail</label>
+          <input id="email" type="email" name="email" required value={target} onChange={e=>setTarget(e.target.value)}/></div>
+        <div><label htmlFor="current">Senha atual</label>
+          <input id="current" name="password" type="password" required autoComplete="current-password"/></div>
+        <p role="status">{message}</p>
+        <button disabled={sending} className="primary">{sending?'Enviando…':'Enviar confirmação ao novo e-mail'}</button>
+      </form>
+    </section>
+  </>
+}
