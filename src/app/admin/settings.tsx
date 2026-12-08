@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
@@ -45,6 +45,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   const [theme,set] = useState(initial)
   const [image,setImage] = useState(bannerImage)
   const [imageEnabled,setImageEnabled] = useState(showHero)
+  const customColors = useRef<HTMLDetailsElement>(null)
   const {run,busy,notice} = useTask()
   const valid = palette.safeParse(theme).success
   const banner = imageEnabled ? image : null
@@ -63,7 +64,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
         run(()=>appearance(data))
       }}>
         <AppearanceSection title="Cores da vitrine" summary={activePalette ? 'Paleta ' + activePalette : 'Cores personalizadas'} open>
-          <details className="appearance-subsection" open>
+          <details className="appearance-subsection" ref={customColors} open>
             <summary>Personalizar cores <ChevronDown aria-hidden="true"/></summary>
             <div className="bar colors">
               {([['primaryColor','Destaque'],['backgroundColor','Fundo'],['textColor','Texto']] as const).map(([key,label])=>
@@ -82,6 +83,15 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
                 <Check className="palette-check" aria-hidden="true"/>
               </button>)}
             </div>
+            <button type="button" className="outline palette-edit" disabled={!activePalette}
+              onClick={e=>{
+                const editor = customColors.current
+                if (!editor) return
+                editor.open = true
+                editor.querySelector<HTMLInputElement>('[name="primaryColor"]')?.focus()
+                const paletteList = e.currentTarget.closest('details')
+                if (paletteList) paletteList.open = false
+              }}>Personalizar paleta</button>
           </details>
         </AppearanceSection>
         {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
