@@ -154,9 +154,13 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     } finally { setBusy(false) }
   }
 
+  function openReview() {
+    dialog.current?.showModal()
+  }
+
   return <div className="orders" style={{ background: theme.backgroundColor }}>
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
-      contact={contact} controls={counter} contactAction={
+      contact={contact} controls={counter} onReviewOrder={units > 0 ? openReview : undefined} contactAction={
         <button className="contact-button order-motion" disabled={busy} onClick={openContact}>
           <FaWhatsapp aria-hidden="true"/> Falar com a loja
         </button>
@@ -171,7 +175,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
         <button className="clear-cart order-motion" aria-label="Limpar carrinho" disabled={busy} onClick={clearCart}>
           <Trash2 aria-hidden="true"/> Limpar
         </button>
-        <button className="send order-motion" onClick={() => dialog.current?.showModal()}><FaWhatsapp/> Ver pedido</button>
+        <button className="send order-motion" onClick={openReview}><FaWhatsapp/> Ver pedido</button>
       </div>
     </div>}
     </div>

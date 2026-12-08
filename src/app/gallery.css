@@ -31,10 +31,12 @@
 .thumbs { display:flex; gap:8px; margin-top:12px }
 .front .thumbs button { padding:3px; border-radius:12px; width:min(21%,64px) }
 .front .thumbs img { border-radius:8px }
+.gallery-actions { display:flex; justify-content:flex-end; margin-top:20px }
 @media(max-width:620px) {
   .gallery-body { grid-template-columns:1fr; gap:16px }
   .front dialog.gallery { margin:auto; border-radius:18px }
   .front .gallery .large { max-height:40dvh }
+  .gallery-actions .send { width:100% }
 }
 @media(prefers-reduced-motion:no-preference) {
   .orders .add { transition:transform .15s }
