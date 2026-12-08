@@ -125,10 +125,14 @@
 .panel .appearance-choice { justify-content:flex-start; gap:7px; min-height:44px }
 .palette-samples { display:flex; gap:3px }
 .palette-samples i { width:12px; height:12px; border:1px solid #748580; border-radius:50% }
+.appearance-layouts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px }
+.panel .appearance-layout { display:grid; justify-items:center; gap:8px; text-align:center; touch-action:manipulation }
+.panel .appearance-layout > svg { width:26px; height:26px; color:var(--petrol) }
+.appearance-layout:has(:focus-visible) { outline:2px solid var(--petrol); outline-offset:2px }
 @media (prefers-reduced-motion:no-preference) {
   .appearance-section > summary > svg,.appearance-subsection > summary > svg,
-  .appearance-choice { transition:transform 160ms ease-out }
-  .appearance-choice:active { transform:translateY(1px) scale(.98) }
+  .appearance-choice,.appearance-layout { transition:transform 160ms ease-out }
+  .appearance-choice:active,.appearance-layout:active { transform:translateY(1px) scale(.98) }
 }
 .panel .colors input[type=color] { padding:4px; height:44px; cursor:pointer }
 .panel .hero-settings > * + * { margin-top:12px }
