@@ -3,11 +3,16 @@
 import Image from 'next/image'
 import { useRef, useState } from 'react'
 import { Expand, X } from 'lucide-react'
+import { FaWhatsapp } from 'react-icons/fa'
 import type { Piece } from '@/lib/catalog'
 import { itemLabel, currency } from '@/lib/whatsapp'
 import './gallery.css'
 
-export function ProductPhoto({ piece, children }: { piece: Piece; children?: React.ReactNode }) {
+export function ProductPhoto({ piece, children, onReviewOrder }: {
+  piece: Piece
+  children?: React.ReactNode
+  onReviewOrder?: () => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [photo, select] = useState<string>()
   const images = [piece.image!, ...piece.gallery ?? []]
@@ -40,6 +45,12 @@ export function ProductPhoto({ piece, children }: { piece: Piece; children?: Rea
           {piece.description && <p>{piece.description}</p>}
           {children}
         </div>
+      </div>}
+      {onReviewOrder && <div className="gallery-actions">
+        <button className="send order-motion" type="button" onClick={() => {
+          dialog.current?.close()
+          onReviewOrder()
+        }}><FaWhatsapp aria-hidden="true"/> Ver pedido</button>
       </div>}
     </dialog>
   </>
