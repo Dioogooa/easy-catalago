@@ -21,8 +21,10 @@
 .front .mast { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; position:sticky; top:0; z-index:3; background:var(--base); padding:10px clamp(16px,3cqw,60px); border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent) }
 .front .mast.center { grid-template-columns:1fr minmax(52px,1fr) 1fr }
 .mast.center>:first-child { grid-column:2; justify-self:center }
-.mast img { max-height:62px; width:auto; object-fit:contain }
-.mast b { display:grid; place-items:center; background:var(--tone); color:var(--base); width:48px; height:48px; border-radius:15px; font-size:1.4rem }
+.mast[data-logo-size=small] { --mast-logo-size:44px; --mast-mark-size:40px }
+.mast[data-logo-size=large] { --mast-logo-size:80px; --mast-mark-size:60px }
+.mast img { height:var(--mast-logo-size,62px); width:auto; object-fit:contain }
+.mast b { display:grid; place-items:center; background:var(--tone); color:var(--base); width:var(--mast-mark-size,48px); height:var(--mast-mark-size,48px); border-radius:15px; font-size:1.4rem }
 .front .mast a:not(.shop-logo),.front footer>a {
   display:inline-flex; align-items:center; gap:9px; justify-self:end;
   text-decoration:none; font-size:.94rem; font-weight:650; line-height:1.2;

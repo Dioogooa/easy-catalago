@@ -72,7 +72,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
 
 function ShopHeader({theme,name}:{theme:Theme;name:string}) {
   return (
-      <header className={'mast '+theme.design.logoAlign}>
+      <header className={'mast '+theme.design.logoAlign} data-logo-size={theme.design.logoSize}>
         <a href="#inicio" className="shop-logo" aria-label={"Início do catálogo de "+name}>
           {theme.logo ? <Image unoptimized src={theme.logo} alt={name} width={120} height={62}/> : <b>{Array.from(name)[0]}</b>}
         </a>
