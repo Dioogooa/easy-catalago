@@ -24,12 +24,14 @@ export function view(store:Shop) {
       return process.env.NEXT_PUBLIC_STORAGE_URL+'/'+key
     return null
   }
+  const bannerImage = url(s?.heroImageKey)
+  const showHero = s?.showHero ?? true
   const theme = {
     design: designSchema.safeParse(s?.design).data ?? designSchema.parse({}),
     pro: !!store.paidUntil && store.paidUntil.getTime() > Date.now(),
     platform: new URL(process.env.AUTH_URL || 'http://localhost:3000').origin,
     ...(colors.success?colors.data:fallback),layout:s?.layout??'GRID',
-    logo:url(store.logoKey),banner:s?.showHero?url(s.heroImageKey):null,
+    logo:url(store.logoKey),banner:showHero?bannerImage:null,
     heroTitle:s?.heroTitle??'',heroDescription:s?.heroDescription??'',
   }
   const contact = {
@@ -48,5 +50,5 @@ export function view(store:Shop) {
   const verified = !!store.owner.emailVerified
   const connected = validPhone(contact.whatsappNumber)
   const ready = verified && connected && visible.length>0
-  return {name:store.name,theme,contact,categories,pieces,visible,verified,connected,ready}
+  return {name:store.name,theme,bannerImage,showHero,contact,categories,pieces,visible,verified,connected,ready}
 }

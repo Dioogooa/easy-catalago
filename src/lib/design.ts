@@ -7,6 +7,7 @@ export const designSchema = z.object({
   bodySize: z.coerce.number().int().min(14).max(24).default(16),
   cards: z.enum(['clear','filled']).default('clear'),
   filters: z.enum(['clear','filled']).default('clear'),
+  heroBackground: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
 })
 
 export type Design = z.infer<typeof designSchema>

@@ -94,6 +94,36 @@
 .bar i { width:16px; height:16px; border-radius:50% }
 .colors label { flex:1 }
 .panel .colors input[type=color] { padding:4px; height:44px; cursor:pointer }
+.panel .hero-settings > * + * { margin-top:12px }
+.panel .hero-switch { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer }
+.panel .hero-switch input {
+  appearance:none;
+  display:grid;
+  align-items:center;
+  flex:none;
+  width:46px;
+  height:26px;
+  margin:0;
+  padding:3px;
+  border:1px solid #526b68;
+  border-radius:999px;
+  background:#526b68;
+  cursor:pointer;
+}
+.hero-switch input::before {
+  content:'';
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:white;
+}
+.panel .hero-switch input:checked { background:var(--petrol); border-color:var(--petrol) }
+.hero-switch input:checked::before { transform:translateX(18px) }
+.hero-switch input:focus-visible { outline:2px solid var(--petrol); outline-offset:3px }
+.panel .hero-color input { width:100%; min-height:44px; padding:4px; cursor:pointer }
+@media (prefers-reduced-motion:no-preference) {
+  .hero-switch input::before { transition:transform 160ms ease-out }
+}
 .device { margin:20px auto; width:min(100%,340px); border:6px solid var(--ink); border-radius:28px; overflow:auto; max-height:55svh }
 .device .front { min-height:390px }
 .wide { width:100% }
