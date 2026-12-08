@@ -41,7 +41,9 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
     colors.textColor === theme.textColor)?.[0]
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
     <div className="split">
-      <section><form id="appearance" onSubmit={e=>{
+      <section><form id="appearance" onInvalidCapture={e=>{
+        if (e.target instanceof HTMLElement) e.target.closest('details')?.setAttribute('open','')
+      }} onSubmit={e=>{
         e.preventDefault()
         const data = uploadData(e.currentTarget)
         run(()=>appearance(data))
@@ -67,46 +69,55 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
           </details>
         </AppearanceSection>
         {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
-        <fieldset className="fields"><legend>Identidade e estilo</legend>
-          {([['logoAlign','Posição da logo'],['align','Alinhamento do título e da apresentação'],
-            ['cards','Fundo dos produtos'],['filters','Fundo dos filtros']] as const).map(([key,label]) =>
-            <label key={key}>{label}<select name={key} value={theme.design[key]}
-              onChange={e=>set({...theme,design:{...theme.design,[key]:e.target.value}})}>
-              {key==='align'||key==='logoAlign' ? <>
-                <option value="left">Esquerda</option><option value="center">Centro</option>
-                {key==='align' && <option value="right">Direita</option>}
-              </> : <><option value="clear">Transparente</option><option value="filled">Cor de destaque</option></>}
-            </select></label>)}
-          {([['titleSize','Título',20,52],['bodySize','Apresentação',14,24]] as const).map(([key,label,min,max]) =>
-            <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
-              value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
-        </fieldset>
-        <fieldset className="hero-settings"><legend>Banner da vitrine</legend>
-          <label className="hero-switch">
-            <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
-            Usar imagem no banner
-          </label>
-          <input type="hidden" name="showHero" value={String(imageEnabled)}/>
-          <fieldset hidden={!imageEnabled} disabled={!imageEnabled}>
-            <Upload optional name="banner" label="Imagem do banner" url={image} update={setImage}/>
-          </fieldset>
-          <div hidden={!!banner}>
-            <strong>{name}</strong>
-            <p>Exibido com a logo e a apresentação quando o banner estiver sem imagem.</p>
-          </div>
-          <div hidden={!!banner} className="hero-color">
-            <label>Cor de fundo do banner<input type="color" name="heroBackground" disabled={!!banner && !theme.design.heroBackground}
-              value={theme.design.heroBackground ?? theme.primaryColor}
-              onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
-          </div>
+        <AppearanceSection title="Topo da vitrine" summary={(theme.logo ? 'Com logo' : 'Sem logo') + (banner ? ' · Banner com imagem' : ' · Banner de cor sólida')}>
+          <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
+          <label>Posição da logo<select name="logoAlign" value={theme.design.logoAlign}
+            onChange={e=>set({...theme,design:{...theme.design,logoAlign:e.target.value as Theme['design']['logoAlign']}})}>
+            <option value="left">Esquerda</option><option value="center">Centro</option>
+          </select></label>
           <div hidden={!banner}>
             <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
               onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
           </div>
+          <div hidden={!!banner}><strong>{name}</strong><p>Nome exibido no banner sem imagem.</p></div>
+          <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
+            onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
+          <fieldset className="hero-settings"><legend>Banner</legend>
+            <label className="hero-switch">
+              <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
+              Usar imagem no banner
+            </label>
+            <input type="hidden" name="showHero" value={String(imageEnabled)}/>
+            <fieldset hidden={!imageEnabled} disabled={!imageEnabled}>
+              <Upload optional name="banner" label="Imagem do banner" url={image} update={setImage}/>
+            </fieldset>
+            <div hidden={!!banner} className="hero-color">
+              <label>Cor de fundo do banner<input type="color" name="heroBackground" disabled={!!banner && !theme.design.heroBackground}
+                value={theme.design.heroBackground ?? theme.primaryColor}
+                onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
+            </div>
+          </fieldset>
+          <details className="appearance-subsection">
+            <summary>Ajustes de texto <ChevronDown aria-hidden="true"/></summary>
+            <div className="fields">
+              <label>Alinhamento do título e da apresentação<select name="align" value={theme.design.align}
+                onChange={e=>set({...theme,design:{...theme.design,align:e.target.value as Theme['design']['align']}})}>
+                <option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option>
+              </select></label>
+              {!banner && <small>O banner sem imagem centraliza o texto.</small>}
+              {([['titleSize','Título',20,52],['bodySize','Apresentação',14,24]] as const).map(([key,label,min,max]) =>
+                <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
+                  value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
+            </div>
+          </details>
+        </AppearanceSection>
+        <fieldset className="fields"><legend>Identidade e estilo</legend>
+          {([['cards','Fundo dos produtos'],['filters','Fundo dos filtros']] as const).map(([key,label]) =>
+            <label key={key}>{label}<select name={key} value={theme.design[key]}
+              onChange={e=>set({...theme,design:{...theme.design,[key]:e.target.value}})}>
+              <option value="clear">Transparente</option><option value="filled">Cor de destaque</option>
+            </select></label>)}
         </fieldset>
-        <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
-          onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
-        <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
       </form></section>
       <section className="sticky"><h2>Prévia no celular</h2>
         {!pieces.length&&<small>Peça ilustrativa até você adicionar um produto.</small>}
