@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
-import { favoritePaletteLimit, paletteKey, type Palette } from '@/lib/design'
+import { favoritePaletteLimit, heroNameSize, paletteKey, type Palette } from '@/lib/design'
 import { orderItem, preview } from '@/lib/whatsapp'
 import { Upload, uploadData, useTask } from './controls'
 import { appearance, contact, testContact, updateFavoritePalette } from './manage'
@@ -78,6 +78,8 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   const isFavorite = favorites.some(colors => paletteKey(colors) === currentKey)
   const favoritesFull = favorites.length >= favoritePaletteLimit
   const banner = imageEnabled ? image : null
+  const hasHeroTitle = Boolean(banner && theme.heroTitle.trim())
+  const nameSize = heroNameSize(theme.design,hasHeroTitle)
   const activePalette = presets.find(([,colors]) =>
     colors.primaryColor === theme.primaryColor && colors.backgroundColor === theme.backgroundColor &&
     colors.textColor === theme.textColor)?.[0]
@@ -194,9 +196,14 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
                   choices={[['left','Esquerda'],['center','Centro'],['right','Direita']]}
                   onChange={align=>set({...theme,design:{...theme.design,align}})}/>
                 {!banner && <small>O banner sem imagem centraliza o texto.</small>}
+                <label>Nome da loja · {nameSize} px<input type="range" name={theme.design.nameSize === undefined ? undefined : 'nameSize'}
+                  min={14} max={52} value={nameSize}
+                  onChange={e=>set({...theme,design:{...theme.design,nameSize:Number(e.target.value)}})}/></label>
                 {([['titleSize','Título',20,52],['bodySize','Apresentação',14,24]] as const).map(([key,label,min,max]) =>
-                  <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
-                    value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
+                  <div key={key} hidden={key==='titleSize' && !hasHeroTitle}>
+                    <label>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
+                      value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>
+                  </div>)}
               </div>
             </details>
           </AppearanceSection>
