@@ -157,49 +157,48 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
             ' · ' + logoSizes.find(([size])=>size===theme.design.logoSize)?.[1]}>
             <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
             <ChoiceButtons name="logoAlign" label="Posição da logo" value={theme.design.logoAlign}
-              choices={ [['left','Esquerda'],['center','Centro']] }
+              choices={[['left','Esquerda'],['center','Centro']]}
               onChange={logoAlign=>set({...theme,design:{...theme.design,logoAlign}})}/>
             <ChoiceButtons name="logoSize" label="Tamanho da logo" value={theme.design.logoSize}
               choices={logoSizes} onChange={logoSize=>set({...theme,design:{...theme.design,logoSize}})}/>
           </AppearanceSection>
           <AppearanceSection title="Banner" summary={banner ? 'Com imagem' : imageEnabled ? 'Cor sólida · Sem arquivo' : 'Cor sólida'}>
-          <div className="hero-settings">
-            <label className="hero-switch">
-              <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
-              Usar imagem no banner
-            </label>
-            <input type="hidden" name="showHero" value={String(imageEnabled)}/>
-            <fieldset hidden={!imageEnabled} disabled={!imageEnabled}>
-              <Upload optional name="banner" label="Imagem do banner" url={image} update={setImage}/>
-            </fieldset>
-            <div hidden={!!banner} className="hero-color">
-              <label>Cor de fundo do banner<input type="color" name="heroBackground" disabled={!!banner && !theme.design.heroBackground}
-                value={theme.design.heroBackground ?? theme.primaryColor}
-                onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
+            <div className="hero-settings">
+              <label className="hero-switch">
+                <input type="checkbox" role="switch" checked={imageEnabled} onChange={e=>setImageEnabled(e.target.checked)}/>
+                Usar imagem no banner
+              </label>
+              <input type="hidden" name="showHero" value={String(imageEnabled)}/>
+              <fieldset hidden={!imageEnabled} disabled={!imageEnabled}>
+                <Upload optional name="banner" label="Imagem do banner" url={image} update={setImage}/>
+              </fieldset>
+              <div hidden={!!banner} className="hero-color">
+                <label>Cor de fundo do banner<input type="color" name="heroBackground" disabled={!!banner && !theme.design.heroBackground}
+                  value={theme.design.heroBackground ?? theme.primaryColor}
+                  onChange={e=>set({...theme,design:{...theme.design,heroBackground:e.target.value}})}/></label>
+              </div>
             </div>
-          </div>
           </AppearanceSection>
           <AppearanceSection title="Textos" summary={(banner && theme.heroTitle) || name}>
-          <div hidden={!banner}>
-            <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
-              onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
-          </div>
-          <div hidden={!!banner}><strong>{name}</strong><p>Nome exibido no banner sem imagem.</p></div>
-          <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
-            onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
-          <details className="appearance-subsection">
-            <summary>Ajustes de texto <ChevronDown aria-hidden="true"/></summary>
-            <div className="fields">
-              <label>Alinhamento do título e da apresentação<select name="align" value={theme.design.align}
-                onChange={e=>set({...theme,design:{...theme.design,align:e.target.value as Theme['design']['align']}})}>
-                <option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option>
-              </select></label>
-              {!banner && <small>O banner sem imagem centraliza o texto.</small>}
-              {([['titleSize','Título',20,52],['bodySize','Apresentação',14,24]] as const).map(([key,label,min,max]) =>
-                <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
-                  value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
+            <div hidden={!banner}>
+              <label>Título da vitrine<input name="heroTitle" maxLength={120} value={theme.heroTitle} placeholder={name}
+                onChange={e=>set({...theme,heroTitle:e.target.value})}/></label>
             </div>
-          </details>
+            <div hidden={!!banner}><strong>{name}</strong><p>Nome exibido no banner sem imagem.</p></div>
+            <label>Apresentação<textarea name="heroDescription" maxLength={600} value={theme.heroDescription}
+              onChange={e=>set({...theme,heroDescription:e.target.value})}/></label>
+            <details className="appearance-subsection">
+              <summary>Ajustes de texto <ChevronDown aria-hidden="true"/></summary>
+              <div className="fields">
+                <ChoiceButtons name="align" label="Alinhamento do título e da apresentação" value={theme.design.align}
+                  choices={[['left','Esquerda'],['center','Centro'],['right','Direita']]}
+                  onChange={align=>set({...theme,design:{...theme.design,align}})}/>
+                {!banner && <small>O banner sem imagem centraliza o texto.</small>}
+                {([['titleSize','Título',20,52],['bodySize','Apresentação',14,24]] as const).map(([key,label,min,max]) =>
+                  <label key={key}>{label} · {theme.design[key]} px<input type="range" name={key} min={min} max={max}
+                    value={theme.design[key]} onChange={e=>set({...theme,design:{...theme.design,[key]:Number(e.target.value)}})}/></label>)}
+              </div>
+            </details>
           </AppearanceSection>
         </AppearanceSection>
         <AppearanceSection title="Produtos e filtros" summary={layoutSummary + ' · ' + surfaceSummary}>
