@@ -199,8 +199,6 @@
 @media (prefers-reduced-motion:no-preference) {
   .hero-switch input::before { transition:transform 160ms ease-out }
 }
-.device { margin:20px auto; width:min(100%,340px); border:6px solid var(--ink); border-radius:28px; overflow:auto; max-height:55svh }
-.device .front { min-height:390px }
 .wide { width:100% }
 @media(max-width:1040px) {
   .panel { display:block }

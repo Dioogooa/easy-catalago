@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
+import { AppearancePreview } from './appearance-preview'
 import { contrast, fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
 import { favoritePaletteLimit, heroNameSize, paletteKey, type Palette } from '@/lib/design'
 import { orderItem, preview } from '@/lib/whatsapp'
@@ -92,7 +93,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
     fill:theme.primaryColor,
     ink:valid ? theme.backgroundColor : contrast(theme.primaryColor,'#ffffff') >= 4.5 ? '#ffffff' : '#000000',
   }
-  return <main><h1>Aparência</h1><p>Confira a vitrine no celular antes de aplicar.</p>
+  return <main><h1>Aparência</h1><p>Confira a vitrine no celular ou desktop antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" onInvalidCapture={e=>{
         if (e.target instanceof HTMLElement) {
@@ -231,15 +232,10 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               onChange={value=>set({...theme,design:{...theme.design,[key]:value}})}/>)}
         </AppearanceSection>
       </form></section>
-      <section className="sticky"><h2>Prévia no celular</h2>
-        {!pieces.length&&<small>Peça ilustrativa até você adicionar um produto.</small>}
-        <div className="device">
-          <Shopfront mini name={name} theme={{...theme,banner}} pieces={pieces.length?pieces:[sample]} contact={info}
-            categories={categories.filter(c=>pieces.some(p=>p.categoryId===c.id))}/>
-        </div>
-        {notice}
-        <button form="appearance" className="primary wide" disabled={busy||!valid}>Aplicar aparência</button>
-      </section>
+      <AppearancePreview hasSample={!pieces.length} disabled={busy||!valid} notice={notice}>
+        <Shopfront mini name={name} theme={{...theme,banner}} pieces={pieces.length?pieces:[sample]} contact={info}
+          categories={categories.filter(c=>pieces.some(p=>p.categoryId===c.id))}/>
+      </AppearancePreview>
     </div>
   </main>
 }
