@@ -13,6 +13,16 @@ const sample:Piece = {id:'demo',categoryId:null,name:'Peça de exemplo',referenc
 const presets = [
   ['Maré',fallback],['Cacau',{primaryColor:'#743d36',backgroundColor:'#fff4eb',textColor:'#382b29'}],
   ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
+  ['Minimalista e clean',{primaryColor:'#353b41',backgroundColor:'#f5f6f7',textColor:'#15171a'}],
+  ['Luxo e sofisticação',{primaryColor:'#7f5a20',backgroundColor:'#fbf4e5',textColor:'#161413'}],
+  ['Terrosa e orgânica',{primaryColor:'#465437',backgroundColor:'#f5e7d5',textColor:'#5b362b'}],
+  ['Energia e apetite',{primaryColor:'#a9271e',backgroundColor:'#fff8e7',textColor:'#592914'}],
+  ['Confiança e tecnologia',{primaryColor:'#234a9e',backgroundColor:'#edf5ff',textColor:'#192a43'}],
+  ['Fresca e bem-estar',{primaryColor:'#296451',backgroundColor:'#f1f7ef',textColor:'#30483e'}],
+  ['Jovem e vibrante',{primaryColor:'#6c248d',backgroundColor:'#fff0f7',textColor:'#352039'}],
+  ['Pastel e acolhedora',{primaryColor:'#624779',backgroundColor:'#fff0ed',textColor:'#3d354f'}],
+  ['Urbana / streetwear',{primaryColor:'#f4cf3a',backgroundColor:'#22252a',textColor:'#f9fafb'}],
+  ['Retrô / vintage',{primaryColor:'#765323',backgroundColor:'#f7e9c9',textColor:'#542c3b'}],
 ] as const
 const layouts = [['GRID','Grade',LayoutGrid],['LIST','Lista',List]] as const
 const surfaceLabel = {clear:'fundo transparente',filled:'cor de destaque'}
@@ -63,13 +73,14 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
           <details className="appearance-subsection">
             <summary>Paletas prontas <ChevronDown aria-hidden="true"/></summary>
             <div className="appearance-palettes">
-            {presets.map(([label,colors])=><button type="button" className="outline appearance-choice" key={label}
-              aria-pressed={activePalette === label} onClick={()=>set({...theme,...colors})}>
-              <span className="palette-samples" aria-hidden="true">
-                {Object.values(colors).map((color,index)=><i key={index} style={{background:color}}/>)}
-              </span>
-              {label}{activePalette === label && <Check aria-hidden="true"/>}
-            </button>)}
+              {presets.map(([label,colors])=><button type="button" className="outline appearance-choice" key={label}
+                aria-pressed={activePalette === label} onClick={()=>set({...theme,...colors})}>
+                <span className="palette-samples" aria-hidden="true">
+                  {Object.entries(colors).map(([key,color])=><i key={key} style={{background:color}}/>)}
+                </span>
+                <span>{label}</span>
+                <Check className="palette-check" aria-hidden="true"/>
+              </button>)}
             </div>
           </details>
         </AppearanceSection>
