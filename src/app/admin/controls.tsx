@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
+import { useState, useTransition, useEffect, useRef } from 'react'
 import { Check, Copy, ExternalLink, ImagePlus } from 'lucide-react'
 import Image from 'next/image'
 import { publish, type Result } from './manage'
@@ -24,25 +24,46 @@ export function useTask() {
   return {run,busy,notice}
 }
 
-export function Publication({slug,live,ready,suspended}:{slug:string;live:boolean;ready:boolean;suspended:boolean}) {
+export function Publication({slug,live,ready,publishedBefore,suspended,expired}:{
+  slug:string; live:boolean; ready:boolean; publishedBefore:boolean; suspended:boolean; expired:boolean
+}) {
   const {busy,run,notice} = useTask()
   const [copied,set] = useState('')
+  const controls = useRef<HTMLDivElement>(null)
+  const openLink = useRef<HTMLAnchorElement>(null)
+  const action = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+
   useEffect(()=>{
     if (!copied) return
     const timer = setTimeout(()=>set(''),3500)
     return ()=>clearTimeout(timer)
   },[copied])
-  return <div className="publication">
+
+  useEffect(()=>{
+    if (busy || !restoreFocus.current) return
+    restoreFocus.current = false
+    if (live) openLink.current?.focus()
+    else if (action.current && !action.current.disabled) action.current.focus()
+    else controls.current?.focus()
+  },[busy,live])
+
+  return <div ref={controls} tabIndex={-1} className="publication">
     {live && <div className="bar">
-      <a className="primary" href={'/'+slug} target="_blank" rel="noreferrer">Abrir vitrine <ExternalLink/></a>
-      <button className="outline" onClick={async()=>{
+      <a ref={openLink} className="primary" href={'/'+slug} target="_blank" rel="noreferrer">
+        Abrir vitrine <ExternalLink aria-hidden="true"/>
+      </a>
+      <button type="button" className="outline" onClick={async()=>{
         try { await navigator.clipboard.writeText(location.origin+'/'+slug); set('Copiado') }
-        catch { set('Copie o endereço na vitrine') }
-      }}><span key={copied} aria-live="polite">{copied==='Copiado'?<Check/>:<Copy/>} {copied||'Copiar link'}</span></button>
+        catch { set('Selecione e copie o endereço') }
+      }}><span aria-live="polite">{copied==='Copiado'?<Check aria-hidden="true"/>:<Copy aria-hidden="true"/>} {copied||'Copiar link'}</span></button>
     </div>}
-    {suspended ? <p>Publicação suspensa.</p> :
-      <button className={live?'text-button':'primary'} disabled={busy||(!ready&&!live)}
-        onClick={()=>run(()=>publish(!live,slug))}>{live?'Pausar vitrine':'Publicar vitrine'}</button>}
+    {suspended ? <p>Publicação suspensa.</p> : expired ? <p>Confirme a assinatura para voltar ao ar.</p> :
+      <button ref={action} type="button" className={live?'text-button pause-publication':'primary'}
+        disabled={busy||(!ready&&!live)}
+        onClick={()=>{set('');run(()=>publish(!live,slug),()=>{restoreFocus.current=true})}}>
+        {live?'Pausar vitrine':publishedBefore?'Republicar vitrine':'Publicar vitrine'}
+      </button>}
     {notice}
   </div>
 }
