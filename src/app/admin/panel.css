@@ -52,7 +52,15 @@
 .panel button:disabled { cursor:not-allowed; opacity:.54 }
 .panel .shop-card { margin-top:20px; background:var(--petrol); color:white; border:0; border-radius:18px }
 .shop-card .badge { margin:0 0 10px; background:#ffd4bd }
-.shop-card[data-live=true] .badge { background:#d3ebe3; color:#154c3d }
+.shop-card {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,30%); gap:16px; align-items:center;
+}
+.shop-card-art { width:100%; justify-self:end; max-width:285px }
+.shop-card > .publication { grid-column:1 / -1 }
+@media(max-width:550px) {
+  .shop-card { grid-template-columns:minmax(0,1fr) }
+  .shop-card-art { width:min(55%,180px) }
+}
 .shop-card h2 { font:normal clamp(2rem,4vw,3.15rem)/1.08 Georgia,serif; margin-bottom:10px }
 .shop-address { display:flex; align-items:center; gap:8px }
 .shop-address span { min-width:0; overflow-wrap:anywhere }
