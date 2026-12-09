@@ -43,7 +43,7 @@ export default async function Panel() {
         publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
     </section>
 
-    {activity && (live || hasActivity) && <section className="shop-activity" aria-labelledby="shop-activity">
+    {activity && (live || hasActivity || activity.carts > 0) && <section className="shop-activity" aria-labelledby="shop-activity">
       <div className="heading">
         <div>
           <h2 id="shop-activity">Atividade da vitrine</h2>
@@ -66,7 +66,7 @@ export default async function Panel() {
 
     {showChecklist && <section aria-labelledby="publication-checklist">
       <div className="heading">
-        <h2 id="publication-checklist">Pendências para publicar</h2>
+        <h2 id="publication-checklist">{ready ? 'Tudo pronto para publicar' : 'Pendências para publicar'}</h2>
         <strong>{count} de 3</strong>
       </div>
       <progress aria-label="Requisitos concluídos" max={3} value={count}/>

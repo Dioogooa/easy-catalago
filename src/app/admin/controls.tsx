@@ -29,6 +29,7 @@ export function Publication({slug,live,ready,publishedBefore,suspended,expired}:
 }) {
   const {busy,run,notice} = useTask()
   const [copied,set] = useState('')
+  const [copyAddress,setCopyAddress] = useState('')
   const controls = useRef<HTMLDivElement>(null)
   const openLink = useRef<HTMLAnchorElement>(null)
   const action = useRef<HTMLButtonElement>(null)
@@ -54,14 +55,25 @@ export function Publication({slug,live,ready,publishedBefore,suspended,expired}:
         Abrir vitrine <ExternalLink aria-hidden="true"/>
       </a>
       <button type="button" className="outline" onClick={async()=>{
-        try { await navigator.clipboard.writeText(location.origin+'/'+slug); set('Copiado') }
-        catch { set('Selecione e copie o endereço') }
+        const url = new URL('/'+slug,location.origin).href
+        try {
+          await navigator.clipboard.writeText(url)
+          setCopyAddress('')
+          set('Copiado')
+        } catch {
+          setCopyAddress(url)
+          set('Copie o endereço abaixo')
+        }
       }}><span aria-live="polite">{copied==='Copiado'?<Check aria-hidden="true"/>:<Copy aria-hidden="true"/>} {copied||'Copiar link'}</span></button>
     </div>}
+    {live && copyAddress && <label className="publication-copy-address">
+      Endereço completo da vitrine
+      <input readOnly value={copyAddress} onFocus={event=>event.currentTarget.select()}/>
+    </label>}
     {suspended ? <p>Publicação suspensa.</p> : expired ? <p>Confirme a assinatura para voltar ao ar.</p> :
       <button ref={action} type="button" className={live?'text-button pause-publication':'primary'}
         disabled={busy||(!ready&&!live)}
-        onClick={()=>{set('');run(()=>publish(!live,slug),()=>{restoreFocus.current=true})}}>
+        onClick={()=>{set('');setCopyAddress('');run(()=>publish(!live,slug),()=>{restoreFocus.current=true})}}>
         {live?'Pausar vitrine':publishedBefore?'Republicar vitrine':'Publicar vitrine'}
       </button>}
     {notice}

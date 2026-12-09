@@ -92,10 +92,7 @@
 .publication .text-button { justify-self:start }
 .publication > .bar { padding-bottom:8px; border-bottom:1px solid #ffffff42 }
 .publication span { display:flex; gap:8px; align-items:center }
-@media(prefers-reduced-motion:no-preference) {
-  .publication span { animation:reveal .2s ease-out }
-  @keyframes reveal { from { filter:blur(3px); opacity:.4 } }
-}
+.publication-copy-address input { margin-top:6px; color:var(--ink) }
 .panel [role=status]:empty { display:none }
 .panel .saved { margin-top:10px }
 .entry,.tools,.upload { display:flex; align-items:center; gap:12px }

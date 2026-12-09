@@ -515,13 +515,14 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     } else {
       await page.goto('/admin')
     }
+    await expect(page.getByRole('region',{name:'Tudo pronto para publicar'})).toBeVisible()
     await identity.getByRole('button',{name:'Publicar vitrine'}).click()
     await expect(identity.getByText('Publicada',{exact:true})).toBeVisible()
     await expect(identity.getByText(url,{exact:true})).toBeVisible()
     await expect(identity.getByRole('link',{name:'Abrir vitrine'})).toBeFocused()
     await expect(identity.getByRole('link',{name:'Abrir vitrine'})).toHaveAttribute('href',url)
     await expect(identity.getByRole('button',{name:'Copiar link'})).toBeVisible()
-    await expect(checklist).toHaveCount(0)
+    await expect(page.getByRole('region',{name:/Pendências para publicar|Tudo pronto para publicar/})).toHaveCount(0)
     await page.screenshot({path:info.outputPath('painel-publicado.png'),fullPage:true,scale:'css'})
     await page.context().grantPermissions(['clipboard-read','clipboard-write'])
     await button('Copiar link').click()

@@ -45,6 +45,42 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await expect(activity.getByText('Últimos 7 dias',{exact:true})).toBeVisible()
     await expect(summaryCounts()).toHaveText(['0','0'])
     await expect(activity.getByText(/Compartilhe o link/)).toBeVisible()
+    const viewport = page.viewportSize()!
+    const narrow = viewport.width <= 780
+    if (narrow) await page.setViewportSize({...viewport,width:320})
+    const identity = page.getByRole('region',{name,exact:true})
+    const open = identity.getByRole('link',{name:'Abrir vitrine'})
+    const copy = identity.getByRole('button',{name:'Copiar link'})
+    await expect(identity.getByText(url,{exact:true})).toBeVisible()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(viewport.width > 780 ? viewport.width : 320)
+    await context.grantPermissions(['clipboard-read','clipboard-write'])
+    await open.focus()
+    await page.keyboard.press('Tab')
+    await expect(copy).toBeFocused()
+    await expect(copy).toHaveCSS('outline-style','solid')
+    await expect(copy.locator('span')).toHaveCSS('animation-name','none')
+    await page.keyboard.press('Enter')
+    await expect(identity.locator('button [aria-live="polite"]')).toHaveText('Copiado')
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(url)
+    await page.evaluate(()=>{
+      Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async()=>{throw new Error('Cópia bloqueada')}})
+    })
+    await identity.getByRole('button',{name:/Copiado|Copiar link/}).press('Enter')
+    await expect(identity.getByLabel('Endereço completo da vitrine')).toHaveValue(
+      new URL(url,page.url()).href,{timeout:3000}
+    )
+    const [storefront] = await Promise.all([page.waitForEvent('popup'),open.press('Enter')])
+    await expect(storefront.getByRole('heading',{name,exact:true})).toBeVisible()
+    await storefront.close()
+    await page.screenshot({path:info.outputPath('minha-loja.png'),fullPage:true,scale:'css'})
+    if (narrow) {
+      await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+      const nav = await page.getByRole('navigation',{name:'Navegação principal do painel'}).boundingBox()
+      const lastLink = await page.getByRole('region',{name:'Gerenciar loja'}).getByRole('link',{name:'Métricas'}).boundingBox()
+      expect(lastLink!.y + lastLink!.height).toBeLessThanOrEqual(nav!.y)
+      await page.setViewportSize(viewport)
+    }
+
     await page.goto(url)
     await expect(page.getByRole('link',{name:/Feito com/})).toHaveCount(0)
     await expect(page.locator('.hero-surface .hero-mark')).toHaveText('A')
@@ -165,6 +201,9 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await page.reload()
     await expect(summaryCounts()).toHaveText(['0','1'])
     await expect(activity.getByText(/Compartilhe o link/)).toHaveCount(0)
+    await prisma.catalogEvent.deleteMany({where:{storeId:store.id,eventType:'WHATSAPP_REDIRECT'}})
+    await page.reload()
+    await expect(summaryCounts()).toHaveText(['0','0'],{timeout:3000})
     await prisma.catalogEvent.deleteMany({where:{storeId:store.id}})
     await page.reload()
     await expect(activity).toHaveCount(0)
