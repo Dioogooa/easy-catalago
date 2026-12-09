@@ -330,6 +330,7 @@
 .file-button:focus-within { outline:3px solid #227482; outline-offset:3px }
 
 .plan { display:flex; gap:14px; background:#e3efeb; border-radius:14px; margin-top:20px; padding:18px 22px; font-size:.94rem }
+.plan.plan-compact { margin-top:10px; gap:10px; padding:12px 16px; border-left:3px solid #f38c6d }
 .plan svg { margin-top:3px }
 .plan.due { background:#ffe4cf; color:#643420 }
 .panel .inventory-list { padding:0 clamp(12px,2vw,24px) }

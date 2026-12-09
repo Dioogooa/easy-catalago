@@ -46,6 +46,7 @@ export default async function Panel() {
       <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
         publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
     </section>
+    <Plan plan={plan} compact/>
 
     {activity && (live || hasActivity || activity.carts > 0) && <section className="shop-activity" aria-labelledby="shop-activity">
       <div className="heading">
@@ -81,7 +82,6 @@ export default async function Panel() {
       {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
     </section>}
     {!verified && <div id="confirmacao"><Verification active={!!sent}/></div>}
-    <Plan plan={plan}/>
     {pieces.some(piece=>!piece.image) && <section><h2>Produtos sem imagem</h2>
       <p>Estes itens ficam ocultos até receberem uma imagem.</p>
       <Link href="/admin/produtos">Corrigir nos produtos</Link>
