@@ -297,16 +297,21 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           const visibilityAction = active ? 'Ocultar' : 'Exibir na vitrine'
           const status = active ? p.image ? 'Visível' : 'Ativo' : 'Oculto'
           const StatusIcon = active ? p.image ? Eye : ImageOff : EyeOff
+          const thumbnail = p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/>
+            : <ImageOff aria-hidden="true"/>
+          const edit = ()=>focus(p)
           return <li key={p.id} className="inventory-row" data-selection={!!selection}>
             {selection && <label className="inventory-checkbox">
               <input type="checkbox" checked={selection.has(p.id)} disabled={busy}
                 aria-label={`Selecionar ${name}`} onChange={event=>markProducts([p.id],event.currentTarget.checked)}/>
             </label>}
-            <div className="inventory-thumb">
-              {p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}
-            </div>
+            {selection ? <div className="inventory-thumb">{thumbnail}</div> :
+              <button type="button" className="inventory-thumb inventory-edit-thumb" disabled={busy} tabIndex={-1}
+                aria-label={`Editar ${name} pela miniatura`} onClick={edit}>{thumbnail}</button>}
             <div className="inventory-info">
-              <h2>{name}</h2>
+              <h2>{selection ? name :
+                <button type="button" className="inventory-edit-name" disabled={busy} onClick={edit}>{name}</button>}
+              </h2>
               <div className="inventory-meta">
                 {p.name?.trim() && <span>Ref. {p.reference}</span>}
                 <span>{p.price===null?'Preço a consultar':currency(Number(p.price))}</span>
@@ -319,7 +324,7 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
               {!p.image && <span>Sem foto</span>}
             </div>
             {!selection && <div className="inventory-actions">
-              <button disabled={busy} onClick={()=>focus(p)}><Pencil aria-hidden="true"/> Editar</button>
+              <button disabled={busy} onClick={edit}><Pencil aria-hidden="true"/> Editar</button>
               <button type="button" className="inventory-visibility-button" data-hidden={!active}
                 disabled={busy} aria-label={visibilityAction} title={visibilityAction}
                 onClick={()=>changeVisibility(p)}>

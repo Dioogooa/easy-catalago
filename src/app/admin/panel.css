@@ -322,6 +322,9 @@
 }
 .inventory-thumb img { width:100%; height:100%; object-fit:cover }
 .panel .inventory-info h2 { font-size:1rem; line-height:1.35; letter-spacing:normal }
+.inventory-edit-thumb:hover:not(:disabled) { box-shadow:0 0 0 2px var(--petrol) }
+.inventory-edit-name { text-align:start }
+.inventory-edit-name:hover:not(:disabled) { color:var(--petrol); text-decoration:underline; text-underline-offset:3px }
 .inventory-meta,.inventory-status,.inventory-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px }
 .inventory-meta { margin-top:3px; color:var(--muted); font-size:.86rem; font-variant-numeric:tabular-nums }
 .inventory-meta span + span { border-inline-start:1px solid #bdcac7; padding-inline-start:8px }
