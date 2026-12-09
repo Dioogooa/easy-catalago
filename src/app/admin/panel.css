@@ -56,7 +56,6 @@
   display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,30%); gap:16px; align-items:center;
 }
 .shop-card-art { width:100%; justify-self:end; max-width:285px }
-.shop-card > .publication { grid-column:1 / -1 }
 @media(max-width:550px) {
   .shop-card { grid-template-columns:minmax(0,1fr) }
   .shop-card-art { width:min(55%,180px) }
@@ -64,14 +63,7 @@
 .shop-card h2 { font:normal clamp(2rem,4vw,3.15rem)/1.08 Georgia,serif; margin-bottom:10px }
 .shop-address { display:flex; align-items:center; gap:8px }
 .shop-address span { min-width:0; overflow-wrap:anywhere }
-.panel .shop-card .primary { justify-self:start; background:white; color:var(--petrol) }
-.panel .shop-card .primary:hover { background:#edf6f4 }
-.panel .shop-card .outline { background:transparent; color:white; border-color:#a9caca }
-.panel .shop-card .outline:hover { background:#ffffff1a }
-.panel .shop-card .pause-publication { min-height:44px; text-align:start; color:#e3f2ed }
-.panel .shop-card .saved,.panel .shop-card p { color:#e3f2ed }
-.panel .shop-card .error { color:#ffd4bd }
-.panel .shop-card :focus-visible { outline-color:#ffd4bd }
+.panel .shop-overview-panel { border-top:3px solid #ecc0a9 }
 .shop-activity .outline { min-height:44px }
 .shop-activity-counts {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:16px 0 0;
@@ -98,7 +90,8 @@
 .publication,.panel section form { margin-top:18px }
 .publication,.fields { display:grid; gap:14px }
 .publication .text-button { justify-self:start }
-.publication > .bar { padding-bottom:8px; border-bottom:1px solid #ffffff42 }
+.publication > .bar { padding-bottom:10px; border-bottom:1px solid #dee5e3 }
+.publication .pause-publication { min-height:44px; color:var(--petrol) }
 .publication span { display:flex; gap:8px; align-items:center }
 .publication-copy-address input { margin-top:6px; color:var(--ink) }
 .panel [role=status]:empty { display:none }

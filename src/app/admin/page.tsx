@@ -32,7 +32,6 @@ export default async function Panel() {
     [!!visible.length,visible.length?'Produto com foto':'Adicionar produto com foto','/admin/produtos'],
   ] as const
   const count = steps.filter(([ok])=>ok).length
-  const showChecklist = !live && !suspended && !plan.expired && (!publishedBefore || !ready)
 
   return <main>
     <h1>Minha loja</h1>
@@ -43,10 +42,23 @@ export default async function Panel() {
         <div className="shop-address"><Link2 aria-hidden="true"/> <span>/{store.slug}</span></div>
       </div>
       <Image className="shop-card-art" src="/vila.svg" width={310} height={201} alt=""/>
+    </section>
+    <Plan plan={plan} compact/>
+
+    <section className="shop-overview-panel" aria-labelledby="publication-checklist">
+      <div className="heading">
+        <h2 id="publication-checklist">Publicação</h2>
+        <strong>{count} de 3</strong>
+      </div>
+      <progress aria-label="Requisitos concluídos" max={3} value={count}/>
+      {steps.map(([ok,title,url])=><Link className="step-link" key={title} href={url}>
+        {ok?<CheckCircle2 aria-hidden="true"/>:<Circle aria-hidden="true"/>}
+        {title}<ChevronRight aria-hidden="true"/>
+      </Link>)}
+      {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
       <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
         publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
     </section>
-    <Plan plan={plan} compact/>
 
     {activity && (live || hasActivity || activity.carts > 0) && <section className="shop-activity" aria-labelledby="shop-activity">
       <div className="heading">
@@ -69,18 +81,6 @@ export default async function Panel() {
       {live && !hasActivity && <p>Compartilhe o link para receber as primeiras visitas.</p>}
     </section>}
 
-    {showChecklist && <section aria-labelledby="publication-checklist">
-      <div className="heading">
-        <h2 id="publication-checklist">{ready ? 'Tudo pronto para publicar' : 'Pendências para publicar'}</h2>
-        <strong>{count} de 3</strong>
-      </div>
-      <progress aria-label="Requisitos concluídos" max={3} value={count}/>
-      {steps.map(([ok,title,url])=><Link className="step-link" key={title} href={url}>
-        {ok?<CheckCircle2 aria-hidden="true"/>:<Circle aria-hidden="true"/>}
-        {title}<ChevronRight aria-hidden="true"/>
-      </Link>)}
-      {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
-    </section>}
     {!verified && <div id="confirmacao"><Verification active={!!sent}/></div>}
     {pieces.some(piece=>!piece.image) && <section><h2>Produtos sem imagem</h2>
       <p>Estes itens ficam ocultos até receberem uma imagem.</p>
