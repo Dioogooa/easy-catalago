@@ -125,10 +125,8 @@ export async function organize(kind:'product'|'category',key:string,operation:st
     if (operation==='remove' && !isProduct) {
       await tx.category.delete({where})
     } else if (isProduct && ['hide','show','restore'].includes(operation)) {
-      const {visible,pieces} = view(store)
+      const {pieces} = view(store)
       if (operation==='show' && !pieces[index]?.image) throw new InputError('Adicione uma imagem antes de exibir.')
-      if (operation==='hide' && store.publication==='PUBLISHED' && !visible.some(p=>p.id!==key))
-        throw new InputError('Pause a vitrine ou adicione outra peça antes de ocultar a última.')
       await tx.product.update({where,data:{status:operation==='hide'?'INACTIVE':'ACTIVE'}})
     } else {
       const next = index + (z.enum(['up','down']).parse(operation)==='up'?-1:1)
@@ -169,7 +167,7 @@ export async function updateSelectedProducts(input: z.input<typeof productBatch>
     const {visible,pieces} = view(store)
     if (batch.action === 'show' && pieces.some(piece=>selected.has(piece.id) && !piece.image))
       throw new InputError('Adicione foto a todos os produtos selecionados antes de exibir.')
-    if (batch.action !== 'show' && store.publication === 'PUBLISHED' && !visible.some(piece=>!selected.has(piece.id)))
+    if (batch.action === 'delete' && store.publication === 'PUBLISHED' && visible.length && visible.every(piece=>selected.has(piece.id)))
       throw new InputError('Mantenha ao menos um produto visível ou pause a vitrine antes de continuar.')
 
     if (batch.action === 'delete') {

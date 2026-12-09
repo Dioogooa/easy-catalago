@@ -2,7 +2,8 @@ import { expect, it, vi } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { prisma } from '@/lib/db/prisma'
-import { reserve, product, category, organize, publish, contact, appearance, testContact } from '@/app/admin/manage'
+import { reserve, product, category, organize, publish, contact, appearance, testContact, updateSelectedProducts } from '@/app/admin/manage'
+import { publicShop } from '@/lib/public-shop'
 import { palette, fallback } from '@/lib/catalog'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 
@@ -71,7 +72,11 @@ it('isola referências, categorias e peças e mantém endereço e data após pau
     expect((await publish(true,slug)).ok).toBe(true)
     const date = async()=>(await prisma.store.findUniqueOrThrow({where:{id:storeId}})).firstPublishedAt
     const start = await date()
-    expect((await organize('product',first.id,'hide')).ok).toBe(false)
+    expect((await organize('product',first.id,'hide')).ok).toBe(true)
+    expect((await publicShop(slug))?.snapshot.pieces).toEqual([])
+    const appearanceSettings = {...fallback,layout:'GRID',heroTitle:'',heroDescription:''}
+    expect((await appearance(form(appearanceSettings))).ok).toBe(true)
+    expect((await organize('product',first.id,'show')).ok).toBe(true)
     await category(form({name:'Uma'}))
     await category(form({name:'Duas'}))
     const cat = await prisma.category.findFirstOrThrow({where:{storeId,name:'Duas'}})
@@ -83,8 +88,11 @@ it('isola referências, categorias e peças e mantém endereço e data após pau
     await organize('category',cat.id,'remove')
     const updated = await prisma.product.findUniqueOrThrow({where:{id:second.id}})
     expect([updated.position,updated.categoryId,updated.price?.toNumber()]).toEqual([0,null,0])
-    expect((await organize('product',first.id,'hide')).ok).toBe(true)
-    expect((await appearance(form({...fallback,primaryColor:fallback.backgroundColor}))).ok).toBe(false)
+    expect((await updateSelectedProducts({action:'hide',ids:[first.id,second.id]})).ok).toBe(true)
+    expect((await publicShop(slug))?.snapshot.pieces).toEqual([])
+    expect((await updateSelectedProducts({action:'show',ids:[second.id]})).ok).toBe(true)
+    expect((await publicShop(slug))?.snapshot.pieces.map(piece=>piece.id)).toEqual([second.id])
+    expect((await appearance(form({...appearanceSettings,primaryColor:fallback.backgroundColor}))).ok).toBe(false)
     expect((await publish(false,slug)).ok).toBe(true)
     expect((await publish(true,slug)).ok).toBe(true)
     expect(await date()).toEqual(start)

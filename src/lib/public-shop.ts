@@ -12,8 +12,8 @@ export async function publicShop(slug: string) {
     where: { slug, publication: 'PUBLISHED' }, include,
   })
   if (!store || subscription(store).expired) return null
-  const { ready, name, theme, visible, categories, contact } = view(store)
-  if (!ready) return null
+  const { verified, connected, name, theme, visible, categories, contact } = view(store)
+  if (!verified || !connected) return null
 
   const versions = Object.fromEntries(visible.map(piece => [piece.id, digest([piece, contact])]))
   return {
