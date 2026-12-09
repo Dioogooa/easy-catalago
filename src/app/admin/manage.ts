@@ -94,6 +94,26 @@ export async function category(form:FormData) {
   },'Categoria criada.')
 }
 
+export async function saveProductOrder(previous: string[], ordered: string[]) {
+  return change(async (tx,storeId)=>{
+    const before = z.array(id).parse(previous)
+    const next = z.array(id).parse(ordered)
+    const products = await tx.product.findMany({
+      where:{storeId}, orderBy:[{position:'asc'},{id:'asc'}], select:{id:true,position:true}
+    })
+    if (before.length !== products.length || products.some((product,index)=>product.id!==before[index]))
+      throw new InputError('A ordem mudou em outra sessão. Cancele e organize novamente.')
+
+    const positions = new Map(products.map(product=>[product.id,product.position]))
+    if (next.length !== products.length || new Set(next).size !== next.length || next.some(key=>!positions.has(key)))
+      throw new InputError('Confira os produtos da lista antes de salvar.')
+
+    for (const [position,key] of next.entries()) {
+      if (positions.get(key) !== position) await tx.product.update({where:{id:key,storeId},data:{position}})
+    }
+  },'Ordem da vitrine salva.')
+}
+
 export async function organize(kind:'product'|'category',key:string,operation:string) {
   return change(async(tx,storeId)=>{
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})

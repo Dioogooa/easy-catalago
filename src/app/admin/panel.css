@@ -371,3 +371,20 @@
 }
 .inventory-filters button:hover { background:#edf6f4 }
 .inventory-filters button[aria-pressed=true] { background:var(--petrol); color:white; border-color:var(--petrol) }
+.inventory-mode-actions { margin-top:14px }
+.inventory-list ol { list-style:none; margin:0; padding:0 }
+.inventory-sr-only {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+.inventory-order-row { grid-template-columns:44px 60px minmax(0,1fr) auto }
+.inventory-grip { width:44px; height:44px; color:var(--petrol); touch-action:none; cursor:grab; border-radius:8px }
+.inventory-grip:hover { background:#edf5f3 }
+.inventory-order-row[data-dragging=true] { position:relative; z-index:1; background:#edf5f3 }
+.inventory-order-row[data-dragging=true] .inventory-grip { cursor:grabbing }
+@media(max-width:960px) {
+  .inventory-order-row { grid-template-columns:44px 60px minmax(0,1fr) }
+  .inventory-order-row .inventory-thumb { grid-row:auto }
+}
+@media(prefers-reduced-motion:reduce) {
+  .inventory-order-row { transition:none !important }
+}

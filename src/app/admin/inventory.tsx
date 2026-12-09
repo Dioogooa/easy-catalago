@@ -3,10 +3,11 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
-import { category, organize, product, reserve } from './manage'
+import { category, organize, product, reserve, saveProductOrder } from './manage'
+import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
 
 function Sort({i,length,run}:{i:number;length:number;run:(op:string)=>void}) {
@@ -96,6 +97,9 @@ function normalizeSearch(value: string) {
 const visibilityFilters = ['Todos', 'Visíveis', 'Ocultos'] as const
 
 export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}) {
+  const [ordering,setOrdering] = useState(false)
+  const modeHeading = useRef<HTMLHeadingElement>(null)
+  const orderTrigger = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
   const [visibility, setVisibility] = useState<typeof visibilityFilters[number]>('Todos')
   const searchInput = useRef<HTMLInputElement>(null)
@@ -134,11 +138,27 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
       if (heading) { heading.tabIndex=-1; heading.focus() }
     })
   }
+  function toggleOrdering(open: boolean) {
+    setOrdering(open)
+    requestAnimationFrame(()=>open ? modeHeading.current?.focus() : orderTrigger.current?.focus())
+  }
+
+  if (ordering) return <main>
+    <h1 ref={modeHeading} tabIndex={-1}>Organizar vitrine</h1>
+    {notice}
+    <InventoryOrder pieces={pieces} busy={busy} cancel={()=>toggleOrdering(false)}
+      save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
+  </main>
+
   if (current) return <ProductForm initial={current} contact={contact} categories={categories}
     close={ok=>{done(ok);focus()}}/>
   return <main>
     <div className="heading"><h1>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
+      <button ref={orderTrigger} className="outline" disabled={busy || pieces.length<2} onClick={()=>{
+        done(false)
+        toggleOrdering(true)
+      }}><ListOrdered aria-hidden="true"/> Organizar vitrine</button>
       <button className="primary" disabled={busy} onClick={()=>{
         done(false)
         run(reserve,r=>focus({id:'',reference:r.reference!,name:null,description:null,price:null,
