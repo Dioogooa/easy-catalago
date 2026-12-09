@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, Ellipsis, ImageOff, Trash2, Tags } from 'lucide-react'
@@ -89,7 +89,17 @@ function ProductForm({initial,categories,contact,close}:Options & {initial:Piece
   </main>
 }
 
+function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
 export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}) {
+  const [query, setQuery] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
+  const term = normalizeSearch(query.trim())
+  const matchingPieces = pieces.filter(piece =>
+    normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
+  )
   const [current,set] = useState<Piece>()
   const [saved,done] = useState(false)
   const {busy,run,notice} = useTask()
@@ -113,10 +123,29 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
     </div></div>
     <p>A ordem das peças aqui define a ordem na vitrine.</p>
     {saved?<div role="status" className="saved">Produto salvo.</div>:notice}
+    <div className="inventory-controls">
+      <div className="inventory-search">
+        <label htmlFor="inventory-search">Buscar por nome ou referência</label>
+        <div>
+          <input ref={searchInput} id="inventory-search" type="search" value={query}
+            autoComplete="off" onChange={event=>setQuery(event.currentTarget.value)}/>
+          {query && <button className="outline" onClick={()=>{
+            setQuery('')
+            searchInput.current?.focus()
+          }}>Limpar busca</button>}
+        </div>
+      </div>
+    </div>
+    <p className="inventory-count" role="status">
+      {matchingPieces.length === 1 ? '1 produto encontrado' : `${matchingPieces.length} produtos encontrados`}
+    </p>
     <section aria-label="Lista de produtos" className="inventory-list">
       {!pieces.length ? <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
         <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div> :
-        <ul>{pieces.map((p,i)=>{
+        !matchingPieces.length ? <div className="empty"><h2>Nenhum produto encontrado</h2>
+          <p>Confira o nome ou a referência digitada.</p></div> :
+        <ul>{matchingPieces.map(p=>{
+          const i = pieces.indexOf(p)
           const active = p.status==='ACTIVE'
           const name = p.name?.trim() || `Peça ${p.reference}`
           const act = (op:string)=>{done(false);run(()=>organize('product',p.id,op))}
