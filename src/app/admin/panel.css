@@ -356,14 +356,13 @@
   .inventory-status { grid-column:2 }
   .inventory-actions { grid-column:1 / -1; justify-self:end }
 }
-.inventory-controls { margin-top:20px }
 .inventory-search > div { display:flex; flex-wrap:wrap; gap:8px }
 .inventory-search input { flex:1 1 210px }
 .inventory-search button { min-height:44px }
 .panel .inventory-count { margin-top:10px; font-size:.9rem }
 .panel .inventory-count + .inventory-list { margin-top:8px }
-.inventory-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px 20px }
-.inventory-search { flex:1 1 280px }
+.inventory-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px 16px; margin-top:20px }
+.inventory-search { flex:1 1 245px; min-width:0 }
 .inventory-filters { display:flex; flex-wrap:wrap; gap:6px }
 .inventory-filters button {
   min-height:44px; border:1px solid #879699; border-radius:999px; padding:0 14px;
@@ -371,6 +370,26 @@
 }
 .inventory-filters button:hover { background:#edf6f4 }
 .inventory-filters button[aria-pressed=true] { background:var(--petrol); color:white; border-color:var(--petrol) }
+.inventory-filter-group { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.panel .inventory-category-filter {
+  width:184px; min-height:44px; padding:0 10px; border-radius:999px;
+  color:var(--petrol); font-weight:600; font-size:.9rem; cursor:pointer; text-overflow:ellipsis;
+}
+.panel .inventory-category-filter:hover:not(:disabled) { background:#edf6f4 }
+.panel .inventory-category-filter[data-filtered=true] { border-color:var(--petrol); background:#e5f0ee }
+.panel .inventory-category-filter:disabled { opacity:.6; cursor:default }
+@media(prefers-reduced-motion:no-preference) {
+  .inventory-category-filter { transition:transform 150ms ease-out }
+  .inventory-category-filter:active:not(:disabled) { transform:translateY(2px) scale(.96) }
+}
+@media(min-width:781px) {
+  .inventory-search input { flex-basis:150px }
+}
+@media(max-width:780px) {
+  .inventory-search,.inventory-filter-group { flex-basis:100% }
+  .inventory-filter-group { display:grid; grid-template-columns:minmax(0,1fr) }
+  .panel .inventory-category-filter { width:100%; font-size:1rem }
+}
 .inventory-mode-actions { margin-top:14px }
 .inventory-list ol { list-style:none; margin:0; padding:0 }
 .inventory-sr-only {
