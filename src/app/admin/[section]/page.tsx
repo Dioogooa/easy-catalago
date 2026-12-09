@@ -5,12 +5,19 @@ import { readFavoritePalettes } from '@/lib/design'
 import { Categories, Inventory } from '../inventory'
 import { Appearance, WhatsApp } from '../settings'
 
-export default async function Section({params}:{params:Promise<{section:string}>}) {
+export default async function Section({params,searchParams}:{
+  params:Promise<{section:string}>
+  searchParams:Promise<{status?:string | string[]}>
+}) {
   const {section} = await params
   const store = await currentShop()
   const {theme,bannerImage,showHero,contact,categories,pieces,visible,connected,name} = view(store)
   switch (section) {
-    case 'produtos': return <Inventory pieces={pieces} contact={contact} categories={categories}/>
+    case 'produtos': {
+      const {status} = await searchParams
+      const filter = status === 'ativos' ? 'Ativos' : status === 'ocultos' ? 'Ocultos' : 'Todos'
+      return <Inventory key={filter} pieces={pieces} contact={contact} categories={categories} initialVisibility={filter}/>
+    }
     case 'categorias': return <Categories items={categories}/>
     case 'aparencia': return <Appearance initial={theme} bannerImage={bannerImage} showHero={showHero} name={name} pieces={visible} info={contact}
       favorites={readFavoritePalettes(store.settings?.design)}

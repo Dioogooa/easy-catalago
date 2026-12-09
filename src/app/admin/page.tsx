@@ -32,6 +32,11 @@ export default async function Panel() {
     [!!visible.length,visible.length?'Produto com foto':'Adicionar produto com foto','/admin/produtos'],
   ] as const
   const count = steps.filter(([ok])=>ok).length
+  const activeProducts = pieces.filter(piece=>piece.status==='ACTIVE').length
+  const productSummary = [
+    ['Ativos', 'ativos', activeProducts],
+    ['Ocultos', 'ocultos', pieces.length-activeProducts],
+  ] as const
 
   return <main>
     <h1>Minha loja</h1>
@@ -93,9 +98,20 @@ export default async function Panel() {
       <p>Estes itens ficam ocultos até receberem uma imagem.</p>
       <Link href="/admin/produtos">Corrigir nos produtos</Link>
     </section>}
+    <section aria-labelledby="shop-products">
+      <div className="heading">
+        <h2 id="shop-products">Produtos</h2>
+        <Link className="outline" href="/admin/produtos">Gerenciar produtos</Link>
+      </div>
+      <div className="shop-product-counts">
+        {productSummary.map(([label,filter,total])=><Link href={`/admin/produtos?status=${filter}`} key={filter}>
+          <span>{label}</span>
+          <strong>{total.toLocaleString('pt-BR')}</strong>
+        </Link>)}
+      </div>
+    </section>
     <section aria-labelledby="shop-management">
       <h2 id="shop-management">Gerenciar loja</h2>
-      <Link className="step-link" href="/admin/produtos">Gerenciar produtos <ChevronRight aria-hidden="true"/></Link>
       <Link className="step-link" href="/admin/metricas">Métricas <ChevronRight aria-hidden="true"/></Link>
     </section>
   </main>
