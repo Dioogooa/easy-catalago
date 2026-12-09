@@ -15,11 +15,23 @@ export async function save(_state: Feedback, form: FormData): Promise<Feedback> 
   if (!ownerId) redirect('/login')
   const slug = form.get('slug')
   const layout = z.enum(['GRID','LIST']).safeParse(form.get('layout'))
-  if (typeof slug !== 'string' || !layout.success) return { message: 'Confira os campos.' }
+  if (!layout.success) return { message: 'Confira os campos.' }
   const store = await prisma.store.findUnique({ where: { ownerId } })
-  if (!store || store.publication !== 'DRAFT' || store.firstPublishedAt) {
-    return { message: 'Esta loja não permite alterar o endereço.' }
+  if (!store || store.publication === 'SUSPENDED') return { message: 'Esta loja não permite salvar alterações.' }
+  if (store.firstPublishedAt) {
+    if (slug !== null) return { message: 'Esta loja não permite alterar o endereço.' }
+    try {
+      await prisma.store.update({
+        where: { ownerId, publication: { not: 'SUSPENDED' }, firstPublishedAt: { not: null } },
+        data: { settings: { upsert: { create: { layout: layout.data }, update: { layout: layout.data } } } },
+      })
+    } catch {
+      return { message: 'Não foi possível salvar. Atualize a página e tente novamente.' }
+    }
+    revalidatePath('/admin')
+    return { ok: true, message: 'Exibição dos produtos atualizada.' }
   }
+  if (typeof slug !== 'string') return { message: 'Confira os campos.' }
   if (slug !== store.slug && !address.safeParse(slug).success) {
     return { message: 'Endereço reservado ou inválido. Use letras minúsculas sem acentos, números e hífens entre palavras.', suggestion: suggestAddress(slug) }
   }

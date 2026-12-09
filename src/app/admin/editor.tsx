@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react'
 import { save } from './actions'
 
-export function Editor({ initial, layout }: { initial: string; layout: string }) {
+export function Editor({ initial, layout, addressLocked }: { initial: string; layout: string; addressLocked: boolean }) {
   const [slug, setSlug] = useState(initial)
   const [choice, choose] = useState(layout)
   const [state, action, pending] = useActionState(save, { message: '' })
@@ -13,10 +13,11 @@ export function Editor({ initial, layout }: { initial: string; layout: string })
     <div>
       <label htmlFor="slug">Endereço da loja</label>
       <div className="url"><span aria-hidden="true">/</span>
-        <input id="slug" name="slug" value={slug} required maxLength={64} autoCapitalize="none" spellCheck={false}
-          onChange={e => setSlug(e.target.value)} aria-describedby="hint" readOnly={pending}/>
+        <input id="slug" name={addressLocked ? undefined : 'slug'} value={addressLocked ? initial : slug} required maxLength={64} autoCapitalize="none" spellCheck={false}
+          onChange={e => setSlug(e.target.value)} aria-describedby="hint" readOnly={pending || addressLocked}/>
       </div>
-      <small id="hint">O link fica disponível e definitivo na primeira publicação.</small>
+      <small id="hint">{addressLocked ? 'O endereço foi reservado na primeira publicação.' :
+        'O link fica disponível e definitivo na primeira publicação.'}</small>
     </div>
     <fieldset disabled={pending}>
       <legend>Exibição dos produtos</legend>
