@@ -94,9 +94,10 @@ function normalizeSearch(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-const visibilityFilters = ['Todos', 'Visíveis', 'Ocultos'] as const
+const visibilityFilters = ['Todos', 'Ativos', 'Visíveis', 'Ocultos'] as const
+type Visibility = typeof visibilityFilters[number]
 
-export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}) {
+export function Inventory({pieces,categories,contact,initialVisibility}:Options & {pieces:Piece[];initialVisibility:Visibility}) {
   const [selection,setSelection] = useState<Set<string>>()
   const [batchCategory,setBatchCategory] = useState('')
   const selectTrigger = useRef<HTMLButtonElement>(null)
@@ -106,12 +107,13 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
   const orderTrigger = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
-  const [visibility, setVisibility] = useState<typeof visibilityFilters[number]>('Todos')
+  const [visibility, setVisibility] = useState(initialVisibility)
   const searchInput = useRef<HTMLInputElement>(null)
   const term = normalizeSearch(query.trim())
   const activeCategory = categories.find(category=>category.id===categoryFilter)?.id ?? ''
   const matchingPieces = pieces.filter(piece => {
     if (activeCategory && piece.categoryId !== activeCategory) return false
+    if (visibility === 'Ativos' && piece.status !== 'ACTIVE') return false
     if (visibility === 'Visíveis' && (piece.status !== 'ACTIVE' || !piece.image)) return false
     if (visibility === 'Ocultos' && piece.status === 'ACTIVE') return false
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
