@@ -104,7 +104,7 @@ export async function organize(kind:'product'|'category',key:string,operation:st
     const where = {storeId,id:key}
     if (operation==='remove' && !isProduct) {
       await tx.category.delete({where})
-    } else if (isProduct && ['hide','show'].includes(operation)) {
+    } else if (isProduct && ['hide','show','restore'].includes(operation)) {
       const {visible,pieces} = view(store)
       if (operation==='show' && !pieces[index]?.image) throw new InputError('Adicione uma imagem antes de exibir.')
       if (operation==='hide' && store.publication==='PUBLISHED' && !visible.some(p=>p.id!==key))
@@ -121,7 +121,7 @@ export async function organize(kind:'product'|'category',key:string,operation:st
         else await tx.category.update(args)
       }
     }
-  },'Alteração salva.')
+  },kind==='product' && operation==='hide' ? '' : 'Alteração salva.')
 }
 
 export async function contact(form:FormData) {

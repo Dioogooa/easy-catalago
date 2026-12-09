@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, Ellipsis, ImageOff, Trash2, Tags } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { category, organize, product, reserve } from './manage'
@@ -107,7 +107,26 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
   })
   const [current,set] = useState<Piece>()
   const [saved,done] = useState(false)
+  const [lastHidden, setLastHidden] = useState<string>()
+  const undoFocus = useRef<HTMLParagraphElement>(null)
   const {busy,run,notice} = useTask()
+  function changeVisibility(piece: Piece) {
+    done(false)
+    const hide = piece.status === 'ACTIVE'
+    run(()=>organize('product', piece.id, hide ? 'hide' : 'show'), ()=>{
+      setLastHidden(hide ? piece.id : undefined)
+      if (hide) requestAnimationFrame(()=>undoFocus.current?.focus())
+    })
+  }
+
+  function undoHide() {
+    if (!lastHidden) return
+    run(()=>organize('product', lastHidden, 'restore'), ()=>{
+      setLastHidden(undefined)
+      requestAnimationFrame(()=>searchInput.current?.focus())
+    })
+  }
+
   function focus(piece?:Piece) {
     set(piece)
     requestAnimationFrame(()=>{
@@ -126,8 +145,12 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
       }}><Plus aria-hidden="true"/> Novo produto</button>
     </div></div>
-    <p>A ordem das peças aqui define a ordem na vitrine.</p>
-    {saved?<div role="status" className="saved">Produto salvo.</div>:notice}
+    {saved && <div role="status" className="saved">Produto salvo.</div>}
+    {lastHidden && <div className="inventory-undo">
+      <p ref={undoFocus} tabIndex={-1} role="status">Peça ocultada</p>
+      <button className="text-button" disabled={busy} onClick={undoHide}>Desfazer</button>
+    </div>}
+    {!saved && notice}
     <div className="inventory-controls">
       <div className="inventory-search">
         <label htmlFor="inventory-search">Buscar por nome ou referência</label>
@@ -154,10 +177,10 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
         !matchingPieces.length ? <div className="empty"><h2>Nenhum produto encontrado</h2>
           <p>Experimente mudar o filtro ou a busca.</p></div> :
         <ul>{matchingPieces.map(p=>{
-          const i = pieces.indexOf(p)
           const active = p.status==='ACTIVE'
           const name = p.name?.trim() || `Peça ${p.reference}`
-          const act = (op:string)=>{done(false);run(()=>organize('product',p.id,op))}
+          const status = active ? p.image ? 'Visível' : 'Ativo' : 'Oculto'
+          const StatusIcon = active ? p.image ? Eye : ImageOff : EyeOff
           return <li key={p.id} className="inventory-row">
             <div className="inventory-thumb">
               {p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}
@@ -170,19 +193,16 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
               </div>
             </div>
             <div className="inventory-status">
-              <span className={active?'is-active':undefined}>{active?'Ativo':'Oculto'}</span>
+              <span className={active && p.image ? 'is-active' : undefined}>
+                <StatusIcon aria-hidden="true"/> {status}
+              </span>
               {!p.image && <span>Sem foto</span>}
             </div>
             <div className="inventory-actions">
               <button disabled={busy} onClick={()=>focus(p)}><Pencil aria-hidden="true"/> Editar</button>
-              <details>
-                <summary aria-label={`Mais ações para ${name}`} title="Mais ações"><Ellipsis aria-hidden="true"/></summary>
-                <fieldset disabled={busy} aria-label={`Ações para ${name}`}>
-                  <button disabled={!i} onClick={()=>act('up')}>Mover para cima</button>
-                  <button disabled={i===pieces.length-1} onClick={()=>act('down')}>Mover para baixo</button>
-                  <button onClick={()=>act(active?'hide':'show')}>{active?'Ocultar':'Exibir'}</button>
-                </fieldset>
-              </details>
+              <button disabled={busy} onClick={()=>changeVisibility(p)}>
+                {active ? 'Ocultar' : 'Exibir na vitrine'}
+              </button>
             </div>
           </li>
         })}</ul>}

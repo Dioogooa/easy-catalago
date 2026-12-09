@@ -328,15 +328,18 @@
 .inventory-status span { padding:2px 8px; border-radius:6px; background:#f1f2f1; color:#49595a; font-size:.78rem; font-weight:600 }
 .inventory-status .is-active { background:#e3f2e9; color:#275b43 }
 .inventory-actions { align-items:flex-start; justify-content:flex-end; color:var(--petrol); gap:4px }
-.inventory-actions button,.inventory-actions summary {
+.inventory-actions button {
   display:flex; align-items:center; justify-content:center; gap:6px;
   cursor:pointer; padding:0 8px; min-width:44px; min-height:44px; border-radius:8px;
 }
-.inventory-actions summary { list-style:none; width:44px; margin-left:auto }
-.inventory-actions summary::-webkit-details-marker { display:none }
-.inventory-actions button:hover,.inventory-actions summary:hover,.inventory-actions details[open] summary { background:#edf5f3 }
-.inventory-actions fieldset { display:grid; border-inline-start:2px solid #d4e3df; padding-inline-start:4px }
-.inventory-actions fieldset button { justify-content:flex-start; font-size:.85rem }
+.inventory-actions button:hover { background:#edf5f3 }
+.inventory-status span { display:inline-flex; align-items:center; gap:4px }
+.panel .inventory-status span svg { width:14px; height:14px }
+.inventory-undo {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:8px; margin-top:12px; padding:0 12px; background:#edf5f3; border-radius:8px;
+}
+.inventory-undo button { min-height:44px; color:var(--petrol) }
 @media(max-width:960px) {
   .inventory-row { grid-template-columns:60px minmax(0,1fr); gap:4px 12px }
   .inventory-row .inventory-thumb { grid-row:1 / 3 }
