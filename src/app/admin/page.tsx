@@ -2,6 +2,7 @@ import { Plan } from './plan'
 import { subscription } from '@/lib/subscription'
 import { metrics } from '@/lib/metrics'
 import Link from 'next/link'
+import Image from 'next/image'
 import { CheckCircle2, Circle, ChevronRight, Link2 } from 'lucide-react'
 import { Verification } from './account-forms'
 import { prisma } from '@/lib/db/prisma'
@@ -35,10 +36,13 @@ export default async function Panel() {
 
   return <main>
     <h1>Minha loja</h1>
-    <section className="shop-card" aria-labelledby="shop-name" data-live={live}>
-      <span className="badge">{status}</span>
-      <h2 id="shop-name">{store.name}</h2>
-      <div className="shop-address"><Link2 aria-hidden="true"/> <span>/{store.slug}</span></div>
+    <section className="shop-card" aria-labelledby="shop-name">
+      <div className="shop-card-identity">
+        <span className="badge">{status}</span>
+        <h2 id="shop-name">{store.name}</h2>
+        <div className="shop-address"><Link2 aria-hidden="true"/> <span>/{store.slug}</span></div>
+      </div>
+      <Image className="shop-card-art" src="/vila.svg" width={310} height={201} alt=""/>
       <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
         publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
     </section>
