@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, EyeOff, Eye, Trash2, Tags } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, ArrowLeft, PackageOpen, Pencil, Ellipsis, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { category, organize, product, reserve } from './manage'
@@ -113,24 +113,41 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
     </div></div>
     <p>A ordem das peças aqui define a ordem na vitrine.</p>
     {saved?<div role="status" className="saved">Produto salvo.</div>:notice}
-    <section>
-      {!pieces.length && <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
-        <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div>}
-      {pieces.map((p,i)=>{
-        const active = p.status==='ACTIVE'
-        const act = (op:string)=>{done(false);run(()=>organize('product',p.id,op))}
-        return <div key={p.id} className="entry">
-          {p.image && <Image src={p.image} alt="" unoptimized width={76} height={76}/>}
-          <div><strong>Ref. {p.reference}</strong>{p.name&&<div>{p.name}</div>}
-            <small>{p.price===null?'Preço a consultar':currency(Number(p.price))} · {!p.image?'Sem foto':active?'Ativo':'Oculto'}</small>
-          </div>
-          <fieldset disabled={busy} className="tools" aria-label={p.reference}>
-            <Sort i={i} length={pieces.length} run={act}/>
-            <button title={active?'Ocultar':'Exibir'} onClick={()=>act(active?'hide':'show')}>{active?<EyeOff/>:<Eye/>}</button>
-            <button onClick={()=>focus(p)}><Pencil/> Editar</button>
-          </fieldset>
-        </div>
-      })}
+    <section aria-label="Lista de produtos" className="inventory-list">
+      {!pieces.length ? <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
+        <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div> :
+        <ul>{pieces.map((p,i)=>{
+          const active = p.status==='ACTIVE'
+          const name = p.name?.trim() || `Peça ${p.reference}`
+          const act = (op:string)=>{done(false);run(()=>organize('product',p.id,op))}
+          return <li key={p.id} className="inventory-row">
+            <div className="inventory-thumb">
+              {p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}
+            </div>
+            <div className="inventory-info">
+              <h2>{name}</h2>
+              <div className="inventory-meta">
+                {p.name?.trim() && <span>Ref. {p.reference}</span>}
+                <span>{p.price===null?'Preço a consultar':currency(Number(p.price))}</span>
+              </div>
+            </div>
+            <div className="inventory-status">
+              <span className={active?'is-active':undefined}>{active?'Ativo':'Oculto'}</span>
+              {!p.image && <span>Sem foto</span>}
+            </div>
+            <div className="inventory-actions">
+              <button disabled={busy} onClick={()=>focus(p)}><Pencil aria-hidden="true"/> Editar</button>
+              <details>
+                <summary aria-label={`Mais ações para ${name}`} title="Mais ações"><Ellipsis aria-hidden="true"/></summary>
+                <fieldset disabled={busy} aria-label={`Ações para ${name}`}>
+                  <button disabled={!i} onClick={()=>act('up')}>Mover para cima</button>
+                  <button disabled={i===pieces.length-1} onClick={()=>act('down')}>Mover para baixo</button>
+                  <button onClick={()=>act(active?'hide':'show')}>{active?'Ocultar':'Exibir'}</button>
+                </fieldset>
+              </details>
+            </div>
+          </li>
+        })}</ul>}
     </section>
   </main>
 }
