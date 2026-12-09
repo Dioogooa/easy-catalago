@@ -144,6 +144,53 @@ export async function organize(kind:'product'|'category',key:string,operation:st
   },kind==='product' && operation==='hide' ? '' : 'Alteração salva.')
 }
 
+const productBatch = z.discriminatedUnion('action',[
+  z.object({action:z.enum(['hide','show','delete']), ids:z.array(id).min(1)}),
+  z.object({action:z.literal('category'), ids:z.array(id).min(1), categoryId:id.nullable()})
+])
+
+export async function updateSelectedProducts(input: z.input<typeof productBatch>) {
+  return change(async (tx,storeId)=>{
+    const batch = productBatch.parse(input)
+    const selected = new Set(batch.ids)
+    const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
+    const products = store.products.filter(product=>selected.has(product.id))
+    if (products.length !== selected.size)
+      throw new InputError('Alguns produtos saíram da lista. Atualize a seleção.')
+
+    const where = {storeId,id:{in:[...selected]}}
+    if (batch.action === 'category') {
+      if (batch.categoryId && !store.categories.some(category=>category.id===batch.categoryId && category.status==='ACTIVE'))
+        throw new InputError('Selecione uma categoria disponível da sua loja.')
+      await tx.product.updateMany({where,data:{categoryId:batch.categoryId}})
+      return
+    }
+
+    const {visible,pieces} = view(store)
+    if (batch.action === 'show' && pieces.some(piece=>selected.has(piece.id) && !piece.image))
+      throw new InputError('Adicione foto a todos os produtos selecionados antes de exibir.')
+    if (batch.action !== 'show' && store.publication === 'PUBLISHED' && !visible.some(piece=>!selected.has(piece.id)))
+      throw new InputError('Mantenha ao menos um produto visível ou pause a vitrine antes de continuar.')
+
+    if (batch.action === 'delete') {
+      await tx.product.deleteMany({where})
+      const retained = new Set([store.logoKey, store.settings?.heroImageKey])
+      for (const product of store.products) {
+        if (!selected.has(product.id)) {
+          retained.add(product.imageKey)
+          product.galleryKeys.forEach(key=>retained.add(key))
+        }
+      }
+      const unusedKeys = products.flatMap(product=>[product.imageKey,...product.galleryKeys])
+        .filter((key): key is string=>!!key && !retained.has(key))
+      if (unusedKeys.length) await tx.asset.deleteMany({where:{storeId,key:{in:unusedKeys}}})
+      return
+    }
+
+    await tx.product.updateMany({where,data:{status:batch.action==='hide' ? 'INACTIVE' : 'ACTIVE'}})
+  },'Ação aplicada aos produtos selecionados.')
+}
+
 export async function contact(form:FormData) {
   return change(async(tx,storeId)=>{
     const whatsappNumber = text.parse(form.get('whatsappNumber')).replace(/^\+/,'').replace(/[ ()-]/g,'')

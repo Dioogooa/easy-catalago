@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowUp, Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
-import { category, organize, product, reserve, saveProductOrder } from './manage'
+import { category, organize, product, reserve, saveProductOrder, updateSelectedProducts } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
 
@@ -97,6 +97,10 @@ function normalizeSearch(value: string) {
 const visibilityFilters = ['Todos', 'Visíveis', 'Ocultos'] as const
 
 export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}) {
+  const [selection,setSelection] = useState<Set<string>>()
+  const [batchCategory,setBatchCategory] = useState('')
+  const selectTrigger = useRef<HTMLButtonElement>(null)
+  const selectResults = useRef<HTMLButtonElement>(null)
   const [ordering,setOrdering] = useState(false)
   const modeHeading = useRef<HTMLHeadingElement>(null)
   const orderTrigger = useRef<HTMLButtonElement>(null)
@@ -138,6 +142,45 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
       if (heading) { heading.tabIndex=-1; heading.focus() }
     })
   }
+  const selectedIds = selection ? pieces.filter(piece=>selection.has(piece.id)).map(piece=>piece.id) : []
+  const selectedInResults = selection ? matchingPieces.filter(piece=>selection.has(piece.id)).length : 0
+  const allResultsSelected = matchingPieces.length>0 && selectedInResults===matchingPieces.length
+
+  function toggleSelection() {
+    setSelection(selection ? undefined : new Set())
+    setBatchCategory('')
+    done(false)
+    requestAnimationFrame(()=>selection ? selectTrigger.current?.focus() : selectResults.current?.focus())
+  }
+
+  function markProducts(ids: string[], checked: boolean) {
+    setSelection(previous=>{
+      const next = new Set(previous)
+      for (const id of ids) {
+        if (checked) next.add(id)
+        else next.delete(id)
+      }
+      return next
+    })
+  }
+
+  function applyBatch(action: 'hide' | 'show' | 'category' | 'delete') {
+    if (!selectedIds.length) return
+    if (action === 'delete' && !window.confirm(
+      `Excluir permanentemente ${selectedIds.length === 1 ? '1 produto' : `${selectedIds.length} produtos`}?`
+    )) return
+    const input = action === 'category'
+      ? {action, ids:selectedIds, categoryId:batchCategory==='none' ? null : batchCategory}
+      : {action, ids:selectedIds}
+    done(false)
+    run(()=>updateSelectedProducts(input),()=>{
+      setLastHidden(undefined)
+      setSelection(new Set())
+      setBatchCategory('')
+      requestAnimationFrame(()=>selectTrigger.current?.focus())
+    })
+  }
+
   function toggleOrdering(open: boolean) {
     setOrdering(open)
     requestAnimationFrame(()=>open ? modeHeading.current?.focus() : orderTrigger.current?.focus())
@@ -155,11 +198,13 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
   return <main>
     <div className="heading"><h1>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
-      <button ref={orderTrigger} className="outline" disabled={busy || pieces.length<2} onClick={()=>{
+      <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
         done(false)
         toggleOrdering(true)
       }}><ListOrdered aria-hidden="true"/> Organizar vitrine</button>
-      <button className="primary" disabled={busy} onClick={()=>{
+      <button ref={selectTrigger} className="outline" type="button" disabled={busy || (!pieces.length && !selection)}
+        aria-pressed={!!selection} onClick={toggleSelection}>{selection ? 'Encerrar seleção' : 'Selecionar'}</button>
+      <button className="primary" disabled={busy || !!selection} onClick={()=>{
         done(false)
         run(reserve,r=>focus({id:'',reference:r.reference!,name:null,description:null,price:null,
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
@@ -191,6 +236,40 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
     <p className="inventory-count" role="status">
       {matchingPieces.length === 1 ? '1 produto encontrado' : `${matchingPieces.length} produtos encontrados`}
     </p>
+    {selection && <div className="inventory-batch" role="group" aria-label="Ações para produtos selecionados">
+      <div className="bar">
+        <p role="status">{selectedIds.length === 1 ? '1 selecionado' : `${selectedIds.length} selecionados`}
+          {selectedIds.length>selectedInResults && ` · ${selectedIds.length-selectedInResults} fora dos resultados`}
+        </p>
+        <button ref={selectResults} className="outline" type="button" disabled={busy || !matchingPieces.length}
+          onClick={()=>markProducts(matchingPieces.map(piece=>piece.id),!allResultsSelected)}>
+          {allResultsSelected ? 'Desmarcar resultados' : 'Selecionar todos os resultados'}
+        </button>
+        {selectedIds.length>0 && <button className="text-button" type="button" disabled={busy}
+          onClick={()=>setSelection(new Set())}>Limpar seleção</button>}
+      </div>
+      {selectedIds.length>0 && <div className="inventory-batch-actions">
+        <div className="bar">
+          <button className="outline" type="button" disabled={busy} onClick={()=>applyBatch('hide')}>Ocultar</button>
+          <button className="outline" type="button" disabled={busy} onClick={()=>applyBatch('show')}>Exibir</button>
+          <button className="outline inventory-delete" type="button" disabled={busy}
+            onClick={()=>applyBatch('delete')}>Excluir produtos</button>
+        </div>
+        <div className="inventory-batch-category">
+          <label htmlFor="batch-category">Categoria dos selecionados</label>
+          <div>
+            <select id="batch-category" value={batchCategory} disabled={busy}
+              onChange={event=>setBatchCategory(event.currentTarget.value)}>
+              <option value="">Escolha a categoria</option>
+              <option value="none">Sem categoria</option>
+              {categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}
+            </select>
+            <button className="outline" type="button" disabled={busy || !batchCategory}
+              onClick={()=>applyBatch('category')}>Alterar categoria</button>
+          </div>
+        </div>
+      </div>}
+    </div>}
     <section aria-label="Lista de produtos" className="inventory-list">
       {!pieces.length ? <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
         <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div> :
@@ -202,7 +281,11 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           const visibilityAction = active ? 'Ocultar' : 'Exibir na vitrine'
           const status = active ? p.image ? 'Visível' : 'Ativo' : 'Oculto'
           const StatusIcon = active ? p.image ? Eye : ImageOff : EyeOff
-          return <li key={p.id} className="inventory-row">
+          return <li key={p.id} className="inventory-row" data-selection={!!selection}>
+            {selection && <label className="inventory-checkbox">
+              <input type="checkbox" checked={selection.has(p.id)} disabled={busy}
+                aria-label={`Selecionar ${name}`} onChange={event=>markProducts([p.id],event.currentTarget.checked)}/>
+            </label>}
             <div className="inventory-thumb">
               {p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}
             </div>
@@ -219,14 +302,14 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
               </span>
               {!p.image && <span>Sem foto</span>}
             </div>
-            <div className="inventory-actions">
+            {!selection && <div className="inventory-actions">
               <button disabled={busy} onClick={()=>focus(p)}><Pencil aria-hidden="true"/> Editar</button>
               <button type="button" className="inventory-visibility-button" data-hidden={!active}
                 disabled={busy} aria-label={visibilityAction} title={visibilityAction}
                 onClick={()=>changeVisibility(p)}>
                 {active ? <Eye aria-hidden="true"/> : <EyeOff aria-hidden="true"/>}
               </button>
-            </div>
+            </div>}
           </li>
         })}</ul>}
     </section>
