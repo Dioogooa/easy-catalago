@@ -248,7 +248,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await legacyCheckbox.check()
     await expect(batch.getByText('1 selecionado',{exact:true})).toBeVisible()
     await search.fill('peça de teste para lote')
-    await button('Selecionar todos os resultados').click()
+    await button('Selecionar todos').click()
     await expect(batch.getByText('2 selecionados · 1 fora dos resultados')).toBeVisible()
     await page.screenshot({path:info.outputPath('selecao-produtos.png'),scale:'css'})
     await batch.getByLabel('Categoria dos selecionados').selectOption(batchCategory.id)
