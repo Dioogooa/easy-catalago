@@ -250,7 +250,16 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await search.fill('peça de teste para lote')
     await button('Selecionar todos').click()
     await expect(batch.getByText('2 selecionados · 1 fora dos resultados')).toBeVisible()
-    await page.screenshot({path:info.outputPath('selecao-produtos.png'),scale:'css'})
+    const viewport = page.viewportSize()!
+    if (narrow) {
+      await page.setViewportSize({...viewport,width:320})
+      const category = (await batch.getByLabel('Categoria dos selecionados').boundingBox())!
+      const applyCategory = (await batch.getByRole('button',{name:'Alterar categoria'}).boundingBox())!
+      expect(applyCategory.y).toBeGreaterThanOrEqual(category.y + category.height)
+      expect(applyCategory.x + applyCategory.width).toBeLessThanOrEqual(320)
+    }
+    await page.screenshot({path:info.outputPath('selecao-produtos.png'),scale:'css',fullPage:true})
+    if (narrow) await page.setViewportSize(viewport)
     await batch.getByLabel('Categoria dos selecionados').selectOption(batchCategory.id)
     await batch.getByRole('button',{name:'Alterar categoria'}).click()
     await expect(page.getByText('Ação aplicada aos produtos selecionados.')).toBeVisible()
