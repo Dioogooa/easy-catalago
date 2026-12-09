@@ -1,13 +1,16 @@
 import { CalendarDays } from 'lucide-react'
 import { subscription, zone } from '@/lib/subscription'
 
-export function Plan({ plan }: { plan: ReturnType<typeof subscription> }) {
+export function Plan({ plan, compact = false }: { plan: ReturnType<typeof subscription>; compact?: boolean }) {
   const { end, paid, remaining, expired } = plan
-  if (!end) return null
+  if (!end) return compact ? <aside className="plan plan-compact" aria-label="Plano atual">
+    <CalendarDays aria-hidden="true"/>
+    <div><strong>Teste grátis · 30 dias</strong><div>Começa na primeira publicação.</div></div>
+  </aside> : null
   const date = end.toLocaleString('pt-BR', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })
   const label = paid ? 'Assinatura' : 'Teste grátis'
-  return <aside className={'plan' + (remaining <= 7 ? ' due' : '')}>
-    <CalendarDays/>
+  return <aside className={'plan' + (compact ? ' plan-compact' : '') + (remaining <= 7 ? ' due' : '')} aria-label="Plano atual">
+    <CalendarDays aria-hidden="true"/>
     <div>
       <strong>{label} · {expired ? 'Prazo encerrado' : remaining === 1 ? 'Último dia' : remaining + ' dias restantes'}</strong>
       <div>Vencimento em {date} (Brasília) · R$ 39 por mês por loja</div>
