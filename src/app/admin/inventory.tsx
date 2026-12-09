@@ -251,11 +251,14 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           onClick={()=>setSelection(new Set())}>Limpar seleção</button>}
       </div>
       {selectedIds.length>0 && <div className="inventory-batch-actions">
-        <div className="bar">
-          <button className="outline" type="button" disabled={busy} onClick={()=>applyBatch('hide')}>Ocultar</button>
-          <button className="outline" type="button" disabled={busy} onClick={()=>applyBatch('show')}>Exibir</button>
+        <div className="bar inventory-batch-icons">
+          <button className="outline" type="button" disabled={busy} aria-label="Ocultar" title="Ocultar"
+            onClick={()=>applyBatch('hide')}><EyeOff aria-hidden="true"/></button>
+          <button className="outline" type="button" disabled={busy} aria-label="Exibir" title="Exibir"
+            onClick={()=>applyBatch('show')}><Eye aria-hidden="true"/></button>
           <button className="outline inventory-delete" type="button" disabled={busy}
-            onClick={()=>applyBatch('delete')}>Excluir produtos</button>
+            aria-label="Excluir produtos" title="Excluir produtos"
+            onClick={()=>applyBatch('delete')}><Trash2 aria-hidden="true"/></button>
         </div>
         <div className="inventory-batch-category">
           <label htmlFor="batch-category">Categoria dos selecionados</label>

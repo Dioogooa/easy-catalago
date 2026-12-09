@@ -340,8 +340,8 @@
 }
 .inventory-actions .inventory-visibility-button[data-hidden=true]:hover { background:#f3d6c3 }
 @media(prefers-reduced-motion:no-preference) {
-  .inventory-visibility-button { transition:transform 150ms ease-out }
-  .inventory-visibility-button:active:not(:disabled) { transform:translateY(2px) scale(.96) }
+  :is(.inventory-visibility-button,.inventory-batch-icons button) { transition:transform 150ms ease-out }
+  :is(.inventory-visibility-button,.inventory-batch-icons button):active:not(:disabled) { transform:translateY(2px) scale(.96) }
 }
 .inventory-status span { display:inline-flex; align-items:center; gap:4px }
 .panel .inventory-status span svg { width:14px; height:14px }
@@ -394,6 +394,7 @@
 }
 .inventory-batch .bar { gap:8px }
 .inventory-batch button { min-height:44px }
+.panel .inventory-batch-icons .outline { width:44px; padding:0 }
 .panel .inventory-batch .inventory-delete { color:#983527; border-color:#ad766a }
 .panel .inventory-batch .inventory-delete:hover { background:#fcece8 }
 .inventory-batch-actions { display:flex; flex-wrap:wrap; align-items:end; gap:12px }
