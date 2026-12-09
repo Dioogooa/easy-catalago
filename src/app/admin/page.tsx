@@ -45,20 +45,27 @@ export default async function Panel() {
     </section>
     <Plan plan={plan} compact/>
 
-    <section className="shop-overview-panel" aria-labelledby="publication-checklist">
-      <div className="heading">
-        <h2 id="publication-checklist">Publicação</h2>
-        <strong>{count} de 3</strong>
-      </div>
-      <progress aria-label="Requisitos concluídos" max={3} value={count}/>
-      {steps.map(([ok,title,url])=><Link className="step-link" key={title} href={url}>
-        {ok?<CheckCircle2 aria-hidden="true"/>:<Circle aria-hidden="true"/>}
-        {title}<ChevronRight aria-hidden="true"/>
-      </Link>)}
-      {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
-      <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
-        publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
-    </section>
+    <div className="split">
+      <section className="shop-overview-panel" aria-labelledby="publication-checklist">
+        <div className="heading">
+          <h2 id="publication-checklist">Publicação</h2>
+          <strong>{count} de 3</strong>
+        </div>
+        <progress aria-label="Requisitos concluídos" max={3} value={count}/>
+        {steps.map(([ok,title,url])=><Link className="step-link" key={title} href={url}>
+          {ok?<CheckCircle2 aria-hidden="true"/>:<Circle aria-hidden="true"/>}
+          {title}<ChevronRight aria-hidden="true"/>
+        </Link>)}
+        {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
+        <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
+          publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
+      </section>
+      <section className="shop-overview-panel" aria-labelledby="shop-settings">
+        <h2 id="shop-settings">Configurações da vitrine</h2>
+        {!suspended && <Editor initial={store.slug} layout={store.settings?.layout??'GRID'} addressLocked={publishedBefore}/>}
+        <Link className="step-link" href="/admin/aparencia">Personalizar aparência <ChevronRight aria-hidden="true"/></Link>
+      </section>
+    </div>
 
     {activity && (live || hasActivity || activity.carts > 0) && <section className="shop-activity" aria-labelledby="shop-activity">
       <div className="heading">
@@ -86,14 +93,9 @@ export default async function Panel() {
       <p>Estes itens ficam ocultos até receberem uma imagem.</p>
       <Link href="/admin/produtos">Corrigir nos produtos</Link>
     </section>}
-    {!suspended && !publishedBefore && <section>
-      <h2>Configurações da vitrine</h2>
-      <Editor initial={store.slug} layout={store.settings?.layout??'GRID'}/>
-    </section>}
     <section aria-labelledby="shop-management">
       <h2 id="shop-management">Gerenciar loja</h2>
       <Link className="step-link" href="/admin/produtos">Gerenciar produtos <ChevronRight aria-hidden="true"/></Link>
-      <Link className="step-link" href="/admin/aparencia">Personalizar aparência <ChevronRight aria-hidden="true"/></Link>
       <Link className="step-link" href="/admin/metricas">Métricas <ChevronRight aria-hidden="true"/></Link>
     </section>
   </main>
