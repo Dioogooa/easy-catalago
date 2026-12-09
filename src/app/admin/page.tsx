@@ -46,7 +46,7 @@ export default async function Panel() {
     <Plan plan={plan} compact/>
 
     <div className="split">
-      <section className="shop-overview-panel" aria-labelledby="publication-checklist">
+      <section aria-labelledby="publication-checklist">
         <div className="heading">
           <h2 id="publication-checklist">Publicação</h2>
           <strong>{count} de 3</strong>
@@ -60,7 +60,7 @@ export default async function Panel() {
         <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
           publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
       </section>
-      <section className="shop-overview-panel" aria-labelledby="shop-settings">
+      <section aria-labelledby="shop-settings">
         <h2 id="shop-settings">Configurações da vitrine</h2>
         {!suspended && <Editor initial={store.slug} layout={store.settings?.layout??'GRID'} addressLocked={publishedBefore}/>}
         <Link className="step-link" href="/admin/aparencia">Personalizar aparência <ChevronRight aria-hidden="true"/></Link>
