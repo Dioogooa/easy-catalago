@@ -349,3 +349,12 @@
 .inventory-search button { min-height:44px }
 .panel .inventory-count { margin-top:10px; font-size:.9rem }
 .panel .inventory-count + .inventory-list { margin-top:8px }
+.inventory-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px 20px }
+.inventory-search { flex:1 1 280px }
+.inventory-filters { display:flex; flex-wrap:wrap; gap:6px }
+.inventory-filters button {
+  min-height:44px; border:1px solid #879699; border-radius:999px; padding:0 14px;
+  background:white; color:var(--petrol); font-size:.9rem; font-weight:600;
+}
+.inventory-filters button:hover { background:#edf6f4 }
+.inventory-filters button[aria-pressed=true] { background:var(--petrol); color:white; border-color:var(--petrol) }
