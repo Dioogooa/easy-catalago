@@ -343,3 +343,9 @@
   .inventory-status { grid-column:2 }
   .inventory-actions { grid-column:1 / -1; justify-self:end }
 }
+.inventory-controls { margin-top:20px }
+.inventory-search > div { display:flex; flex-wrap:wrap; gap:8px }
+.inventory-search input { flex:1 1 210px }
+.inventory-search button { min-height:44px }
+.panel .inventory-count { margin-top:10px; font-size:.9rem }
+.panel .inventory-count + .inventory-list { margin-top:8px }
