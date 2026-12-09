@@ -50,11 +50,20 @@
 .panel .outline { background:white; color:var(--petrol); padding:10px 14px; border:1px solid #879699; border-radius:10px }
 .panel .outline:hover,.panel .outline[aria-pressed=true] { background:#edf6f4; border-color:var(--petrol) }
 .panel button:disabled { cursor:not-allowed; opacity:.54 }
-.panel .shop-card { margin-top:24px; background:var(--petrol); color:white; display:flex; justify-content:space-between; align-items:center; border-radius:20px; padding:10px 4%; gap:14px }
-.shop-card>div { padding-block:20px; min-width:0 }
-.shop-card .badge { margin:0; background:#ffd4bd }
-.shop-card h2 { font:normal clamp(2rem,3vw,3rem)/1.08 Georgia,serif; margin:12px 0 }
-.shop-card img { width:min(36%,285px) }
+.panel .shop-card { margin-top:20px; background:var(--petrol); color:white; border:0; border-radius:18px }
+.shop-card .badge { margin:0 0 10px; background:#ffd4bd }
+.shop-card[data-live=true] .badge { background:#d3ebe3; color:#154c3d }
+.shop-card h2 { font:normal clamp(2rem,4vw,3.15rem)/1.08 Georgia,serif; margin-bottom:10px }
+.shop-address { display:flex; align-items:center; gap:8px }
+.shop-address span { min-width:0; overflow-wrap:anywhere }
+.panel .shop-card .primary { justify-self:start; background:white; color:var(--petrol) }
+.panel .shop-card .primary:hover { background:#edf6f4 }
+.panel .shop-card .outline { background:transparent; color:white; border-color:#a9caca }
+.panel .shop-card .outline:hover { background:#ffffff1a }
+.panel .shop-card .pause-publication { min-height:44px; text-align:start; color:#e3f2ed }
+.panel .shop-card .saved,.panel .shop-card p { color:#e3f2ed }
+.panel .shop-card .error { color:#ffd4bd }
+.panel .shop-card :focus-visible { outline-color:#ffd4bd }
 .split { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start }
 .panel progress { width:100%; height:9px; appearance:none; border:0; border-radius:12px; background:#e1eae8; margin:18px 0 8px; overflow:hidden }
 .panel progress::-webkit-progress-bar { background:#e1eae8 }
@@ -69,6 +78,7 @@
 .publication,.panel section form { margin-top:18px }
 .publication,.fields { display:grid; gap:14px }
 .publication .text-button { justify-self:start }
+.publication > .bar { padding-bottom:8px; border-bottom:1px solid #ffffff42 }
 .publication span { display:flex; gap:8px; align-items:center }
 @media(prefers-reduced-motion:no-preference) {
   .publication span { animation:reveal .2s ease-out }
@@ -287,8 +297,7 @@
   .split { display:block }
   .panel main { padding-top:24px }
   .sticky { position:static }
-  .shop-card img { display:none }
-  .panel .shop-card { padding:4px 22px }
+  .panel .shop-card { padding:20px }
   .panel .heading .outline { font-size:.87rem; padding:9px }
   .panel .tools { margin-left:0 }
   .entry:has(img) .tools { flex-basis:100% }
