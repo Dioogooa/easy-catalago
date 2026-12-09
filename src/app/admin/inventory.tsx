@@ -242,9 +242,11 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           {selectedIds.length>selectedInResults && ` · ${selectedIds.length-selectedInResults} fora dos resultados`}
         </p>
         <button ref={selectResults} className="outline" type="button" disabled={busy || !matchingPieces.length}
+          aria-describedby={matchingPieces.length !== pieces.length ? "inventory-selection-scope" : undefined}
           onClick={()=>markProducts(matchingPieces.map(piece=>piece.id),!allResultsSelected)}>
-          {allResultsSelected ? 'Desmarcar resultados' : 'Selecionar todos os resultados'}
+          {allResultsSelected ? 'Desmarcar resultados' : 'Selecionar todos'}
         </button>
+        {matchingPieces.length !== pieces.length && <small id="inventory-selection-scope">Somente os resultados atuais</small>}
         {selectedIds.length>0 && <button className="text-button" type="button" disabled={busy}
           onClick={()=>setSelection(new Set())}>Limpar seleção</button>}
       </div>
