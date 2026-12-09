@@ -179,6 +179,7 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
         <ul>{matchingPieces.map(p=>{
           const active = p.status==='ACTIVE'
           const name = p.name?.trim() || `Peça ${p.reference}`
+          const visibilityAction = active ? 'Ocultar' : 'Exibir na vitrine'
           const status = active ? p.image ? 'Visível' : 'Ativo' : 'Oculto'
           const StatusIcon = active ? p.image ? Eye : ImageOff : EyeOff
           return <li key={p.id} className="inventory-row">
@@ -200,8 +201,10 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
             </div>
             <div className="inventory-actions">
               <button disabled={busy} onClick={()=>focus(p)}><Pencil aria-hidden="true"/> Editar</button>
-              <button disabled={busy} onClick={()=>changeVisibility(p)}>
-                {active ? 'Ocultar' : 'Exibir na vitrine'}
+              <button type="button" className="inventory-visibility-button" data-hidden={!active}
+                disabled={busy} aria-label={visibilityAction} title={visibilityAction}
+                onClick={()=>changeVisibility(p)}>
+                {active ? <Eye aria-hidden="true"/> : <EyeOff aria-hidden="true"/>}
               </button>
             </div>
           </li>

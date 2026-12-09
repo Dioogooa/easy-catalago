@@ -333,6 +333,16 @@
   cursor:pointer; padding:0 8px; min-width:44px; min-height:44px; border-radius:8px;
 }
 .inventory-actions button:hover { background:#edf5f3 }
+.inventory-actions .inventory-visibility-button { border:1px solid #879699; background:white }
+.inventory-actions .inventory-visibility-button:hover { background:#edf5f3 }
+.inventory-actions .inventory-visibility-button[data-hidden=true] {
+  background:#f9e5d8; border-color:#a36b4e; color:#713b25;
+}
+.inventory-actions .inventory-visibility-button[data-hidden=true]:hover { background:#f3d6c3 }
+@media(prefers-reduced-motion:no-preference) {
+  .inventory-visibility-button { transition:transform 150ms ease-out }
+  .inventory-visibility-button:active:not(:disabled) { transform:translateY(2px) scale(.96) }
+}
 .inventory-status span { display:inline-flex; align-items:center; gap:4px }
 .panel .inventory-status span svg { width:14px; height:14px }
 .inventory-undo {
