@@ -411,3 +411,8 @@
   .inventory-row[data-selection=true] :is(.inventory-checkbox,.inventory-thumb) { grid-row:1 / 3 }
   .inventory-row[data-selection=true] .inventory-status { grid-column:3 }
 }
+@media(max-width:780px) {
+  .inventory-batch-category { flex-basis:100%; min-width:0 }
+  .inventory-batch-category > div { display:grid; grid-template-columns:minmax(0,1fr) }
+  .inventory-batch-category select { width:100% }
+}
