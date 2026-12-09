@@ -93,13 +93,18 @@ function normalizeSearch(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
+const visibilityFilters = ['Todos', 'Visíveis', 'Ocultos'] as const
+
 export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}) {
   const [query, setQuery] = useState('')
+  const [visibility, setVisibility] = useState<typeof visibilityFilters[number]>('Todos')
   const searchInput = useRef<HTMLInputElement>(null)
   const term = normalizeSearch(query.trim())
-  const matchingPieces = pieces.filter(piece =>
-    normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
-  )
+  const matchingPieces = pieces.filter(piece => {
+    if (visibility === 'Visíveis' && (piece.status !== 'ACTIVE' || !piece.image)) return false
+    if (visibility === 'Ocultos' && piece.status === 'ACTIVE') return false
+    return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
+  })
   const [current,set] = useState<Piece>()
   const [saved,done] = useState(false)
   const {busy,run,notice} = useTask()
@@ -135,6 +140,10 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           }}>Limpar busca</button>}
         </div>
       </div>
+      <div className="inventory-filters" role="group" aria-label="Visibilidade na vitrine">
+        {visibilityFilters.map(filter => <button key={filter} type="button"
+          aria-pressed={visibility === filter} onClick={()=>setVisibility(filter)}>{filter}</button>)}
+      </div>
     </div>
     <p className="inventory-count" role="status">
       {matchingPieces.length === 1 ? '1 produto encontrado' : `${matchingPieces.length} produtos encontrados`}
@@ -143,7 +152,7 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
       {!pieces.length ? <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
         <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div> :
         !matchingPieces.length ? <div className="empty"><h2>Nenhum produto encontrado</h2>
-          <p>Confira o nome ou a referência digitada.</p></div> :
+          <p>Experimente mudar o filtro ou a busca.</p></div> :
         <ul>{matchingPieces.map(p=>{
           const i = pieces.indexOf(p)
           const active = p.status==='ACTIVE'
