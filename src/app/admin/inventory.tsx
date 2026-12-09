@@ -261,17 +261,17 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
             onClick={()=>applyBatch('delete')}><Trash2 aria-hidden="true"/></button>
         </div>
         <div className="inventory-batch-category">
-          <label htmlFor="batch-category">Categoria dos selecionados</label>
-          <div>
+          <div className="inventory-category-field">
+            <label htmlFor="batch-category">Categoria dos selecionados</label>
             <select id="batch-category" value={batchCategory} disabled={busy}
               onChange={event=>setBatchCategory(event.currentTarget.value)}>
               <option value="">Escolha a categoria</option>
               <option value="none">Sem categoria</option>
               {categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}
             </select>
-            <button className="outline" type="button" disabled={busy || !batchCategory}
-              onClick={()=>applyBatch('category')}>Alterar categoria</button>
           </div>
+          <button className="outline" type="button" disabled={busy || !batchCategory}
+            onClick={()=>applyBatch('category')}>Alterar categoria</button>
         </div>
       </div>}
     </div>}

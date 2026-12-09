@@ -398,9 +398,8 @@
 .panel .inventory-batch .inventory-delete { color:#983527; border-color:#ad766a }
 .panel .inventory-batch .inventory-delete:hover { background:#fcece8 }
 .inventory-batch-actions { display:flex; flex-wrap:wrap; align-items:end; gap:12px }
-.inventory-batch-category { flex:1 1 290px }
-.inventory-batch-category > div { display:flex; flex-wrap:wrap; gap:8px }
-.inventory-batch-category select { flex:1 1 150px; width:auto }
+.inventory-batch-category { flex:1 1 290px; display:flex; flex-wrap:wrap; align-items:end; gap:8px }
+.inventory-category-field { flex:1 1 150px; min-width:0 }
 .panel .inventory-checkbox {
   display:grid; place-items:center; width:44px; min-height:44px; margin:0; cursor:pointer;
 }
@@ -412,7 +411,6 @@
   .inventory-row[data-selection=true] .inventory-status { grid-column:3 }
 }
 @media(max-width:780px) {
-  .inventory-batch-category { flex-basis:100%; min-width:0 }
-  .inventory-batch-category > div { display:grid; grid-template-columns:minmax(0,1fr) }
-  .inventory-batch-category select { width:100% }
+  .inventory-batch-category { flex-basis:100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) }
+  .inventory-batch-category > button { order:-1 }
 }
