@@ -1,5 +1,6 @@
 import { Plan } from './plan'
 import { subscription } from '@/lib/subscription'
+import { metrics } from '@/lib/metrics'
 import Link from 'next/link'
 import { CheckCircle2, Circle, ChevronRight, Link2 } from 'lucide-react'
 import { Verification } from './account-forms'
@@ -19,6 +20,9 @@ export default async function Panel() {
   const live = store.publication === 'PUBLISHED' && !plan.expired
   const suspended = store.publication === 'SUSPENDED'
   const publishedBefore = !!store.firstPublishedAt
+  const paused = store.publication === 'DRAFT' && publishedBefore && !plan.expired
+  const activity = live || paused ? await metrics(store.id, 7) : null
+  const hasActivity = !!activity && (activity.visits > 0 || activity.clicks > 0)
   const status = suspended ? 'Suspensa' : plan.expired ? 'Vitrine indisponível' :
     live ? 'Publicada' : publishedBefore ? 'Pausada' : 'Rascunho'
   const steps = [
@@ -38,6 +42,27 @@ export default async function Panel() {
       <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
         publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
     </section>
+
+    {activity && (live || hasActivity) && <section className="shop-activity" aria-labelledby="shop-activity">
+      <div className="heading">
+        <div>
+          <h2 id="shop-activity">Atividade da vitrine</h2>
+          <p>Últimos 7 dias</p>
+        </div>
+        <Link className="outline" href="/admin/metricas?dias=7">Ver métricas</Link>
+      </div>
+      <dl className="shop-activity-counts">
+        <div>
+          <dt>Sessões com visita</dt>
+          <dd>{activity.visits.toLocaleString('pt-BR')}</dd>
+        </div>
+        <div>
+          <dt>Sessões com clique no WhatsApp</dt>
+          <dd>{activity.clicks.toLocaleString('pt-BR')}</dd>
+        </div>
+      </dl>
+      {live && !hasActivity && <p>Compartilhe o link para receber as primeiras visitas.</p>}
+    </section>}
 
     {showChecklist && <section aria-labelledby="publication-checklist">
       <div className="heading">

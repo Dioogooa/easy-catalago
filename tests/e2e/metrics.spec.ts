@@ -8,13 +8,14 @@ const prisma = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL }
 test.afterAll(() => prisma.$disconnect())
 
 test('reativar, revisar mudanças e medir somente a escolha final', async ({ page, context }, info) => {
-  const slug = randomUUID()
+  const slug = 'atelier-colecao-arte-casa-' + randomUUID()
+  const name = 'Ateliê Aurora · Coleção de peças artesanais e objetos para a casa'
   const email = slug + '@example.com'
   const password = 'Exemplo@123'
   const firstPublishedAt = new Date(Date.now() - 31 * 86400000)
   const owner = await prisma.user.create({ data: {
     name: 'Pessoa Teste', email, passwordHash: await hash(password, 10), emailVerified: new Date(),
-    store: { create: { slug, firstPublishedAt, name: 'Ateliê Aurora',
+    store: { create: { slug, firstPublishedAt, name,
       settings: { create: { whatsappNumber: '5511999999999' } },
       products: { create: [{ imageKey: 'demo.svg' }, { name: 'Maré', price: 0, imageKey: 'demo.svg' }] },
     } },
@@ -24,6 +25,8 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
   const other = store.products.find(p => p.name)!
   const url = '/' + slug
   const clicks = () => prisma.catalogEvent.count({ where: { storeId: store.id, eventType: 'WHATSAPP_REDIRECT' } })
+  const activity = page.getByRole('region',{name:'Atividade da vitrine'})
+  const summaryCounts = () => activity.locator('dd')
   try {
     await prisma.store.update({ where: { slug }, data: { publication: 'PUBLISHED' } })
     expect((await page.goto(url))?.status()).toBe(404)
@@ -32,10 +35,16 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await page.getByLabel('Senha', { exact: true }).fill(password)
     await page.getByRole('button', { name: 'Entrar' }).click()
     await expect(page.getByText(/Prazo encerrado/)).toBeVisible()
+    await expect(page.getByRole('region',{name,exact:true}).getByRole('link',{name:'Abrir vitrine'})).toHaveCount(0)
+    await expect(activity).toHaveCount(0)
     execFileSync(process.execPath, ['--import', 'tsx', 'prisma/confirm-subscription.ts', slug,
       new Date(Date.now() + 5 * 86400000).toISOString()], {
       env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
     })
+    await page.goto('/admin')
+    await expect(activity.getByText('Últimos 7 dias',{exact:true})).toBeVisible()
+    await expect(summaryCounts()).toHaveText(['0','0'])
+    await expect(activity.getByText(/Compartilhe o link/)).toBeVisible()
     await page.goto(url)
     await expect(page.getByRole('link',{name:/Feito com/})).toHaveCount(0)
     await expect(page.locator('.hero-surface .hero-mark')).toHaveText('A')
@@ -137,12 +146,28 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     expect(events.every(e => e.metadata === null && e.productId === null)).toBe(true)
 
     await context.addCookies(cookies)
-    await page.goto('/admin/metricas')
-    await page.getByRole('link', { name: '7 dias' }).click()
+    await page.goto('/admin')
+    await expect(activity.getByText('Sessões com visita',{exact:true})).toBeVisible()
+    await expect(activity.getByText('Sessões com clique no WhatsApp',{exact:true})).toBeVisible()
+    await expect(summaryCounts()).toHaveText(['1','1'])
+    await activity.getByRole('link',{name:'Ver métricas'}).click()
     await expect(page).toHaveURL(/dias=7/)
     await expect(page.locator('.dial')).toHaveText('100%')
     await expect(page.locator('.stage strong')).toHaveText(['1','1','1'])
     await page.screenshot({ path: info.outputPath('metricas.png'), fullPage: true, scale: 'css' })
+    await expect(page.getByRole('link',{name:'7 dias',exact:true})).toHaveAttribute('aria-current','page')
+    await page.getByRole('link',{name:/Gerenciar publicação e link/}).click()
+    await expect(summaryCounts()).toHaveText(['1','1'])
+    await page.getByRole('button',{name:'Pausar vitrine'}).click()
+    await expect(page.getByRole('button',{name:'Republicar vitrine'})).toBeEnabled()
+    await expect(summaryCounts()).toHaveText(['1','1'])
+    await prisma.catalogEvent.deleteMany({where:{storeId:store.id,eventType:'CATALOG_VIEW'}})
+    await page.reload()
+    await expect(summaryCounts()).toHaveText(['0','1'])
+    await expect(activity.getByText(/Compartilhe o link/)).toHaveCount(0)
+    await prisma.catalogEvent.deleteMany({where:{storeId:store.id}})
+    await page.reload()
+    await expect(activity).toHaveCount(0)
     expect((await prisma.store.findUniqueOrThrow({ where: { slug } })).firstPublishedAt).toEqual(firstPublishedAt)
   } finally {
     await prisma.user.delete({ where: { id: owner.id } })
