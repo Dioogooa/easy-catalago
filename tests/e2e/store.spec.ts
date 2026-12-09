@@ -265,6 +265,34 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(page.getByText('Ação aplicada aos produtos selecionados.')).toBeVisible()
     const batchIds = [legacy.id,extra.id]
     expect(await prisma.product.count({where:{id:{in:batchIds},categoryId:batchCategory.id}})).toBe(2)
+    const categoryFilter = page.getByRole('combobox',{name:'Filtrar por categoria'})
+    await expect(categoryFilter.locator('option')).toHaveText(['Todas as categorias',batchCategory.name])
+    await categoryFilter.selectOption(batchCategory.id)
+    await expect(page.getByText('1 produto encontrado',{exact:true})).toBeVisible()
+    await search.fill(reference)
+    await expect(page.getByText('0 produtos encontrados',{exact:true})).toBeVisible()
+    await button('Limpar busca').click()
+    await expect(categoryFilter).toHaveValue(batchCategory.id)
+    await expect(page.getByText('2 produtos encontrados',{exact:true})).toBeVisible()
+    await button('Visíveis').click()
+    await expect(page.getByText('1 produto encontrado',{exact:true})).toBeVisible()
+    await expect(row).toBeHidden()
+    if (narrow) await page.setViewportSize({...viewport,width:320})
+    const statusFilter = (await button('Ocultos').boundingBox())!
+    const categoryControl = (await categoryFilter.boundingBox())!
+    if (narrow) {
+      expect(categoryControl.y).toBeGreaterThanOrEqual(statusFilter.y + statusFilter.height)
+      expect(categoryControl.x + categoryControl.width).toBeLessThanOrEqual(320)
+    } else {
+      expect(categoryControl.x).toBeGreaterThanOrEqual(statusFilter.x + statusFilter.width)
+      expect(categoryControl.y).toBe(statusFilter.y)
+    }
+    await page.screenshot({path:info.outputPath('filtro-categorias.png'),scale:'css'})
+    if (narrow) await page.setViewportSize(viewport)
+    await button('Todos').click()
+    await categoryFilter.selectOption('')
+    await expect(page.getByText('3 produtos encontrados',{exact:true})).toBeVisible()
+
 
     await search.fill(' ')
     const extraCheckbox = page.getByRole('checkbox',{name:'Selecionar Peça de teste para lote'})

@@ -105,10 +105,13 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
   const modeHeading = useRef<HTMLHeadingElement>(null)
   const orderTrigger = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
   const [visibility, setVisibility] = useState<typeof visibilityFilters[number]>('Todos')
   const searchInput = useRef<HTMLInputElement>(null)
   const term = normalizeSearch(query.trim())
+  const activeCategory = categories.find(category=>category.id===categoryFilter)?.id ?? ''
   const matchingPieces = pieces.filter(piece => {
+    if (activeCategory && piece.categoryId !== activeCategory) return false
     if (visibility === 'Visíveis' && (piece.status !== 'ACTIVE' || !piece.image)) return false
     if (visibility === 'Ocultos' && piece.status === 'ACTIVE') return false
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
@@ -228,9 +231,17 @@ export function Inventory({pieces,categories,contact}:Options & {pieces:Piece[]}
           }}>Limpar busca</button>}
         </div>
       </div>
-      <div className="inventory-filters" role="group" aria-label="Visibilidade na vitrine">
-        {visibilityFilters.map(filter => <button key={filter} type="button"
-          aria-pressed={visibility === filter} onClick={()=>setVisibility(filter)}>{filter}</button>)}
+      <div className="inventory-filter-group">
+        <div className="inventory-filters" role="group" aria-label="Visibilidade na vitrine">
+          {visibilityFilters.map(filter => <button key={filter} type="button"
+            aria-pressed={visibility === filter} onClick={()=>setVisibility(filter)}>{filter}</button>)}
+        </div>
+        <select className="inventory-category-filter" aria-label="Filtrar por categoria"
+          value={activeCategory} data-filtered={!!activeCategory} disabled={!categories.length}
+          onChange={event=>setCategoryFilter(event.currentTarget.value)}>
+          <option value="">Todas as categorias</option>
+          {categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}
+        </select>
       </div>
     </div>
     <p className="inventory-count" role="status">
