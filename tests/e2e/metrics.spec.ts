@@ -25,6 +25,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
   const other = store.products.find(p => p.name)!
   const url = '/' + slug
   const clicks = () => prisma.catalogEvent.count({ where: { storeId: store.id, eventType: 'WHATSAPP_REDIRECT' } })
+  const publication = page.getByRole('region',{name:'Publicação',exact:true})
   const activity = page.getByRole('region',{name:'Atividade da vitrine'})
   const summaryCounts = () => activity.locator('dd')
   try {
@@ -35,7 +36,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await page.getByLabel('Senha', { exact: true }).fill(password)
     await page.getByRole('button', { name: 'Entrar' }).click()
     await expect(page.getByText(/Prazo encerrado/)).toBeVisible()
-    await expect(page.getByRole('region',{name,exact:true}).getByRole('link',{name:'Abrir vitrine'})).toHaveCount(0)
+    await expect(publication.getByRole('link',{name:'Abrir vitrine'})).toHaveCount(0)
     await expect(activity).toHaveCount(0)
     execFileSync(process.execPath, ['--import', 'tsx', 'prisma/confirm-subscription.ts', slug,
       new Date(Date.now() + 5 * 86400000).toISOString()], {
@@ -49,8 +50,8 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     const narrow = viewport.width <= 780
     if (narrow) await page.setViewportSize({...viewport,width:320})
     const identity = page.getByRole('region',{name,exact:true})
-    const open = identity.getByRole('link',{name:'Abrir vitrine'})
-    const copy = identity.getByRole('button',{name:'Copiar link'})
+    const open = publication.getByRole('link',{name:'Abrir vitrine'})
+    const copy = publication.getByRole('button',{name:'Copiar link'})
     await expect(identity.getByText(url,{exact:true})).toBeVisible()
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(viewport.width > 780 ? viewport.width : 320)
     await context.grantPermissions(['clipboard-read','clipboard-write'])
@@ -60,13 +61,13 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await expect(copy).toHaveCSS('outline-style','solid')
     await expect(copy.locator('span')).toHaveCSS('animation-name','none')
     await page.keyboard.press('Enter')
-    await expect(identity.locator('button [aria-live="polite"]')).toHaveText('Copiado')
+    await expect(publication.locator('button [aria-live="polite"]')).toHaveText('Copiado')
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(url)
     await page.evaluate(()=>{
       Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async()=>{throw new Error('Cópia bloqueada')}})
     })
-    await identity.getByRole('button',{name:/Copiado|Copiar link/}).press('Enter')
-    await expect(identity.getByLabel('Endereço completo da vitrine')).toHaveValue(
+    await publication.getByRole('button',{name:/Copiado|Copiar link/}).press('Enter')
+    await expect(publication.getByLabel('Endereço completo da vitrine')).toHaveValue(
       new URL(url,page.url()).href,{timeout:3000}
     )
     const [storefront] = await Promise.all([page.waitForEvent('popup'),open.press('Enter')])
