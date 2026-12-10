@@ -7,5 +7,7 @@ const links = [
 ] as const
 
 export function HomeLinks({onNavigate}: {onNavigate?: (id:string)=>void}) {
-  return links.map(([id,label])=><a key={id} href={'#'+id} onClick={onNavigate ? ()=>onNavigate(id) : undefined}>{label}</a>)
+  return links.map(([id,label])=><a key={id} href={'#'+id} onClick={onNavigate ? event=>{
+    if (!event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) onNavigate(id)
+  } : undefined}>{label}</a>)
 }
