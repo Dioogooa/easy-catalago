@@ -97,10 +97,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
                 <button type="button" disabled={busy} onClick={()=>run(()=>updateSelectedProducts(
                   {action:'category',ids:[piece.id],categoryId:null},current.id
                 ))}><Unlink aria-hidden="true"/> Remover da categoria</button>
-                <button type="button" className="category-delete" disabled={busy} aria-label="Excluir produto" title="Excluir produto"
-                  onClick={()=>{if(window.confirm(`Excluir permanentemente ${label} do catálogo?`)) {
-                    run(()=>updateSelectedProducts({action:'delete',ids:[piece.id]},current.id))
-                  }}}><Trash2 aria-hidden="true"/></button>
+
               </div>
             </li>
           })}</ul>}
