@@ -36,7 +36,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await page.getByLabel('Senha', { exact: true }).fill(password)
     await page.getByRole('button', { name: 'Entrar' }).click()
     await expect(page.getByText(/Prazo encerrado/)).toBeVisible()
-    await expect(publication.getByRole('link',{name:'Abrir vitrine'})).toHaveCount(0)
+    await expect(publication.getByRole('link',{name:'Ver catálogo'})).toHaveCount(0)
     await expect(activity).toHaveCount(0)
     execFileSync(process.execPath, ['--import', 'tsx', 'prisma/confirm-subscription.ts', slug,
       new Date(Date.now() + 5 * 86400000).toISOString()], {
@@ -66,7 +66,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
       }
     }
     const identity = page.getByRole('region',{name,exact:true})
-    const open = publication.getByRole('link',{name:'Abrir vitrine'})
+    const open = publication.getByRole('link',{name:'Ver catálogo'})
     const copy = publication.getByRole('button',{name:'Copiar link'})
     await expect(identity.getByText(url,{exact:true})).toBeVisible()
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(viewport.width > 780 ? viewport.width : 320)

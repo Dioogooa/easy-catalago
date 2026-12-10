@@ -2,11 +2,19 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Brand } from './brand'
 import { Example } from './example'
+import { isSignedIn } from './session'
 import './home.css'
 
-export default function Home() {
+export default async function Home() {
+  const signedIn = await isSignedIn()
+  const brandHref = signedIn ? '/admin' : '/'
   return <div className="platform home">
-    <header><Brand/><Link className="enter" href="/admin">Entrar ↗</Link></header>
+    <header>
+      <Brand href={brandHref}/>
+      <Link className="enter" href={signedIn ? '/admin' : '/login'}>
+        {signedIn ? 'Minha loja' : 'Entrar'} <span aria-hidden="true">↗</span>
+      </Link>
+    </header>
     <main>
       <section className="hero">
         <div>
