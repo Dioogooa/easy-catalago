@@ -6,7 +6,7 @@ import './panel.css'
 export default function Layout({children}:{children:React.ReactNode}) {
   return <div className="platform panel">
     <aside className="rail">
-      <Brand/>
+      <Brand href="/admin"/>
       <Menu/>
       <SignOut/>
     </aside>

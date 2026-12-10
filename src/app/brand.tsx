@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
-export function Brand() {
-  return <Link href="/" className="brand">
+export function Brand({href}: {href: "/" | "/admin"}) {
+  return <Link href={href} className="brand">
     <BrandIcon/>Easy Catálogo
   </Link>
 }

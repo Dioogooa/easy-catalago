@@ -52,7 +52,7 @@ export function Publication({slug,live,ready,publishedBefore,suspended,expired}:
   return <div ref={controls} tabIndex={-1} className="publication">
     {live && <div className="bar">
       <a ref={openLink} className="primary" href={'/'+slug} target="_blank" rel="noreferrer">
-        Abrir vitrine <ExternalLink aria-hidden="true"/>
+        Ver catálogo <ExternalLink aria-hidden="true"/>
       </a>
       <button type="button" className="outline" onClick={async()=>{
         const url = new URL('/'+slug,location.origin).href
