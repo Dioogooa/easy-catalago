@@ -11,13 +11,15 @@ export default async function Home() {
   const signedIn = await isSignedIn()
   const account = signedIn ? {label:'Minha loja',href:'/admin'} : {label:'Entrar',href:'/login'}
   return <div className="platform home">
-    <header>
-      <Brand href={signedIn ? '/admin' : '/'}/>
-      <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
-      <Link className="enter" href={account.href}>
-        {account.label} <span aria-hidden="true">↗</span>
-      </Link>
-      <HomeMobileMenu/>
+    <header className="home-header">
+      <div className="home-header-inner">
+        <Brand href={signedIn ? '/admin' : '/'}/>
+        <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
+        <Link className="enter" href={account.href}>
+          {account.label} <span aria-hidden="true">↗</span>
+        </Link>
+        <HomeMobileMenu/>
+      </div>
     </header>
     <main>
       <section className="hero">
