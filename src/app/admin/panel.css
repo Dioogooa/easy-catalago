@@ -487,12 +487,17 @@
   .inventory-batch-category { flex-basis:100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) }
   .inventory-batch-category > button { order:-1 }
 }
+.category-back {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-bottom:8px;
+  color:var(--petrol); font-weight:600; border-radius:4px;
+}
+.category-back:hover:not(:disabled) { text-decoration:underline; text-underline-offset:4px }
 .category-row { grid-template-columns:60px minmax(0,1fr) auto auto }
 .category-actions .category-delete { color:#983527; border:1px solid #ad766a }
 .category-actions .category-delete:hover { background:#fcece8 }
 @media(prefers-reduced-motion:no-preference) {
-  .category-actions button { transition:transform 150ms ease-out }
-  .category-actions button:active:not(:disabled) { transform:translateY(2px) scale(.96) }
+  :is(.category-actions button,.category-back) { transition:transform 150ms ease-out }
+  :is(.category-actions button,.category-back):active:not(:disabled) { transform:translateY(2px) scale(.96) }
 }
 @media(max-width:960px) {
   .inventory-row.category-row { grid-template-columns:60px minmax(0,1fr) }
