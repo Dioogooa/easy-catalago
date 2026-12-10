@@ -144,31 +144,3 @@ test('exibir as peças separadas e atualizar a prévia azul-petróleo', async ({
   await expect(preview.getByText(/Total estimado/)).toContainText('138,90')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
-
-test('explicar os três passos de publicação e exemplificar a divulgação', async ({page})=>{
-  const mobile = page.viewportSize()!.width <= 760
-  if (mobile) await page.setViewportSize({...page.viewportSize()!,width:390})
-  await page.goto('/#como-funciona')
-  const section = page.locator('#como-funciona')
-  const steps = section.getByRole('listitem')
-  await expect(steps.getByRole('heading')).toHaveText([
-    'Crie sua loja','Configure o WhatsApp e adicione um produto','Publique e compartilhe seu link'
-  ])
-  await expect(steps.nth(0)).toContainText('confirme seu e-mail')
-  await expect(steps.nth(0)).toContainText('A loja começa como rascunho.')
-  await expect(steps.nth(1)).toContainText('basta uma foto')
-  await expect(steps.nth(2).getByRole('figure')).toContainText('Ateliê Aurora')
-  const boxes = await Promise.all([0,1,2].map(index=>steps.nth(index).boundingBox()))
-  for (let index=0;index<boxes.length-1;index++) {
-    const current = boxes[index]!
-    const next = boxes[index+1]!
-    if (mobile) {
-      expect(next.x).toBe(current.x)
-      expect(next.y).toBeGreaterThanOrEqual(current.y+current.height)
-    } else {
-      expect(next.y).toBe(current.y)
-      expect(next.x).toBeGreaterThanOrEqual(current.x+current.width)
-    }
-  }
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
-})

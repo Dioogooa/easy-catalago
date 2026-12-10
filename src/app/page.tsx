@@ -5,7 +5,6 @@ import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
 import { Example } from './example'
-import { exampleShop } from './example-catalog'
 import { isSignedIn } from './session'
 import './home.css'
 
@@ -47,27 +46,10 @@ export default async function Home() {
       <section id="como-funciona" className="home-section">
         <div className="home-width">
           <h2 tabIndex={-1}>Como funciona</h2>
-          <ol className="home-items home-steps">
-            <li>
-              <h3>Crie sua loja</h3>
-              <p>Faça o cadastro e confirme seu e-mail. A loja começa como rascunho.</p>
-            </li>
-            <li>
-              <h3>Configure o WhatsApp e adicione um produto</h3>
-              <p>Informe o número que recebe os pedidos. Para cadastrar a primeira peça, basta uma foto.</p>
-            </li>
-            <li>
-              <h3>Publique e compartilhe seu link</h3>
-              <p>Coloque o endereço na bio do Instagram ou no Status do WhatsApp.</p>
-              <figure className="home-share-example">
-                <figcaption>Exemplo de bio no Instagram</figcaption>
-                <div className="home-share-profile">
-                  <span className="home-share-avatar" aria-hidden="true">A</span>
-                  <div><b>{exampleShop.name}</b><p>Veja as peças e faça seu pedido pelo WhatsApp.</p></div>
-                </div>
-                <span className="home-share-address">/atelie-aurora</span>
-              </figure>
-            </li>
+          <ol className="home-items">
+            <li><h3>Monte sua vitrine</h3><p>Crie sua loja, cadastre os produtos e configure o WhatsApp.</p></li>
+            <li><h3>Compartilhe o link</h3><p>Publique a vitrine e envie o endereço aos clientes.</p></li>
+            <li><h3>Receba pedidos</h3><p>O cliente escolhe as peças, revisa o pedido e envia pelo WhatsApp.</p></li>
           </ol>
         </div>
       </section>
