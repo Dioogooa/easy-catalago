@@ -3,44 +3,12 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
+import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
-import { category, organize, product, reserve, saveProductOrder, updateSelectedProducts } from './manage'
+import { organize, product, reserve, saveProductOrder, updateSelectedProducts } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
-
-function Sort({i,length,run}:{i:number;length:number;run:(op:string)=>void}) {
-  return <>
-    <button disabled={!i} title="Mover para cima" onClick={()=>run('up')}><ArrowUp/></button>
-    <button disabled={i===length-1} title="Mover para baixo" onClick={()=>run('down')}><ArrowDown/></button>
-  </>
-}
-
-export function Categories({items}:{items:Category[]}) {
-  const {busy,run,notice} = useTask()
-  return <main className="narrow"><h1>Categorias</h1>
-    <p>Organize as peças da vitrine. Ao remover uma categoria, os produtos ficam sem categoria.</p>
-    <section><form onSubmit={e=>{
-      e.preventDefault()
-      const form = e.currentTarget
-      run(()=>category(new FormData(form)),()=>form.reset())
-    }}>
-      <label>Nome da categoria<input name="name" required maxLength={120} placeholder="Ex. Acessórios"/></label>
-      <button className="primary" disabled={busy}><Plus/> Criar categoria</button>
-    </form>
-    {notice}
-    {items.map((c,i)=>{
-      const act = (op:string)=>run(()=>organize('category',c.id,op))
-      return <div key={c.id} className="entry"><b>{c.name}</b>
-        <fieldset className="tools" disabled={busy} aria-label={c.name}>
-          <Sort i={i} length={items.length} run={act}/>
-          <button title="Remover categoria" onClick={()=>{if(confirm('Remover esta categoria e manter os produtos?')) act('remove')}}><Trash2/></button>
-        </fieldset>
-      </div>
-    })}
-    </section></main>
-}
 
 type Options = {categories:Category[];contact:Contact}
 function ProductForm({initial,categories,contact,close}:Options & {initial:Piece;close:(saved:boolean)=>void}) {
