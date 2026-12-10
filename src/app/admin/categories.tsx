@@ -33,7 +33,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     </main>
 
     return <main>
-      <button type="button" className="outline" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Categorias</button>
+      <button type="button" className="category-back" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Voltar para categorias</button>
       <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
       <section>
         <form onSubmit={event=>{
