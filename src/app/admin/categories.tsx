@@ -11,12 +11,14 @@ import { category, organize, renameCategory, saveProductOrder, updateSelectedPro
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
   const [productQuery,setProductQuery] = useState('')
+  const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
   const {busy,run,notice} = useTask()
   const current = items.find(item=>item.id===editing)
 
   function open(key?: string) {
     setProductQuery('')
+    setSelectedProduct('')
     setOrdering(false)
     setEditing(key)
     requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
@@ -62,27 +64,37 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         </div>
         {candidates.length>0 && <form onSubmit={event=>{
           event.preventDefault()
-          const form = event.currentTarget
-          const key = new FormData(form).get('product')
-          if (typeof key==='string') run(()=>updateSelectedProducts({action:'category',ids:[key],categoryId:current.id}),()=>{
+          if (!matchingCandidates.some(piece=>piece.id===selectedProduct)) return
+          run(()=>updateSelectedProducts({action:'category',ids:[selectedProduct],categoryId:current.id}),()=>{
             setProductQuery('')
-            form.reset()
+            setSelectedProduct('')
           })
         }}>
           <label>Buscar produto por nome ou referência
             <input type="search" value={productQuery} disabled={busy}
-              onChange={event=>setProductQuery(event.currentTarget.value)}/>
+              onChange={event=>{
+                setProductQuery(event.currentTarget.value)
+                setSelectedProduct('')
+              }}/>
           </label>
-          {matchingCandidates.length===0 && <p role="status">Nenhum produto encontrado.</p>}
-          <label>Produto para adicionar
-            <select key={term} name="product" required defaultValue="" disabled={busy || !matchingCandidates.length}>
-              <option value="" disabled>Escolha um produto</option>
-              {matchingCandidates.map(piece=><option key={piece.id} value={piece.id}>
-                {pieceLabel(piece)}{piece.name?.trim() ? ` · ${piece.reference}` : ''}{piece.categoryId ? ` · ${items.find(item=>item.id===piece.categoryId)?.name}` : ''}
-              </option>)}
-            </select>
-          </label>
-          <button className="primary" disabled={busy || !matchingCandidates.length}><Plus aria-hidden="true"/> Adicionar à categoria</button>
+          <p role="status">{matchingCandidates.length===0 ? 'Nenhum produto encontrado.' :
+            matchingCandidates.length===1 ? '1 produto encontrado' : `${matchingCandidates.length} produtos encontrados`}</p>
+          {matchingCandidates.length>0 && <fieldset className="category-picker" disabled={busy}>
+            <legend>Produto para adicionar</legend>
+            <div className="category-picker-results">
+              {matchingCandidates.map(piece=><label key={piece.id} className="category-picker-option">
+                <input type="radio" name="product" value={piece.id} checked={selectedProduct===piece.id}
+                  onChange={()=>setSelectedProduct(piece.id)}/>
+                <span>
+                  <span>{pieceLabel(piece)}</span>
+                  <small>{piece.reference}{piece.categoryId ? ` · ${items.find(item=>item.id===piece.categoryId)?.name}` : ''}</small>
+                </span>
+              </label>)}
+            </div>
+          </fieldset>}
+          <button className="primary" disabled={busy || !matchingCandidates.some(piece=>piece.id===selectedProduct)}>
+            <Plus aria-hidden="true"/> Adicionar à categoria
+          </button>
         </form>}
       </section>
       <section className="inventory-list" aria-label="Lista de produtos da categoria">
@@ -97,7 +109,6 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
                 <button type="button" disabled={busy} onClick={()=>run(()=>updateSelectedProducts(
                   {action:'category',ids:[piece.id],categoryId:null},current.id
                 ))}><Unlink aria-hidden="true"/> Remover da categoria</button>
-
               </div>
             </li>
           })}</ul>}
