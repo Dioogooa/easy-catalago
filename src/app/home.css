@@ -6,8 +6,11 @@
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:var(--paper); box-shadow:0 1px #d4e3df; opacity:0;
 }
-.home-header::before { transition:opacity 220ms ease-out }
-.home-header[data-scrolled=true]::before { opacity:1; transition-duration:0s }
+@media(prefers-reduced-motion:no-preference) {
+  .home-header::before { transition:opacity 220ms ease-out }
+  .home-header[data-scrolled=true]::before { transition-duration:0s }
+}
+.home-header[data-scrolled=true]::before { opacity:1 }
 .home main > section[id] { scroll-margin-top:calc(var(--home-header-height) + 12px) }
 .home-header-inner {
   position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);

@@ -49,3 +49,37 @@ test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
   await account.click()
   await expect(page).toHaveURL(/\/login$/)
 })
+
+test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  const header = page.getByRole('banner')
+  const height = (await header.boundingBox())!.height
+  const surface = () => header.evaluate(element=>{
+    const style = getComputedStyle(element,'::before')
+    return {opacity:style.opacity,duration:style.transitionDuration,divider:style.boxShadow}
+  })
+
+  await expect.poll(async()=>(await surface()).opacity).toBe('0')
+  await page.evaluate(()=>scrollTo(0,350))
+  await expect(header).toHaveAttribute('data-scrolled','true')
+  expect(await surface()).toMatchObject({opacity:'1',duration:'0s'})
+  expect((await surface()).divider).not.toBe('none')
+  expect((await header.boundingBox())!.y).toBe(0)
+  expect((await header.boundingBox())!.height).toBe(height)
+  await expect(header.getByRole('link',{name:'Entrar'})).toBeVisible()
+
+  await page.evaluate(()=>scrollTo(0,0))
+  await expect(header).toHaveAttribute('data-scrolled','false')
+  expect((await surface()).duration).toBe('0.22s')
+  await expect.poll(async()=>(await surface()).opacity).toBe('0')
+
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.evaluate(()=>scrollTo(0,350))
+  await expect(header).toHaveAttribute('data-scrolled','true')
+  expect(await surface()).toMatchObject({opacity:'1',duration:'0s'})
+  await page.evaluate(()=>scrollTo(0,0))
+  await expect(header).toHaveAttribute('data-scrolled','false')
+  expect(await surface()).toMatchObject({opacity:'0',duration:'0s'})
+  expect((await header.boundingBox())!.height).toBe(height)
+})
