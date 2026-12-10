@@ -127,9 +127,14 @@ export default async function Panel() {
         </div>}
       </dl>
     </section>
-    <section aria-labelledby="shop-management">
-      <h2 id="shop-management">Gerenciar loja</h2>
-      <Link className="step-link" href="/admin/metricas">Métricas <ChevronRight aria-hidden="true"/></Link>
+    <section className="shop-profile" aria-labelledby="shop-profile">
+      <div className="heading">
+        <div>
+          <h2 id="shop-profile">Meu perfil</h2>
+          <p>Edite seu nome, e-mail e endereço.</p>
+        </div>
+        <Link className="outline" href="/admin/perfil">Editar perfil</Link>
+      </div>
     </section>
   </main>
 }
