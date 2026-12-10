@@ -9,13 +9,13 @@ import './home.css'
 
 export default async function Home() {
   const signedIn = await isSignedIn()
-  const brandHref = signedIn ? '/admin' : '/'
+  const account = signedIn ? {label:'Minha loja',href:'/admin'} : {label:'Entrar',href:'/login'}
   return <div className="platform home">
     <header>
-      <Brand href={brandHref}/>
+      <Brand href={signedIn ? '/admin' : '/'}/>
       <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
-      <Link className="enter" href={signedIn ? '/admin' : '/login'}>
-        {signedIn ? 'Minha loja' : 'Entrar'} <span aria-hidden="true">↗</span>
+      <Link className="enter" href={account.href}>
+        {account.label} <span aria-hidden="true">↗</span>
       </Link>
       <HomeMobileMenu/>
     </header>
