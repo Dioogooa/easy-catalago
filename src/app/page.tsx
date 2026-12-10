@@ -5,6 +5,7 @@ import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
 import { HomePublishSteps } from './home-publish-steps'
+import { HomeStableLink } from './home-stable-link'
 import { Example } from './example'
 import { isSignedIn } from './session'
 import './home.css'
@@ -45,6 +46,7 @@ export default async function Home() {
         </div>
       </section>
       <HomePublishSteps/>
+      <HomeStableLink/>
       <section id="recursos" className="home-section">
         <div className="home-width">
           <h2 tabIndex={-1}>Recursos</h2>
