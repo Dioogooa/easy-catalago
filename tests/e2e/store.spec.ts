@@ -31,7 +31,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByRole('link',{name:/Ver exemplo/}).click()
     await page.getByRole('button',{name:'Adicionar Bolsa Sol'}).click()
     await expect(page.getByText(/Total estimado/)).toContainText('138,90')
-    await page.getByRole('link',{name:/Criar minha loja/}).click()
+    await page.locator('.hero').getByRole('link',{name:/Criar minha loja/}).click()
     await expect(page.getByRole('heading',{name:'Crie sua loja'})).toBeVisible()
     await page.screenshot({path:info.outputPath('cadastro.png'),fullPage:true,scale:'css'})
     await page.getByLabel('Nome da loja').fill(name)

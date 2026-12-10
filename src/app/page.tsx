@@ -36,7 +36,7 @@ export default async function Home() {
       </section>
       <section id="exemplo">
         <div className="demo">
-          <h2>Da vitrine à mensagem</h2>
+          <h2 tabIndex={-1}>Da vitrine à mensagem</h2>
           <p>Ajuste as quantidades para ver o pedido. Este exemplo não envia mensagens.</p>
           <Example/>
           <p>O lojista combina o pagamento e confirma a venda com o cliente.</p>
@@ -44,7 +44,7 @@ export default async function Home() {
       </section>
       <section id="como-funciona" className="home-section">
         <div className="home-width">
-          <h2>Como funciona</h2>
+          <h2 tabIndex={-1}>Como funciona</h2>
           <ol className="home-items">
             <li><h3>Monte sua vitrine</h3><p>Crie sua loja, cadastre os produtos e configure o WhatsApp.</p></li>
             <li><h3>Compartilhe o link</h3><p>Publique a vitrine e envie o endereço aos clientes.</p></li>
@@ -54,7 +54,7 @@ export default async function Home() {
       </section>
       <section id="recursos" className="home-section">
         <div className="home-width">
-          <h2>Recursos</h2>
+          <h2 tabIndex={-1}>Recursos</h2>
           <div className="home-items">
             <div><h3>Vitrine com a sua marca</h3><p>Personalize logo, cores, banner e exibição em grade ou lista.</p></div>
             <div><h3>Catálogo organizado</h3><p>Agrupe produtos por categoria e escolha a ordem em que aparecem.</p></div>
@@ -65,7 +65,7 @@ export default async function Home() {
       <section id="preco" className="home-section">
         <div className="home-width home-price">
           <div>
-            <h2>Preço</h2>
+            <h2 tabIndex={-1}>Preço</h2>
             <p><strong>R$ 39</strong> por mês por loja</p>
             <p>Os primeiros 30 dias são grátis, contados a partir da primeira publicação.</p>
           </div>
@@ -76,7 +76,7 @@ export default async function Home() {
       </section>
       <section id="duvidas" className="home-section">
         <div className="home-width">
-          <h2>Perguntas frequentes</h2>
+          <h2 tabIndex={-1}>Perguntas frequentes</h2>
           <div className="home-faq">
             <details><summary>O cliente precisa criar conta?</summary><p>O cliente pode escolher os produtos e montar o pedido sem cadastro.</p></details>
             <details><summary>Quando começa o teste grátis?</summary><p>O teste de 30 dias começa na primeira publicação da vitrine.</p></details>
