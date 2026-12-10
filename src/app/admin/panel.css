@@ -65,6 +65,18 @@
 .shop-address { display:flex; align-items:center; gap:8px }
 .shop-address span { min-width:0; overflow-wrap:anywhere }
 .shop-activity .outline,.shop-profile .outline { min-height:44px }
+.panel .shop-profile {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:16px; background:#edf6f4; border-color:#d4e3df;
+}
+.shop-profile-identity { display:flex; gap:14px; align-items:center; min-width:0 }
+.shop-profile-icon {
+  display:grid; place-items:center; width:44px; height:44px; flex:none;
+  border-radius:12px; background:#d8ebe7; color:var(--petrol);
+}
+@media(max-width:480px) {
+  .shop-profile > a { width:100% }
+}
 .shop-activity-counts {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:16px 0 0;
   border-block-start:1px solid #dee5e3;

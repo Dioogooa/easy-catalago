@@ -3,7 +3,7 @@ import { subscription } from '@/lib/subscription'
 import { metrics } from '@/lib/metrics'
 import Link from 'next/link'
 import Image from 'next/image'
-import { CheckCircle2, Circle, ChevronRight, Link2 } from 'lucide-react'
+import { CheckCircle2, Circle, ChevronRight, Link2, UserRound, ArrowRight } from 'lucide-react'
 import { Verification } from './account-forms'
 import { prisma } from '@/lib/db/prisma'
 import { view } from '@/lib/shop'
@@ -128,13 +128,14 @@ export default async function Panel() {
       </dl>
     </section>
     <section className="shop-profile" aria-labelledby="shop-profile">
-      <div className="heading">
+      <div className="shop-profile-identity">
+        <div className="shop-profile-icon"><UserRound aria-hidden="true"/></div>
         <div>
           <h2 id="shop-profile">Meu perfil</h2>
           <p>Edite seu nome, e-mail e endereço.</p>
         </div>
-        <Link className="outline" href="/admin/perfil">Editar perfil</Link>
       </div>
+      <Link className="outline" href="/admin/perfil">Editar perfil <ArrowRight aria-hidden="true"/></Link>
     </section>
   </main>
 }
