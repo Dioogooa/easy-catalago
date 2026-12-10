@@ -4,6 +4,7 @@ import { Brand } from './brand'
 import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
+import { HomePublishSteps } from './home-publish-steps'
 import { Example } from './example'
 import { isSignedIn } from './session'
 import './home.css'
@@ -43,16 +44,7 @@ export default async function Home() {
           <p>O lojista combina o pagamento e confirma a venda com o cliente.</p>
         </div>
       </section>
-      <section id="como-funciona" className="home-section">
-        <div className="home-width">
-          <h2 tabIndex={-1}>Como funciona</h2>
-          <ol className="home-items">
-            <li><h3>Monte sua vitrine</h3><p>Crie sua loja, cadastre os produtos e configure o WhatsApp.</p></li>
-            <li><h3>Compartilhe o link</h3><p>Publique a vitrine e envie o endereço aos clientes.</p></li>
-            <li><h3>Receba pedidos</h3><p>O cliente escolhe as peças, revisa o pedido e envia pelo WhatsApp.</p></li>
-          </ol>
-        </div>
-      </section>
+      <HomePublishSteps/>
       <section id="recursos" className="home-section">
         <div className="home-width">
           <h2 tabIndex={-1}>Recursos</h2>
