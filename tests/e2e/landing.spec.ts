@@ -144,3 +144,21 @@ test('exibir as peças separadas e atualizar a prévia azul-petróleo', async ({
   await expect(preview.getByText(/Total estimado/)).toContainText('138,90')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
+
+test('mostrar a jornada do lojista em três etapas, do rascunho à publicação', async ({page})=>{
+  const mobile = page.viewportSize()!.width <= 760
+  if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/#como-funciona')
+  const section = page.locator('#como-funciona')
+  const steps = section.getByRole('listitem')
+  await expect(steps).toHaveCount(3)
+  await expect(steps.nth(0)).toContainText('confirme seu e-mail')
+  await expect(steps.nth(1)).toContainText('basta uma foto')
+  await expect(steps.nth(2)).toContainText('Status do WhatsApp')
+  await expect(steps.nth(2).getByText('/atelie-aurora',{exact:true})).toBeVisible()
+  const first = (await steps.nth(0).boundingBox())!
+  const last = (await steps.nth(2).boundingBox())!
+  if (mobile) expect(last.y).toBeGreaterThan(first.y+first.height)
+  else expect(last.x).toBeGreaterThan(first.x+first.width)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
