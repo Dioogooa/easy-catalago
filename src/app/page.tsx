@@ -26,7 +26,7 @@ export default async function Home() {
       <section className="hero" aria-labelledby="home-title">
         <div>
           <h1 id="home-title">Sua vitrine online.<br/>Seus pedidos no <em>WhatsApp.</em></h1>
-          <p>Personalize sua vitrine com a sua marca e organize seus produtos.</p>
+          <p>Crie sua loja e compartilhe um único link. Seu cliente escolhe os produtos sem cadastro e confirma o envio do pedido no WhatsApp.</p>
           <div className="actions">
             <Link className="primary" href="/cadastro" aria-describedby="hero-trial">Criar minha loja <span aria-hidden="true">→</span></Link>
             <a href="#exemplo">Ver exemplo <span aria-hidden="true">↓</span></a>
@@ -35,12 +35,6 @@ export default async function Home() {
         </div>
         <HomeCatalogPreview/>
       </section>
-      <div className="home-journey">
-        <div className="home-width">
-          <p>Compartilhe o link da sua loja. Seu cliente escolhe os produtos sem criar conta, revisa o pedido e confirma o envio no WhatsApp.</p>
-          <a href="#exemplo">Ver demonstração <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
       <section id="exemplo">
         <div className="demo">
           <h2 tabIndex={-1}>Da vitrine à mensagem</h2>

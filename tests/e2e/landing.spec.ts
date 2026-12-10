@@ -127,32 +127,3 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
     await expect(demo.getByText(name,{exact:true})).toBeVisible()
   }
 })
-
-test('mostrar o percurso do cliente na faixa e abrir a demonstração', async ({page})=>{
-  const mobile = page.viewportSize()!.width <= 760
-  if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})
-  await page.goto('/')
-  const band = page.locator('.home-journey')
-  const paragraph = band.getByText(
-    'Compartilhe o link da sua loja. Seu cliente escolhe os produtos sem criar conta, revisa o pedido e confirma o envio no WhatsApp.',
-    {exact:true}
-  )
-  await expect(paragraph).toBeVisible()
-  await expect(paragraph).toHaveCSS('color','rgb(250, 247, 242)')
-  await expect(band).toHaveCSS('background-color','rgb(18, 78, 87)')
-  const width = page.viewportSize()!.width
-  const bandBox = (await band.boundingBox())!
-  const paragraphBox = (await paragraph.boundingBox())!
-  expect(bandBox.x).toBe(0)
-  expect(bandBox.width).toBe(width)
-  expect(paragraphBox.x).toBeGreaterThan(0)
-  expect(paragraphBox.x+paragraphBox.width).toBeLessThan(width)
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
-
-  await band.getByRole('link',{name:'Ver demonstração'}).click()
-  await expect(page).toHaveURL(/#exemplo$/)
-  const heading = page.getByRole('heading',{name:'Da vitrine à mensagem'})
-  await expect(heading).toBeInViewport()
-  const header = (await page.getByRole('banner').boundingBox())!
-  expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y+header.height)
-})
