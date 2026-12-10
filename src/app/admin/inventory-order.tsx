@@ -11,11 +11,12 @@ import type { Piece } from '@/lib/catalog'
 type OrderProps = {
   pieces: Piece[]
   busy: boolean
+  category?: boolean
   save: (previous: string[], ordered: string[]) => void
   cancel: () => void
 }
 
-export function InventoryOrder({pieces, busy, save, cancel}: OrderProps) {
+export function InventoryOrder({pieces, busy, category, save, cancel}: OrderProps) {
   const contextId = useId()
   const [previous] = useState(()=>pieces.map(piece=>piece.id))
   const [ordered, setOrdered] = useState(previous)
@@ -41,7 +42,8 @@ export function InventoryOrder({pieces, busy, save, cancel}: OrderProps) {
   }
 
   return <>
-    <p>Esta ordem define como os produtos aparecem na vitrine. A lista inclui todas as peças, inclusive as ocultas.</p>
+    <p>{category ? 'Esta ordem define como as peças aparecem nesta categoria na vitrine.' :
+      'Esta ordem define como os produtos aparecem na vitrine. A lista inclui todas as peças, inclusive as ocultas.'}</p>
     <div className="bar inventory-mode-actions">
       <button className="primary" type="button" disabled={busy || !valid || ordered.every((id,i)=>id===previous[i])}
         onClick={()=>save(previous,ordered)}>Salvar ordem</button>

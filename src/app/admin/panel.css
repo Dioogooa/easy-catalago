@@ -497,3 +497,9 @@
 @media(max-width:960px) {
   .inventory-row.category-row { grid-template-columns:60px minmax(0,1fr) }
 }
+@media(min-width:961px) {
+  .category-product-row { grid-template-columns:60px minmax(0,1fr) auto }
+}
+@media(max-width:960px) {
+  .inventory-row.category-product-row .inventory-thumb { grid-row:auto }
+}

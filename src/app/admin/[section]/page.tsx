@@ -24,7 +24,7 @@ export default async function Section({params,searchParams}:{
       for (const {categoryId} of pieces) {
         if (categoryId) productCounts[categoryId] = (productCounts[categoryId] ?? 0) + 1
       }
-      return <Categories items={categories} productCounts={productCounts}/>
+      return <Categories items={categories} productCounts={productCounts} pieces={pieces}/>
     }
     case 'aparencia': return <Appearance initial={theme} bannerImage={bannerImage} showHero={showHero} name={name} pieces={visible} info={contact}
       favorites={readFavoritePalettes(store.settings?.design)}
