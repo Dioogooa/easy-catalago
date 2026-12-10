@@ -38,7 +38,7 @@ export default async function Home() {
       <section id="exemplo">
         <div className="demo">
           <h2 tabIndex={-1}>Da vitrine à mensagem</h2>
-          <p>Ajuste as quantidades para ver o pedido. Este exemplo não envia mensagens.</p>
+          <p>Ajuste as quantidades para ver o pedido.</p>
           <Example/>
           <p>O lojista combina o pagamento e confirma a venda com o cliente.</p>
         </div>
