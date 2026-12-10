@@ -24,7 +24,7 @@ export function HomeResources() {
         </div>
         <picture className="home-resource-storefront">
           <source media="(min-width:700px)" srcSet="/vitrine-desktop.webp" width={1263} height={1037}/>
-          <img src="/vitrine-celular.webp" width={438} height={867} loading="lazy" decoding="async"
+          <img src="/vitrine-celular.webp" width={436} height={870} loading="lazy" decoding="async"
             alt="Captura de uma vitrine com a identidade visual da loja, filtros e produtos em grade."/>
         </picture>
       </article>
