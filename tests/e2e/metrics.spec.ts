@@ -49,6 +49,22 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     const viewport = page.viewportSize()!
     const narrow = viewport.width <= 780
     if (narrow) await page.setViewportSize({...viewport,width:320})
+    if (narrow) {
+      for (const [title,label] of [
+        ['Atividade da vitrine','Ver métricas'],
+        ['Produtos','Gerenciar produtos'],
+        ['Categorias','Gerenciar categorias'],
+        ['Meu perfil','Editar perfil'],
+      ]) {
+        const card = page.getByRole('region',{name:title,exact:true})
+        const heading = (await card.getByRole('heading',{name:title}).boundingBox())!
+        const action = (await card.getByRole('link',{name:label}).boundingBox())!
+        const bounds = (await card.boundingBox())!
+        expect(action.x).toBeGreaterThanOrEqual(heading.x+heading.width-1)
+        expect(action.x+action.width).toBeLessThanOrEqual(bounds.x+bounds.width)
+        expect(action.height).toBeGreaterThanOrEqual(44)
+      }
+    }
     const identity = page.getByRole('region',{name,exact:true})
     const open = publication.getByRole('link',{name:'Abrir vitrine'})
     const copy = publication.getByRole('button',{name:'Copiar link'})
