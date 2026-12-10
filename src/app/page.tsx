@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Brand } from './brand'
+import { HomeLinks } from './home-links'
+import { HomeMobileMenu } from './home-mobile-menu'
 import { Example } from './example'
 import { isSignedIn } from './session'
 import './home.css'
@@ -11,9 +13,11 @@ export default async function Home() {
   return <div className="platform home">
     <header>
       <Brand href={brandHref}/>
+      <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
       <Link className="enter" href={signedIn ? '/admin' : '/login'}>
         {signedIn ? 'Minha loja' : 'Entrar'} <span aria-hidden="true">↗</span>
       </Link>
+      <HomeMobileMenu/>
     </header>
     <main>
       <section className="hero">
