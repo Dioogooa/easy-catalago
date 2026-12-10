@@ -127,3 +127,20 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
     await expect(demo.getByText(name,{exact:true})).toBeVisible()
   }
 })
+
+test('exibir as peças separadas e atualizar a prévia azul-petróleo', async ({page})=>{
+  if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/#exemplo')
+  const example = page.locator('#exemplo')
+  await expect(example.getByRole('heading',{name:'Ateliê Aurora'})).toHaveCSS('color','rgb(18, 78, 87)')
+  const products = example.getByRole('listitem')
+  await expect(products).toHaveCount(2)
+  const first = (await products.nth(0).boundingBox())!
+  const second = (await products.nth(1).boundingBox())!
+  expect(second.y).toBeGreaterThan(first.y+first.height)
+  const preview = example.locator('.preview')
+  await expect(preview).toHaveCSS('background-color','rgb(18, 78, 87)')
+  await example.getByRole('button',{name:'Adicionar Bolsa Sol'}).click()
+  await expect(preview.getByText(/Total estimado/)).toContainText('138,90')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})

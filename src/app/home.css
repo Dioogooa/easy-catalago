@@ -1,6 +1,6 @@
 .home { background:var(--paper); --home-header-height:88px }
 .home :is(.home-header-inner,.hero,.demo,.home-width) { width:min(88%,1160px); margin:auto }
-.actions,.piece,.counter { display:flex; align-items:center }
+.actions,.counter { display:flex; align-items:center }
 .home-header { position:sticky; top:0; z-index:10 }
 .home-header::before {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
@@ -71,18 +71,28 @@
 .home-catalog-items li span { font-size:.85rem; color:var(--muted) }
 #exemplo { background:white; padding:64px 0 }
 .home h2 { font-size:clamp(2.25rem,4vw,3.5rem); margin-bottom:16px }
-.example { display:grid; grid-template-columns:1fr 1fr; margin:30px 0 18px; border:1px solid #ccd7d4; border-radius:20px; overflow:hidden }
+.example { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:30px 0 18px; border:1px solid #ccd7d4; border-radius:20px; overflow:hidden }
 .example>div { padding:clamp(20px,3vw,42px) }
 .example h3 { margin:0 0 18px; font-size:1.2rem }
-.piece { gap:14px; padding:12px 0; flex-wrap:wrap }
-.piece img { border-radius:12px }
-.piece small { margin-top:0 }
-.counter { border:1px solid #879699; border-radius:12px; margin-left:auto; gap:8px }
-.counter button { min-width:40px; height:44px; font-size:1.3rem }
+.example .example-shop { background:#f5f9f8 }
+.example .example-shop h3 { color:var(--petrol); font:normal clamp(1.65rem,3vw,2.3rem)/1.1 Georgia,serif }
+.example-pieces { display:grid; gap:12px; margin:0; padding:0; list-style:none }
+.piece {
+  display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:12px;
+  padding:10px; background:white; border:1px solid #d4e3df; border-radius:14px;
+}
+.piece img { width:64px; border-radius:9px; background:var(--paper) }
+.piece small { margin-top:2px }
+.counter { border:1px solid #879699; border-radius:10px; gap:4px; color:var(--petrol) }
+.counter button { min-width:44px; height:44px; font-size:1.3rem; border-radius:9px }
+.counter button:enabled:hover { background:#edf6f4 }
 .counter button:disabled { cursor:default; opacity:.4 }
-.preview { background:#e2f0eb }
-.preview div { background:white; padding:20px; white-space:pre-line; border-radius:16px 16px 16px 0 }
-@media(max-width:920px) { .example { grid-template-columns:1fr } }
+.preview { background:var(--petrol); color:white }
+.preview div {
+  background:var(--paper); color:var(--ink); padding:clamp(14px,3vw,24px);
+  white-space:pre-line; border-radius:16px 16px 16px 0;
+}
+@media(max-width:920px) { .example { grid-template-columns:minmax(0,1fr) } }
 @media(max-width:760px) {
   .hero { grid-template-columns:1fr; padding:32px 0; gap:24px }
   .home-catalog { width:min(100%,480px); justify-self:center }
@@ -94,9 +104,9 @@
   #exemplo { padding:40px 0 }
 }
 @media(max-width:490px) {
-  .piece { display:grid; grid-template-columns:70px 1fr; gap:8px 14px }
+  .piece { grid-template-columns:52px minmax(0,1fr); gap:8px 10px }
   .piece img { grid-row:span 2 }
-  .counter { margin:0; justify-self:start }
+  .counter { grid-column:2; justify-self:start }
 }
 
 .home-section { padding:clamp(40px,6vw,80px) 0 }
