@@ -15,6 +15,8 @@ test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
   const header = page.getByRole('banner')
   const nav = header.getByRole('navigation',{name:'Seções da página inicial'})
   const menu = header.getByRole('button',{name:'Menu da página inicial'})
+  const logo = header.getByRole('img',{name:'Easy Catálogo'})
+  await expect(logo).toHaveCSS('width', mobile ? '104px' : '156px')
 
   if (mobile) {
     await expect(nav).toBeHidden()

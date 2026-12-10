@@ -27,6 +27,7 @@
 .home-mobile-menu { display:none }
 @media(max-width:980px) {
   .home { --home-header-height:68px }
+  .home-header .brand img { width:104px }
   .home-header-inner { grid-template-columns:minmax(0,1fr) auto auto; gap:8px }
   .home-desktop-nav { display:none }
   .home-mobile-menu { display:block }
