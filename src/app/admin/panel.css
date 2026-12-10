@@ -64,7 +64,7 @@
 .shop-card h2 { font:normal clamp(2rem,4vw,3.15rem)/1.08 Georgia,serif; margin-bottom:10px }
 .shop-address { display:flex; align-items:center; gap:8px }
 .shop-address span { min-width:0; overflow-wrap:anywhere }
-.shop-activity .outline { min-height:44px }
+.shop-activity .outline,.shop-profile .outline { min-height:44px }
 .shop-activity-counts {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:16px 0 0;
   border-block-start:1px solid #dee5e3;

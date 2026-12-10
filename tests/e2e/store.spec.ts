@@ -530,10 +530,13 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
       await page.getByRole('link',{name:'WhatsApp',exact:true}).click()
       await expect(mobileNav.getByRole('link',{name:'Ajustes'})).toHaveAttribute('aria-current','location')
       await mobileNav.getByRole('link',{name:'Minha loja'}).click()
-      await expect(page.getByRole('link',{name:'Métricas',exact:true})).toBeVisible()
     } else {
       await page.goto('/admin')
     }
+    const profileLink = page.getByRole('region',{name:'Meu perfil'}).getByRole('link',{name:'Editar perfil'})
+    await profileLink.press('Enter')
+    await expect(page.getByRole('heading',{name:'Meu perfil',level:1})).toBeVisible()
+    await page.goBack()
     await expect(categoriesSummary.locator('dd')).toHaveText(['1'])
     await expect(categoriesSummary.getByText('Produtos sem categoria')).toHaveCount(0)
     await expect(checklist.getByRole('progressbar')).toHaveAttribute('value','3')

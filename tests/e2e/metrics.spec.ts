@@ -77,7 +77,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     if (narrow) {
       await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
       const nav = await page.getByRole('navigation',{name:'Navegação principal do painel'}).boundingBox()
-      const lastLink = await page.getByRole('region',{name:'Gerenciar loja'}).getByRole('link',{name:'Métricas'}).boundingBox()
+      const lastLink = await page.getByRole('region',{name:'Meu perfil'}).getByRole('link',{name:'Editar perfil'}).boundingBox()
       expect(lastLink!.y + lastLink!.height).toBeLessThanOrEqual(nav!.y)
       await page.setViewportSize(viewport)
     }
