@@ -168,13 +168,41 @@
   border-top:1px solid #d4e3df; font-size:.82rem;
 }
 .home-step-detail svg { flex:none }
+.home-section + .home-stable-link-section { padding-top:0; border-top:0 }
 .home-stable-link {
+  display:grid; align-items:center; gap:clamp(24px,4vw,48px);
   padding:clamp(22px,5vw,58px); border-radius:20px;
   background:var(--petrol); color:white;
 }
 .home-stable-link h2 { color:inherit }
 .home-stable-link h2 em { color:#ffd4bd; display:block }
 .home-stable-link-copy p { max-width:43ch; color:#edf5f3 }
+.home-link-cards { display:grid; gap:10px }
+.home-link-card {
+  margin:0; padding:14px; min-width:0; border-radius:12px;
+  background:#f5f8f7; color:var(--petrol);
+}
+.home-link-store { background:#fff5ec }
+.home-link-card figcaption {
+  display:flex; align-items:center; gap:7px; padding-bottom:9px; border-bottom:1px solid #cedbd7;
+  font-weight:700;
+}
+.home-link-product { display:flex; align-items:center; gap:9px; margin:12px 0 }
+.home-link-product img { flex:none; border-radius:8px; background:white }
+.home-link-product b { line-height:1.2 }
+.home-link-prices { display:grid; gap:6px; margin:0; font-size:.875rem }
+.home-link-prices div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 8px }
+.home-link-prices dd { margin:0 }
+.home-link-prices dt,.home-link-prices s { color:var(--muted) }
+.home-link-card .home-link-live-price { font-size:1.25rem; color:var(--petrol) }
+.home-stable-link .home-link-address {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 9px;
+  margin-top:10px; padding:8px 10px; border:1px solid #8eb6b8; border-radius:10px;
+  color:#edf5f3; font-size:.875rem;
+}
+.home-link-address strong { color:#ffd4bd }
+@media(min-width:620px) { .home-link-cards { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(min-width:1000px) { .home-stable-link { grid-template-columns:minmax(0,4fr) minmax(0,6fr) } }
 @media(max-width:760px) {
   .home-steps { grid-template-columns:minmax(0,1fr); grid-template-rows:none; gap:26px }
   .home-steps::before { display:none }
