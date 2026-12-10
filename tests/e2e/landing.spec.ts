@@ -162,3 +162,18 @@ test('mostrar a jornada do lojista em três etapas, do rascunho à publicação'
   else expect(last.x).toBeGreaterThan(first.x+first.width)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
+
+test('mostrar o preço atualizado no painel e na vitrine do mesmo endereço', async ({page})=>{
+  if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/')
+  const section = page.getByRole('region',{name:'Mudou o preço? O link continua o mesmo.'})
+  const panel = section.getByRole('figure',{name:'No painel'})
+  const shopfront = section.getByRole('figure',{name:'Na vitrine'})
+  await expect(panel).toContainText('Camiseta Maré')
+  await expect(panel).toContainText(/R\$\s*69,90/)
+  await expect(panel).toContainText(/R\$\s*59,90/)
+  await expect(shopfront).toContainText('Camiseta Maré')
+  await expect(shopfront).toContainText(/R\$\s*59,90/)
+  await expect(section.getByText('/atelie-aurora',{exact:true})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})

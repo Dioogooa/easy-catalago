@@ -60,7 +60,7 @@ export function HomePublishSteps() {
                 <span className="home-step-monogram" aria-hidden="true">A</span>
                 <div><b>{exampleShop.name}</b><small>Vitrine publicada</small></div>
               </div>
-              <div className="home-step-detail"><Link2 size={15} aria-hidden="true"/> <span>/atelie-aurora</span></div>
+              <div className="home-step-detail"><Link2 size={15} aria-hidden="true"/> <span>{exampleShop.path}</span></div>
             </div>
           </div>
         </li>
