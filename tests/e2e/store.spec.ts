@@ -374,9 +374,12 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(button('Adicionar à categoria')).toBeDisabled()
     for (const member of [firstMember,secondMember]) {
       await productSearch.fill(member.id===firstMember.id ? 'BÓLSA' : member.reference.toLowerCase())
-      const candidate = page.getByLabel('Produto para adicionar')
-      await expect(candidate.locator('option')).toHaveCount(2)
-      await candidate.selectOption(member.id)
+      const results = page.getByRole('group',{name:'Produto para adicionar'})
+      const candidate = results.getByRole('radio',{name:new RegExp(member.name!)})
+      await expect(results.getByRole('radio')).toHaveCount(1)
+      await expect(results.getByText(member.reference,{exact:true})).toBeVisible()
+      await expect(candidate).toBeVisible()
+      await candidate.check()
       await button('Adicionar à categoria').click()
       await expect(members.getByRole('heading',{name:member.name!})).toBeVisible()
     }
