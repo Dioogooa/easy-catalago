@@ -39,7 +39,7 @@
   color:#124e57; background:#fff; border:1px solid #cadbd8;
   border-radius:16px; padding:10px 15px; gap:11px;
 }
-.front footer>a svg:first-child { width:28px; height:32px; flex:none }
+.front footer>a img { flex:none }
 .front footer>a span { font-size:.75rem; font-weight:500; text-align:left }
 .front footer>a b { display:block; font-size:1rem; letter-spacing:-.035em }
 .front footer>a svg:last-child { margin-left:6px }
