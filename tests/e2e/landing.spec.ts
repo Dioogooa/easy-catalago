@@ -177,3 +177,18 @@ test('mostrar o preço atualizado no painel e na vitrine do mesmo endereço', as
   await expect(section.getByText('/atelie-aurora',{exact:true})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
+
+test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recursos', async ({page})=>{
+  if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/#recursos')
+  const resources = page.getByRole('region',{name:'Recursos'})
+  const catalog = resources.getByRole('figure',{name:'Ateliê Aurora'})
+  await expect(catalog.getByRole('listitem')).toHaveCount(2)
+  const order = resources.getByRole('article',{name:'Várias peças no mesmo pedido'})
+  await expect(order).toContainText('2x — Camiseta Maré · #P1001')
+  await expect(order).toContainText('1x — Bolsa Sol · #P1002')
+  const metrics = resources.getByRole('article',{name:'Cliques para WhatsApp'})
+  await expect(metrics.getByText('Sessões com clique no WhatsApp',{exact:true})).toBeVisible()
+  await expect(metrics).toContainText('O lojista combina o pagamento e confirma a venda com o cliente.')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
