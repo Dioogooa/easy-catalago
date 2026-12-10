@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react'
+import { BarChart3, MessageCircle } from 'lucide-react'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
 import { HomeCatalogPreview } from './home-catalog-preview'
@@ -36,7 +36,21 @@ export function HomeResources() {
             <p className="home-resource-message">{sampleMessage}</p>
           </div>
         </article>
-        <article className="home-resource-copy"><h3>Métricas da vitrine</h3><p>Acompanhe sessões com visita e sessões com clique no WhatsApp.</p></article>
+        <article className="home-resource-card home-resource-metrics" aria-labelledby="resource-metrics-title">
+          <div className="home-resource-copy">
+            <h3 id="resource-metrics-title">Cliques para WhatsApp</h3>
+            <p>Veja quantas sessões tiveram clique para continuar o pedido no WhatsApp.</p>
+          </div>
+          <div className="home-resource-sample">
+            <div className="home-resource-label"><BarChart3 size={17} aria-hidden="true"/> Métricas da vitrine</div>
+            <p className="home-resource-period">Últimos 7 dias · Dados ilustrativos</p>
+            <dl className="home-resource-metric-values">
+              <div><dt>Sessões com visita à vitrine</dt><dd>128</dd></div>
+              <div><dt>Sessões com clique no WhatsApp</dt><dd>24</dd></div>
+            </dl>
+            <p className="home-resource-sale-note">O lojista combina o pagamento e confirma a venda com o cliente.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
