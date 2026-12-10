@@ -95,3 +95,34 @@ test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({pag
   expect(await surface()).toMatchObject({opacity:'0',duration:'0s'})
   expect((await header.boundingBox())!.height).toBe(height)
 })
+
+test('mostrar na abertura a mesma loja e peças da demonstração', async ({page})=>{
+  const mobile = page.viewportSize()!.width <= 760
+  if (mobile) await page.setViewportSize({...page.viewportSize()!,width:390})
+  await page.goto('/')
+  const hero = page.getByRole('region',{name:/Sua vitrine online/})
+  const heading = hero.getByRole('heading',{level:1,name:/Sua vitrine online\. Seus pedidos no WhatsApp\./})
+  const create = hero.getByRole('link',{name:'Criar minha loja'})
+  const example = hero.getByRole('link',{name:'Ver exemplo'})
+  const preview = hero.getByRole('figure',{name:'Ateliê Aurora'})
+  await expect(heading).toBeVisible()
+  await expect(create).toHaveAttribute('href','/cadastro')
+  await expect(example).toHaveAttribute('href','#exemplo')
+  const previewBounds = (await preview.boundingBox())!
+  if (mobile) {
+    for (const element of [heading,create,example]) {
+      const bounds = (await element.boundingBox())!
+      expect(previewBounds.y).toBeGreaterThanOrEqual(bounds.y+bounds.height)
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390)
+  } else {
+    const titleBounds = (await heading.boundingBox())!
+    expect(previewBounds.x).toBeGreaterThanOrEqual(titleBounds.x+titleBounds.width)
+  }
+  const demo = page.locator('#exemplo')
+  await expect(demo.getByRole('heading',{name:'Ateliê Aurora'})).toBeVisible()
+  for (const name of ['Camiseta Maré','Bolsa Sol']) {
+    await expect(preview.getByText(name,{exact:true})).toBeVisible()
+    await expect(demo.getByText(name,{exact:true})).toBeVisible()
+  }
+})
