@@ -47,9 +47,18 @@ export default async function Home() {
         <div className="home-width">
           <h2 tabIndex={-1}>Como funciona</h2>
           <ol className="home-items">
-            <li><h3>Monte sua vitrine</h3><p>Crie sua loja, cadastre os produtos e configure o WhatsApp.</p></li>
-            <li><h3>Compartilhe o link</h3><p>Publique a vitrine e envie o endereço aos clientes.</p></li>
-            <li><h3>Receba pedidos</h3><p>O cliente escolhe as peças, revisa o pedido e envia pelo WhatsApp.</p></li>
+            <li>
+              <h3>Crie sua loja</h3>
+              <p>Faça o cadastro e confirme seu e-mail. A loja começa como rascunho.</p>
+            </li>
+            <li>
+              <h3>Configure o WhatsApp e adicione um produto</h3>
+              <p>Informe o número que recebe os pedidos. Para cadastrar a primeira peça, basta uma foto.</p>
+            </li>
+            <li>
+              <h3>Publique e compartilhe seu link</h3>
+              <p>Coloque o endereço na bio do Instagram ou no Status do WhatsApp.</p>
+            </li>
           </ol>
         </div>
       </section>
