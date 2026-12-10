@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { HomeCatalogPreview } from './home-catalog-preview'
 import { Brand } from './brand'
 import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
@@ -33,7 +33,7 @@ export default async function Home() {
           </div>
           <small>30 dias grátis a partir da primeira publicação.<br/>Depois, <strong>R$ 39 por mês por loja.</strong></small>
         </div>
-        <Image src="/vila.svg" alt="" width={540} height={350} priority/>
+        <HomeCatalogPreview/>
       </section>
       <section id="exemplo">
         <div className="demo">
