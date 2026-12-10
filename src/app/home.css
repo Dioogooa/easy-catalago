@@ -111,20 +111,28 @@
 
 .home-section { padding:clamp(40px,6vw,80px) 0 }
 .home-section + .home-section { border-top:1px solid #deded7 }
-.home-items {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(18px,3vw,36px); margin:24px 0 0;
+.home-resource-brand,.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
+.home-resource-brand {
+  align-items:center; padding:clamp(16px,4vw,46px); border-radius:20px; background:#e1eeea;
 }
-.home-items { padding:0 }
-.home-items h3 { margin:0 0 6px; color:var(--petrol) }
+.home-resources-grid { margin-top:clamp(16px,3vw,32px) }
+.home-resource-copy h3 {
+  color:var(--petrol); margin:0 0 8px;
+  font:normal clamp(1.55rem,3.1vw,2.55rem)/1.08 Georgia,serif; letter-spacing:-.028em;
+}
+.home-resource-copy p { max-width:42ch }
+.home-catalog-showcase .home-catalog-mast { flex-direction:column; text-align:center; gap:8px }
+.home-catalog-showcase .home-catalog-items img { aspect-ratio:4/3 }
+.home-catalog-showcase { width:100%; max-width:480px; justify-self:center }
+@media(min-width:761px) {
+  .home-resource-brand { grid-template-columns:minmax(0,4fr) minmax(0,6fr) }
+  .home-resources-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
 .home-price { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px }
 .home-price strong { font-size:clamp(1.75rem,4vw,2.5rem) }
 .home-faq details { border-bottom:1px solid #ccd7d4 }
 .home-faq summary { padding:14px 0; min-height:44px; color:var(--petrol); font-weight:650; cursor:pointer }
 .home-faq p { margin-bottom:16px }
-@media(max-width:760px) {
-  .home-items { grid-template-columns:minmax(0,1fr); gap:18px }
-}
 
 .home-steps-intro {
   display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:16px 32px;

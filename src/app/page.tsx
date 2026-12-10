@@ -5,6 +5,7 @@ import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
 import { HomePublishSteps } from './home-publish-steps'
+import { HomeResources } from './home-resources'
 import { HomeStableLink } from './home-stable-link'
 import { Example } from './example'
 import { isSignedIn } from './session'
@@ -47,16 +48,7 @@ export default async function Home() {
       </section>
       <HomePublishSteps/>
       <HomeStableLink/>
-      <section id="recursos" className="home-section">
-        <div className="home-width">
-          <h2 tabIndex={-1}>Recursos</h2>
-          <div className="home-items">
-            <div><h3>Vitrine com a sua marca</h3><p>Personalize logo, cores, banner e exibição em grade ou lista.</p></div>
-            <div><h3>Catálogo organizado</h3><p>Agrupe produtos por categoria e escolha a ordem em que aparecem.</p></div>
-            <div><h3>Métricas da vitrine</h3><p>Acompanhe sessões com visita e sessões com clique no WhatsApp.</p></div>
-          </div>
-        </div>
-      </section>
+      <HomeResources/>
       <section id="preco" className="home-section">
         <div className="home-width home-price">
           <div>
