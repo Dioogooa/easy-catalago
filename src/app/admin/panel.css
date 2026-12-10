@@ -77,6 +77,18 @@
 @media(max-width:480px) {
   .shop-profile > a { width:100% }
 }
+@media(max-width:404px) {
+  .panel :is(.heading:has(> .shop-overview-action),.shop-profile) {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center;
+  }
+  .panel .shop-overview-action {
+    width:auto; min-height:44px; padding:7px 9px; gap:4px;
+    font-size:.8rem; line-height:1.25; white-space:nowrap;
+  }
+  .shop-profile-identity { gap:8px }
+  .shop-profile-icon { width:32px; height:32px; border-radius:9px }
+  .panel .shop-overview-action svg { width:16px; height:16px }
+}
 .shop-activity-counts {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:16px 0 0;
   border-block-start:1px solid #dee5e3;

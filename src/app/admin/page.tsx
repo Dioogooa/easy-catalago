@@ -79,7 +79,7 @@ export default async function Panel() {
           <h2 id="shop-activity">Atividade da vitrine</h2>
           <p>Últimos 7 dias</p>
         </div>
-        <Link className="primary" href="/admin/metricas?dias=7">Ver métricas</Link>
+        <Link className="primary shop-overview-action" href="/admin/metricas?dias=7">Ver métricas</Link>
       </div>
       <dl className="shop-activity-counts">
         <div>
@@ -102,7 +102,7 @@ export default async function Panel() {
     <section aria-labelledby="shop-products">
       <div className="heading">
         <h2 id="shop-products">Produtos</h2>
-        <Link className="primary" href="/admin/produtos">Gerenciar produtos</Link>
+        <Link className="primary shop-overview-action" href="/admin/produtos">Gerenciar produtos</Link>
       </div>
       <div className="shop-summary-counts">
         {productSummary.map(([label,filter,total])=><Link href={`/admin/produtos?status=${filter}`} key={filter}>
@@ -114,7 +114,7 @@ export default async function Panel() {
     <section aria-labelledby="shop-categories">
       <div className="heading">
         <h2 id="shop-categories">Categorias</h2>
-        <Link className="primary" href="/admin/categorias">Gerenciar categorias</Link>
+        <Link className="primary shop-overview-action" href="/admin/categorias">Gerenciar categorias</Link>
       </div>
       <dl className="shop-summary-counts">
         <div>
@@ -135,7 +135,7 @@ export default async function Panel() {
           <p>Edite seu nome, e-mail e endereço.</p>
         </div>
       </div>
-      <Link className="primary" href="/admin/perfil">Editar perfil <ArrowRight aria-hidden="true"/></Link>
+      <Link className="primary shop-overview-action" href="/admin/perfil">Editar perfil <ArrowRight aria-hidden="true"/></Link>
     </section>
   </main>
 }
