@@ -1,12 +1,13 @@
 import Image from 'next/image'
+import { Sun } from 'lucide-react'
 import { currency } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
 
-export function HomeCatalogPreview() {
-  return <figure className="home-catalog" aria-labelledby="home-catalog-name">
+export function HomeCatalogPreview({ showcase = false }: { showcase?: boolean }) {
+  return <figure className={showcase ? 'home-catalog home-catalog-showcase' : 'home-catalog'} aria-label={exampleShop.name}>
     <figcaption className="home-catalog-mast">
-      <span className="home-catalog-mark" aria-hidden="true">A</span>
-      <span id="home-catalog-name">{exampleShop.name}</span>
+      <span className="home-catalog-mark" aria-hidden="true">{showcase ? <Sun size={24}/> : 'A'}</span>
+      <span>{exampleShop.name}</span>
     </figcaption>
     <ul className="home-catalog-items">
       {exampleShop.items.map(item=><li key={item.ref}>
