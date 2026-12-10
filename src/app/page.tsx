@@ -5,6 +5,7 @@ import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
 import { Example } from './example'
+import { exampleShop } from './example-catalog'
 import { isSignedIn } from './session'
 import './home.css'
 
@@ -46,7 +47,7 @@ export default async function Home() {
       <section id="como-funciona" className="home-section">
         <div className="home-width">
           <h2 tabIndex={-1}>Como funciona</h2>
-          <ol className="home-items">
+          <ol className="home-items home-steps">
             <li>
               <h3>Crie sua loja</h3>
               <p>Faça o cadastro e confirme seu e-mail. A loja começa como rascunho.</p>
@@ -58,6 +59,14 @@ export default async function Home() {
             <li>
               <h3>Publique e compartilhe seu link</h3>
               <p>Coloque o endereço na bio do Instagram ou no Status do WhatsApp.</p>
+              <figure className="home-share-example">
+                <figcaption>Exemplo de bio no Instagram</figcaption>
+                <div className="home-share-profile">
+                  <span className="home-share-avatar" aria-hidden="true">A</span>
+                  <div><b>{exampleShop.name}</b><p>Veja as peças e faça seu pedido pelo WhatsApp.</p></div>
+                </div>
+                <span className="home-share-address">/atelie-aurora</span>
+              </figure>
             </li>
           </ol>
         </div>
