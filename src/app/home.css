@@ -1,7 +1,12 @@
 .home { background:var(--paper); --home-header-height:88px }
 .home :is(.home-header-inner,.hero,.demo,.home-width) { width:min(88%,1160px); margin:auto }
 .actions,.piece,.counter { display:flex; align-items:center }
-.home-header { position:sticky; top:0; z-index:10; background:var(--paper); box-shadow:0 1px #d4e3df }
+.home-header { position:sticky; top:0; z-index:10 }
+.home-header::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:var(--paper); box-shadow:0 1px #d4e3df; opacity:0;
+}
+.home-header[data-scrolled=true]::before { opacity:1 }
 .home main > section[id] { scroll-margin-top:calc(var(--home-header-height) + 12px) }
 .home-header-inner {
   position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
