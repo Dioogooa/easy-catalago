@@ -15,7 +15,7 @@ export const metadata = {title:'Minha loja'}
 
 export default async function Panel() {
   const store = await currentShop()
-  const {verified,connected,visible,pieces,ready} = view(store)
+  const {verified,connected,visible,pieces,ready,categories} = view(store)
   const sent = !verified && await prisma.accountLink.count({where:{userId:store.ownerId,kind:'VERIFY',expiresAt:{gt:new Date()}}})
   const plan = subscription(store)
   const live = store.publication === 'PUBLISHED' && !plan.expired
@@ -32,6 +32,7 @@ export default async function Panel() {
     [!!visible.length,visible.length?'Produto com foto':'Adicionar produto com foto','/admin/produtos'],
   ] as const
   const count = steps.filter(([ok])=>ok).length
+  const uncategorizedProducts = pieces.filter(piece=>piece.categoryId===null).length
   const activeProducts = pieces.filter(piece=>piece.status==='ACTIVE').length
   const productSummary = [
     ['Ativos', 'ativos', activeProducts],
@@ -103,12 +104,28 @@ export default async function Panel() {
         <h2 id="shop-products">Produtos</h2>
         <Link className="outline" href="/admin/produtos">Gerenciar produtos</Link>
       </div>
-      <div className="shop-product-counts">
+      <div className="shop-summary-counts">
         {productSummary.map(([label,filter,total])=><Link href={`/admin/produtos?status=${filter}`} key={filter}>
           <span>{label}</span>
           <strong>{total.toLocaleString('pt-BR')}</strong>
         </Link>)}
       </div>
+    </section>
+    <section aria-labelledby="shop-categories">
+      <div className="heading">
+        <h2 id="shop-categories">Categorias</h2>
+        <Link className="outline" href="/admin/categorias">Gerenciar categorias</Link>
+      </div>
+      <dl className="shop-summary-counts">
+        <div>
+          <dt>Total de categorias</dt>
+          <dd>{categories.length.toLocaleString('pt-BR')}</dd>
+        </div>
+        {uncategorizedProducts>0 && <div>
+          <dt>Produtos sem categoria</dt>
+          <dd>{uncategorizedProducts.toLocaleString('pt-BR')}</dd>
+        </div>}
+      </dl>
     </section>
     <section aria-labelledby="shop-management">
       <h2 id="shop-management">Gerenciar loja</h2>

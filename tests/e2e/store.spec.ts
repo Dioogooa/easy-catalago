@@ -217,6 +217,9 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     const productsSummary = page.getByRole('region',{name:'Produtos',exact:true})
     await page.goto('/admin')
     await expect(productsSummary.getByRole('link',{name:'Gerenciar produtos'})).toHaveAttribute('href','/admin/produtos')
+    const categoriesSummary = page.getByRole('region',{name:'Categorias',exact:true})
+    await expect(categoriesSummary.getByRole('link',{name:'Gerenciar categorias'})).toHaveAttribute('href','/admin/categorias')
+    await expect(categoriesSummary.locator('dd')).toHaveText(['0','2'])
     await productsSummary.getByRole('link',{name:'Ativos 1'}).click()
     await expect(button('Ativos')).toHaveAttribute('aria-pressed','true')
     await expect(legacyRow).toBeVisible()
@@ -531,6 +534,8 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     } else {
       await page.goto('/admin')
     }
+    await expect(categoriesSummary.locator('dd')).toHaveText(['1'])
+    await expect(categoriesSummary.getByText('Produtos sem categoria')).toHaveCount(0)
     await expect(checklist.getByRole('progressbar')).toHaveAttribute('value','3')
     await checklist.getByRole('button',{name:'Publicar vitrine'}).click()
     await expect(identity.getByText('Publicada',{exact:true})).toBeVisible()
