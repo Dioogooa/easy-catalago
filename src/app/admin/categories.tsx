@@ -1,36 +1,98 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, Tags, Trash2 } from 'lucide-react'
-import type { Category } from '@/lib/catalog'
+import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
+import type { Category, Piece } from '@/lib/catalog'
 import { useTask } from './controls'
-import { category, organize, renameCategory } from './manage'
+import { InventoryOrder } from './inventory-order'
+import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
 
-export function Categories({items,productCounts}: {items:Category[];productCounts:Record<string,number>}) {
+export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
+  const [ordering,setOrdering] = useState(false)
   const {busy,run,notice} = useTask()
   const current = items.find(item=>item.id===editing)
 
   function open(key?: string) {
+    setOrdering(false)
     setEditing(key)
     requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
   }
 
-  if (current) return <main>
-    <button type="button" className="outline" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Categorias</button>
-    <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
-    <section>
-      <form onSubmit={event=>{
-        event.preventDefault()
-        const name = new FormData(event.currentTarget).get('name')
-        run(()=>renameCategory(current.id,name))
-      }}>
-        <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
-        <button className="primary" disabled={busy}>Salvar categoria</button>
-      </form>
+  if (current) {
+    const members = pieces.filter(piece=>piece.categoryId===current.id)
+    const candidates = pieces.filter(piece=>piece.categoryId!==current.id)
+    const finishOrder = ()=>open(current.id)
+
+    if (ordering) return <main>
+      <h1 id="categories-heading" tabIndex={-1}>Organizar produtos da categoria</h1>
       {notice}
-    </section>
-  </main>
+      <InventoryOrder pieces={members} busy={busy} category cancel={finishOrder}
+        save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered,current.id),finishOrder)}/>
+    </main>
+
+    return <main>
+      <button type="button" className="outline" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Categorias</button>
+      <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
+      <section>
+        <form onSubmit={event=>{
+          event.preventDefault()
+          const name = new FormData(event.currentTarget).get('name')
+          run(()=>renameCategory(current.id,name))
+        }}>
+          <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
+          <button className="primary" disabled={busy}>Salvar categoria</button>
+        </form>
+        {notice}
+      </section>
+      <section aria-labelledby="category-products">
+        <div className="heading">
+          <h2 id="category-products">Produtos da categoria</h2>
+          <button type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
+            setOrdering(true)
+            requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
+          }}><ListOrdered aria-hidden="true"/> Organizar produtos</button>
+        </div>
+        {candidates.length>0 && <form onSubmit={event=>{
+          event.preventDefault()
+          const form = event.currentTarget
+          const key = new FormData(form).get('product')
+          if (typeof key==='string') run(()=>updateSelectedProducts({action:'category',ids:[key],categoryId:current.id}),()=>form.reset())
+        }}>
+          <label>Produto para adicionar
+            <select name="product" required defaultValue="" disabled={busy}>
+              <option value="" disabled>Escolha um produto</option>
+              {candidates.map(piece=><option key={piece.id} value={piece.id}>
+                {pieceLabel(piece)}{piece.categoryId ? ` · ${items.find(item=>item.id===piece.categoryId)?.name}` : ''}
+              </option>)}
+            </select>
+          </label>
+          <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Adicionar à categoria</button>
+        </form>}
+      </section>
+      <section className="inventory-list" aria-label="Lista de produtos da categoria">
+        {members.length===0 ? <div className="empty"><p>Nenhum produto nesta categoria.</p></div> :
+          <ul>{members.map(piece=>{
+            const label = pieceLabel(piece)
+            return <li key={piece.id} className="inventory-row category-row category-product-row">
+              <div className="inventory-thumb">{piece.image ?
+                <Image src={piece.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}</div>
+              <div className="inventory-info"><h2>{label}</h2><span className="inventory-meta">{piece.reference}</span></div>
+              <div className="inventory-actions category-actions" role="group" aria-label={`Ações de ${label}`}>
+                <button type="button" disabled={busy} onClick={()=>run(()=>updateSelectedProducts(
+                  {action:'category',ids:[piece.id],categoryId:null},current.id
+                ))}><Unlink aria-hidden="true"/> Remover da categoria</button>
+                <button type="button" className="category-delete" disabled={busy} aria-label="Excluir produto" title="Excluir produto"
+                  onClick={()=>{if(window.confirm(`Excluir permanentemente ${label} do catálogo?`)) {
+                    run(()=>updateSelectedProducts({action:'delete',ids:[piece.id]},current.id))
+                  }}}><Trash2 aria-hidden="true"/></button>
+              </div>
+            </li>
+          })}</ul>}
+      </section>
+    </main>
+  }
 
   return <main>
     <h1 id="categories-heading" tabIndex={-1}>Categorias</h1>
@@ -72,4 +134,8 @@ export function Categories({items,productCounts}: {items:Category[];productCount
         })}</ul>}
     </section>
   </main>
+}
+
+function pieceLabel(piece: Piece) {
+  return piece.name?.trim() || `Peça ${piece.reference}`
 }

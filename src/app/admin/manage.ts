@@ -101,24 +101,30 @@ export async function renameCategory(categoryId: string, value: FormDataEntryVal
   },'Categoria atualizada.')
 }
 
-export async function saveProductOrder(previous: string[], ordered: string[]) {
+export async function saveProductOrder(previous: string[], ordered: string[], categoryId?: string) {
   return change(async (tx,storeId)=>{
     const before = z.array(id).parse(previous)
     const next = z.array(id).parse(ordered)
+    const scope = id.optional().parse(categoryId)
+    if (scope) await tx.category.findFirstOrThrow({where:{id:scope,storeId,status:'ACTIVE'},select:{id:true}})
     const products = await tx.product.findMany({
-      where:{storeId}, orderBy:[{position:'asc'},{id:'asc'}], select:{id:true,position:true}
+      where:{storeId}, orderBy:[{position:'asc'},{id:'asc'}], select:{id:true,position:true,categoryId:true}
     })
-    if (before.length !== products.length || products.some((product,index)=>product.id!==before[index]))
+    const inScope = scope ? products.filter(product=>product.categoryId===scope) : products
+    if (before.length !== inScope.length || inScope.some((product,index)=>product.id!==before[index]))
       throw new InputError('A ordem mudou em outra sessão. Cancele e organize novamente.')
 
-    const positions = new Map(products.map(product=>[product.id,product.position]))
-    if (next.length !== products.length || new Set(next).size !== next.length || next.some(key=>!positions.has(key)))
+    const scopedIds = new Set(inScope.map(product=>product.id))
+    if (next.length !== inScope.length || new Set(next).size !== next.length || next.some(key=>!scopedIds.has(key)))
       throw new InputError('Confira os produtos da lista antes de salvar.')
 
-    for (const [position,key] of next.entries()) {
+    let index = 0
+    const fullOrder = products.map(product=>scopedIds.has(product.id) ? next[index++]! : product.id)
+    const positions = new Map(products.map(product=>[product.id,product.position]))
+    for (const [position,key] of fullOrder.entries()) {
       if (positions.get(key) !== position) await tx.product.update({where:{id:key,storeId},data:{position}})
     }
-  },'Ordem da vitrine salva.')
+  },categoryId ? 'Ordem da categoria salva.' : 'Ordem da vitrine salva.')
 }
 
 export async function organize(kind:'product'|'category',key:string,operation:string) {
@@ -154,13 +160,14 @@ const productBatch = z.discriminatedUnion('action',[
   z.object({action:z.literal('category'), ids:z.array(id).min(1), categoryId:id.nullable()})
 ])
 
-export async function updateSelectedProducts(input: z.input<typeof productBatch>) {
+export async function updateSelectedProducts(input: z.input<typeof productBatch>, sourceCategoryId?: string) {
   return change(async (tx,storeId)=>{
     const batch = productBatch.parse(input)
     const selected = new Set(batch.ids)
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
+    const scope = id.optional().parse(sourceCategoryId)
     const products = store.products.filter(product=>selected.has(product.id))
-    if (products.length !== selected.size)
+    if (products.length !== selected.size || (scope && products.some(product=>product.categoryId!==scope)))
       throw new InputError('Alguns produtos saíram da lista. Atualize a seleção.')
 
     const where = {storeId,id:{in:[...selected]}}
