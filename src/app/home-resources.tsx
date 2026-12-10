@@ -1,7 +1,6 @@
 import { BarChart3, MessageCircle } from 'lucide-react'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
-import { HomeCatalogPreview } from './home-catalog-preview'
 
 const [shirt, bag] = exampleShop.items
 const sampleMessage = buildWhatsAppMessage({
@@ -23,7 +22,11 @@ export function HomeResources() {
           <h3>Vitrine com a sua marca</h3>
           <p>Use seu logo e suas cores para apresentar os produtos em grade ou lista.</p>
         </div>
-        <HomeCatalogPreview showcase/>
+        <picture className="home-resource-storefront">
+          <source media="(min-width:700px)" srcSet="/vitrine-desktop.webp" width={1263} height={1037}/>
+          <img src="/vitrine-celular.webp" width={438} height={867} loading="lazy" decoding="async"
+            alt="Captura de uma vitrine com a identidade visual da loja, filtros e produtos em grade."/>
+        </picture>
       </article>
       <div className="home-resources-grid">
         <article className="home-resource-card home-resource-order" aria-labelledby="resource-order-title">
