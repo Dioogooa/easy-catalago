@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation'
 import { currentShop } from '../current'
 import { view } from '@/lib/shop'
 import { readFavoritePalettes } from '@/lib/design'
-import { Categories, Inventory } from '../inventory'
+import { Inventory } from '../inventory'
+import { Categories } from '../categories'
 import { Appearance, WhatsApp } from '../settings'
 
 export default async function Section({params,searchParams}:{

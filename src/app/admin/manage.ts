@@ -94,6 +94,13 @@ export async function category(form:FormData) {
   },'Categoria criada.')
 }
 
+export async function renameCategory(categoryId: string, value: FormDataEntryValue | null) {
+  return change(async (tx,storeId)=>{
+    const name = text.min(1,'Informe o nome.').parse(value)
+    await tx.category.update({where:{id:id.parse(categoryId),storeId,status:'ACTIVE'},data:{name}})
+  },'Categoria atualizada.')
+}
+
 export async function saveProductOrder(previous: string[], ordered: string[]) {
   return change(async (tx,storeId)=>{
     const before = z.array(id).parse(previous)
