@@ -116,6 +116,18 @@
   align-items:center; padding:clamp(16px,4vw,46px); border-radius:20px; background:#e1eeea;
 }
 .home-resources-grid { margin-top:clamp(16px,3vw,32px) }
+.home-resource-card {
+  display:grid; align-content:start; gap:20px; min-width:0;
+  padding:clamp(16px,3vw,32px); border:1px solid #deded7; border-radius:20px;
+  background:white;
+}
+.home-resource-order { background:#f5ebe1 }
+.home-resource-sample { padding:clamp(12px,2vw,20px); border-radius:12px; background:white }
+.home-resource-label { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--petrol) }
+.home-resource-sample .home-resource-message {
+  margin-top:12px; padding:12px; border-radius:12px 12px 12px 0; white-space:pre-line;
+  background:#e1eeea; color:var(--ink); font-size:.875rem;
+}
 .home-resource-copy h3 {
   color:var(--petrol); margin:0 0 8px;
   font:normal clamp(1.55rem,3.1vw,2.55rem)/1.08 Georgia,serif; letter-spacing:-.028em;
