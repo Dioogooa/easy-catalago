@@ -168,6 +168,13 @@
   border-top:1px solid #d4e3df; font-size:.82rem;
 }
 .home-step-detail svg { flex:none }
+.home-stable-link {
+  padding:clamp(22px,5vw,58px); border-radius:20px;
+  background:var(--petrol); color:white;
+}
+.home-stable-link h2 { color:inherit }
+.home-stable-link h2 em { color:#ffd4bd; display:block }
+.home-stable-link-copy p { max-width:43ch; color:#edf5f3 }
 @media(max-width:760px) {
   .home-steps { grid-template-columns:minmax(0,1fr); grid-template-rows:none; gap:26px }
   .home-steps::before { display:none }
