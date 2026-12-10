@@ -28,10 +28,10 @@ export default async function Home() {
           <h1 id="home-title">Sua vitrine online.<br/>Seus pedidos no <em>WhatsApp.</em></h1>
           <p>Crie sua loja e compartilhe um único link. Seu cliente escolhe os produtos sem cadastro e confirma o envio do pedido no WhatsApp.</p>
           <div className="actions">
-            <Link className="primary" href="/cadastro">Criar minha loja <span aria-hidden="true">→</span></Link>
+            <Link className="primary" href="/cadastro" aria-describedby="hero-trial">Criar minha loja <span aria-hidden="true">→</span></Link>
             <a href="#exemplo">Ver exemplo <span aria-hidden="true">↓</span></a>
           </div>
-          <small>30 dias grátis a partir da primeira publicação.<br/>Depois, <strong>R$ 39 por mês por loja.</strong></small>
+          <small id="hero-trial">30 dias grátis a partir da primeira publicação.</small>
         </div>
         <HomeCatalogPreview/>
       </section>

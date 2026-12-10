@@ -107,6 +107,7 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
   const preview = hero.getByRole('figure',{name:'Ateliê Aurora'})
   await expect(heading).toBeVisible()
   await expect(create).toHaveAttribute('href','/cadastro')
+  await expect(create).toHaveAccessibleDescription('30 dias grátis a partir da primeira publicação.')
   await expect(example).toHaveAttribute('href','#exemplo')
   const previewBounds = (await preview.boundingBox())!
   if (mobile) {
