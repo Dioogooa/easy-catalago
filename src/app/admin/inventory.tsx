@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
-import { amount, type Piece, type Contact, type Category } from '@/lib/catalog'
+import { amount, normalizeSearch, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { organize, product, reserve, saveProductOrder, updateSelectedProducts } from './manage'
 import { InventoryOrder } from './inventory-order'
@@ -56,10 +56,6 @@ function ProductForm({initial,categories,contact,close}:Options & {initial:Piece
       </section>
     </div>
   </main>
-}
-
-function normalizeSearch(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
 const visibilityFilters = ['Todos', 'Ativos', 'Visíveis', 'Ocultos'] as const

@@ -3,18 +3,20 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
-import type { Category, Piece } from '@/lib/catalog'
+import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
 import { InventoryOrder } from './inventory-order'
 import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
+  const [productQuery,setProductQuery] = useState('')
   const [ordering,setOrdering] = useState(false)
   const {busy,run,notice} = useTask()
   const current = items.find(item=>item.id===editing)
 
   function open(key?: string) {
+    setProductQuery('')
     setOrdering(false)
     setEditing(key)
     requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
@@ -23,6 +25,10 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   if (current) {
     const members = pieces.filter(piece=>piece.categoryId===current.id)
     const candidates = pieces.filter(piece=>piece.categoryId!==current.id)
+    const term = normalizeSearch(productQuery.trim())
+    const matchingCandidates = candidates.filter(piece=>
+      normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
+    )
     const finishOrder = ()=>open(current.id)
 
     if (ordering) return <main>
@@ -58,17 +64,25 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           event.preventDefault()
           const form = event.currentTarget
           const key = new FormData(form).get('product')
-          if (typeof key==='string') run(()=>updateSelectedProducts({action:'category',ids:[key],categoryId:current.id}),()=>form.reset())
+          if (typeof key==='string') run(()=>updateSelectedProducts({action:'category',ids:[key],categoryId:current.id}),()=>{
+            setProductQuery('')
+            form.reset()
+          })
         }}>
+          <label>Buscar produto por nome ou referência
+            <input type="search" value={productQuery} disabled={busy}
+              onChange={event=>setProductQuery(event.currentTarget.value)}/>
+          </label>
+          {matchingCandidates.length===0 && <p role="status">Nenhum produto encontrado.</p>}
           <label>Produto para adicionar
-            <select name="product" required defaultValue="" disabled={busy}>
+            <select key={term} name="product" required defaultValue="" disabled={busy || !matchingCandidates.length}>
               <option value="" disabled>Escolha um produto</option>
-              {candidates.map(piece=><option key={piece.id} value={piece.id}>
-                {pieceLabel(piece)}{piece.categoryId ? ` · ${items.find(item=>item.id===piece.categoryId)?.name}` : ''}
+              {matchingCandidates.map(piece=><option key={piece.id} value={piece.id}>
+                {pieceLabel(piece)}{piece.name?.trim() ? ` · ${piece.reference}` : ''}{piece.categoryId ? ` · ${items.find(item=>item.id===piece.categoryId)?.name}` : ''}
               </option>)}
             </select>
           </label>
-          <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Adicionar à categoria</button>
+          <button className="primary" disabled={busy || !matchingCandidates.length}><Plus aria-hidden="true"/> Adicionar à categoria</button>
         </form>}
       </section>
       <section className="inventory-list" aria-label="Lista de produtos da categoria">

@@ -18,6 +18,10 @@ export const palette = z.object({primaryColor:color,backgroundColor:color,textCo
     'Aumente o contraste do texto e do destaque com o fundo.')
 export const fallback = {primaryColor:'#124e57',backgroundColor:'#faf7f2',textColor:'#1d2930'}
 
+export function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
 export type Piece = {
   gallery?: string[]
   id:string; reference:string; name:string|null; price:string|null; description:string|null
