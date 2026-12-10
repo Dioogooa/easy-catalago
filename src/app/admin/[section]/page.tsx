@@ -19,7 +19,13 @@ export default async function Section({params,searchParams}:{
       const filter = status === 'ativos' ? 'Ativos' : status === 'ocultos' ? 'Ocultos' : 'Todos'
       return <Inventory key={filter} pieces={pieces} contact={contact} categories={categories} initialVisibility={filter}/>
     }
-    case 'categorias': return <Categories items={categories}/>
+    case 'categorias': {
+      const productCounts: Record<string, number> = {}
+      for (const {categoryId} of pieces) {
+        if (categoryId) productCounts[categoryId] = (productCounts[categoryId] ?? 0) + 1
+      }
+      return <Categories items={categories} productCounts={productCounts}/>
+    }
     case 'aparencia': return <Appearance initial={theme} bannerImage={bannerImage} showHero={showHero} name={name} pieces={visible} info={contact}
       favorites={readFavoritePalettes(store.settings?.design)}
       categories={store.settings?.showCategories?categories:[]}/>

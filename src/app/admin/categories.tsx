@@ -6,7 +6,7 @@ import type { Category } from '@/lib/catalog'
 import { useTask } from './controls'
 import { category, organize, renameCategory } from './manage'
 
-export function Categories({items}: {items:Category[]}) {
+export function Categories({items,productCounts}: {items:Category[];productCounts:Record<string,number>}) {
   const [editing,setEditing] = useState<string>()
   const {busy,run,notice} = useTask()
   const current = items.find(item=>item.id===editing)
@@ -48,6 +48,7 @@ export function Categories({items}: {items:Category[]}) {
     <section className="inventory-list" aria-label="Lista de categorias">
       {items.length===0 ? <div className="empty"><p>Nenhuma categoria cadastrada.</p></div> :
         <ul>{items.map((item,index)=>{
+          const count = productCounts[item.id] ?? 0
           const act = (operation:string)=>run(()=>organize('category',item.id,operation))
           return <li key={item.id} className="inventory-row category-row">
             <div className="inventory-thumb"><Tags aria-hidden="true"/></div>
@@ -55,6 +56,7 @@ export function Categories({items}: {items:Category[]}) {
               <h2><button type="button" className="inventory-edit-name" disabled={busy}
                 onClick={()=>open(item.id)}>{item.name}</button></h2>
             </div>
+            <div className="inventory-status"><span>{count.toLocaleString('pt-BR')} {count===1?'produto':'produtos'}</span></div>
             <div className="inventory-actions category-actions" role="group" aria-label={`Ações de ${item.name}`}>
               <button type="button" disabled={busy || index===0} aria-label="Mover para cima" title="Mover para cima"
                 onClick={()=>act('up')}><ArrowUp aria-hidden="true"/></button>
