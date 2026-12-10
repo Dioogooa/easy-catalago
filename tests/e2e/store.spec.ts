@@ -368,8 +368,15 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByLabel('Nome da categoria').fill('Novidades')
     await button('Salvar categoria').click()
     const members = page.getByRole('region',{name:'Lista de produtos da categoria'})
+    const productSearch = page.getByRole('searchbox',{name:'Buscar produto por nome ou referência'})
+    await productSearch.fill('sem correspondência')
+    await expect(page.getByText('Nenhum produto encontrado.',{exact:true})).toBeVisible()
+    await expect(button('Adicionar à categoria')).toBeDisabled()
     for (const member of [firstMember,secondMember]) {
-      await page.getByLabel('Produto para adicionar').selectOption(member.id)
+      await productSearch.fill(member.id===firstMember.id ? 'BÓLSA' : member.reference.toLowerCase())
+      const candidate = page.getByLabel('Produto para adicionar')
+      await expect(candidate.locator('option')).toHaveCount(2)
+      await candidate.selectOption(member.id)
       await button('Adicionar à categoria').click()
       await expect(members.getByRole('heading',{name:member.name!})).toBeVisible()
     }
