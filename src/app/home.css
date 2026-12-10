@@ -118,6 +118,22 @@
 div.home-items { padding:0 }
 ol.home-items { padding-inline-start:1.4rem }
 .home-items h3 { margin:0 0 6px; color:var(--petrol) }
+.home-steps > li { padding:12px 0 0; border-top:1px solid #b8d0cb }
+.home-steps > li::marker { color:var(--petrol); font-weight:700 }
+.home-share-example {
+  margin:16px 0 0; padding:12px; border:1px solid #d4e3df; border-radius:12px; background:#f5f9f8;
+}
+.home-share-example figcaption { margin-bottom:8px; color:var(--muted); font-size:.8rem }
+.home-share-profile { display:flex; align-items:start; gap:8px; font-size:.92rem }
+.home-share-profile b { color:var(--petrol) }
+.home-share-avatar {
+  display:grid; place-items:center; flex:none; width:32px; height:32px;
+  border-radius:50%; background:var(--petrol); color:var(--paper); font-family:Georgia,serif;
+}
+.home-share-address {
+  display:inline-block; margin-top:8px; border-radius:6px; padding:3px 8px;
+  background:#e5f0ee; color:var(--petrol); font-size:.86rem; font-weight:650;
+}
 .home-price { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px }
 .home-price strong { font-size:clamp(1.75rem,4vw,2.5rem) }
 .home-faq details { border-bottom:1px solid #ccd7d4 }
