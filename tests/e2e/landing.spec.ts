@@ -46,6 +46,16 @@ test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
     }
   }
 
+  const brand = header.getByRole('link',{name:'Easy Catálogo'})
+  await brand.click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  await page.evaluate(()=>scrollTo(0,400))
+  await expect(header).toHaveAttribute('data-scrolled','true')
+  await brand.click()
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  await expect(header).toHaveAttribute('data-scrolled','false')
+
   const account = header.getByRole('link',{name:'Entrar',exact:true})
   await expect(account).toHaveAttribute('href','/login')
   await account.click()

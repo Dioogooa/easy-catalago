@@ -14,7 +14,7 @@ export default async function Home() {
   return <div className="platform home">
     <HomeHeader>
       <div className="home-header-inner">
-        <Brand href={signedIn ? '/admin' : '/'}/>
+        <Brand href={signedIn ? '/admin' : '/'} reload={!signedIn}/>
         <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
         <Link className="enter" href={account.href}>
           {account.label} <span aria-hidden="true">↗</span>
