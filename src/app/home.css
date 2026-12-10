@@ -146,12 +146,17 @@
   font:normal clamp(1.55rem,3.1vw,2.55rem)/1.08 Georgia,serif; letter-spacing:-.028em;
 }
 .home-resource-copy p { max-width:42ch }
-.home-catalog-showcase .home-catalog-mast { flex-direction:column; text-align:center; gap:8px }
-.home-catalog-showcase .home-catalog-items img { aspect-ratio:4/3 }
-.home-catalog-showcase { width:100%; max-width:480px; justify-self:center }
+.home-resource-storefront {
+  display:block; width:100%; max-width:398px; justify-self:center; overflow:hidden;
+  border:1px solid #bccfca; border-radius:16px; box-shadow:0 14px 34px #124e5714;
+}
+.home-resource-storefront img { display:block; width:100%; height:auto }
+@media(min-width:700px) { .home-resource-storefront { max-width:760px } }
 @media(min-width:761px) {
-  .home-resource-brand { grid-template-columns:minmax(0,4fr) minmax(0,6fr) }
   .home-resources-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(min-width:900px) {
+  .home-resource-brand { grid-template-columns:minmax(0,3fr) minmax(0,7fr) }
 }
 .home-price { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px }
 .home-price strong { font-size:clamp(1.75rem,4vw,2.5rem) }
