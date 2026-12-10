@@ -1,10 +1,10 @@
 .home { background:var(--paper) }
-.home header,.hero,.demo { width:min(88%,1160px); margin:auto }
+.home :is(header,.hero,.demo,.home-width) { width:min(88%,1160px); margin:auto }
 .home header,.actions,.piece,.counter { display:flex; align-items:center }
 .home header { justify-content:space-between; padding:28px 0 }
 .enter { border:1px solid; padding:9px 22px; border-radius:10px; text-decoration:none }
 .hero { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:clamp(48px,6vw,96px) 0 }
-.home h1,.demo h2 { font:normal clamp(3rem,5.3vw,5.25rem)/1.04 Georgia,serif; letter-spacing:-.055em; color:var(--petrol) }
+.home h1,.home h2 { font:normal clamp(3rem,5.3vw,5.25rem)/1.04 Georgia,serif; letter-spacing:-.055em; color:var(--petrol) }
 .hero em { text-decoration:underline 5px var(--accent); text-underline-offset:6px }
 .hero p { max-width:445px; font-size:1.14rem; margin:27px 0 }
 .actions { gap:24px; flex-wrap:wrap }
@@ -13,7 +13,7 @@
 .hero small { font-size:.94rem; margin-top:22px }
 .hero img { width:100% }
 #exemplo { background:white; padding:64px 0 }
-.demo h2 { font-size:clamp(2.25rem,4vw,3.5rem); margin-bottom:16px }
+.home h2 { font-size:clamp(2.25rem,4vw,3.5rem); margin-bottom:16px }
 .example { display:grid; grid-template-columns:1fr 1fr; margin:30px 0 18px; border:1px solid #ccd7d4; border-radius:20px; overflow:hidden }
 .example>div { padding:clamp(20px,3vw,42px) }
 .example h3 { margin:0 0 18px; font-size:1.2rem }
@@ -41,4 +41,22 @@
   .piece { display:grid; grid-template-columns:70px 1fr; gap:8px 14px }
   .piece img { grid-row:span 2 }
   .counter { margin:0; justify-self:start }
+}
+
+.home-section { padding:clamp(40px,6vw,80px) 0 }
+.home-section + .home-section { border-top:1px solid #deded7 }
+.home-items {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(18px,3vw,36px); margin:24px 0 0;
+}
+div.home-items { padding:0 }
+ol.home-items { padding-inline-start:1.4rem }
+.home-items h3 { margin:0 0 6px; color:var(--petrol) }
+.home-price { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px }
+.home-price strong { font-size:clamp(1.75rem,4vw,2.5rem) }
+.home-faq details { border-bottom:1px solid #ccd7d4 }
+.home-faq summary { padding:14px 0; min-height:44px; color:var(--petrol); font-weight:650; cursor:pointer }
+.home-faq p { margin-bottom:16px }
+@media(max-width:760px) {
+  .home-items { grid-template-columns:minmax(0,1fr); gap:18px }
 }
