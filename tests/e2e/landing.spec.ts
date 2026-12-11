@@ -8,6 +8,22 @@ const sections = [
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
 
+test('comparar o plano Free com a mensalidade e o teste do Pro', async ({page})=>{
+  if (page.viewportSize()!.width < 700) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/#preco')
+  const pricing = page.getByRole('region',{name:'Preço'})
+  const free = pricing.getByRole('article',{name:'Plano Free'})
+  await expect(free).toContainText('Em preparação')
+  await expect(free).toContainText('Até 10 produtos')
+  await expect(free).toContainText('Até 2 categorias')
+  await expect(free.getByRole('link')).toHaveCount(0)
+  const pro = pricing.getByRole('article',{name:'Plano Pro'})
+  await expect(pro).toContainText('R$ 34,90 por mês por loja')
+  await expect(pro).toContainText('30 dias grátis a partir da primeira publicação')
+  await expect(pro.getByRole('link',{name:'Criar minha loja'})).toHaveAttribute('href','/cadastro')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
+
 test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
   const mobile = page.viewportSize()!.width<=980
   if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})

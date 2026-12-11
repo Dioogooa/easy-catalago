@@ -158,8 +158,38 @@
 @media(min-width:900px) {
   .home-resource-brand { grid-template-columns:minmax(0,3fr) minmax(0,7fr) }
 }
-.home-price { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px }
-.home-price strong { font-size:clamp(1.75rem,4vw,2.5rem) }
+.home-price-grid { display:grid; gap:clamp(14px,3vw,28px) }
+.home-plan {
+  display:flex; flex-direction:column; align-items:stretch; min-width:0;
+  padding:clamp(18px,4vw,40px); border:1px solid #d4e3df; border-radius:20px; background:white;
+  color:var(--petrol);
+}
+.home-plan-pro { background:var(--petrol); color:#fff; border-color:var(--petrol) }
+.home-plan-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; min-height:34px }
+.home-plan-heading h3 { margin:0; font-size:1.25rem }
+.home-plan-badge {
+  border-radius:99px; padding:4px 10px; background:#e1eeea; font-size:.8rem; font-weight:650;
+}
+.home-plan .home-plan-price {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 10px; margin:14px 0 8px; color:inherit;
+}
+.home-plan-price strong { font:normal clamp(2.6rem,6vw,4.2rem)/1 Georgia,serif; letter-spacing:-.05em }
+.home-plan-pro .home-plan-price strong,.home-plan-pro .home-plan-terms b { color:#ffd4bd }
+.home-plan-pro .home-plan-terms { color:#edf5f3 }
+.home-plan-features {
+  display:grid; gap:10px; list-style:none; padding:18px 0 0; margin:20px 0 24px;
+  border-top:1px solid #d4e3df; color:inherit;
+}
+.home-plan-pro .home-plan-features { border-color:#8aafb3 }
+.home-plan-features li { display:flex; align-items:start; gap:9px }
+.home-plan-features svg { flex:none; margin-top:4px }
+.home-plan-pro .home-plan-features svg { color:#ffd4bd }
+.home .home-plan-action {
+  align-self:start; margin-top:auto; background:#ffd4bd; color:#124e57; text-align:center;
+}
+.home .home-plan-action:hover { background:#ffe5d7 }
+.home .home-plan-action:focus-visible { outline-color:#fff }
+@media(min-width:700px) { .home-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 .home-faq details { border-bottom:1px solid #ccd7d4 }
 .home-faq summary { padding:14px 0; min-height:44px; color:var(--petrol); font-weight:650; cursor:pointer }
 .home-faq p { margin-bottom:16px }
