@@ -165,6 +165,7 @@
 .home-resource-storefront .hero-surface { margin-bottom:0 }
 .home-resource-storefront .hero-surface .intro { padding:clamp(18px,5cqw,34px) 6% }
 .home-resource-storefront .hero-mark { width:44px; margin-bottom:10px; border-radius:12px; font-size:1.2rem }
+.home-resource-storefront [data-align=left] .hero-mark { margin-inline-start:0 }
 .home-resource-storefront .identity h4 { margin:0; line-height:1.1; text-wrap:balance }
 .home-resource-storefront .intro p { color:inherit; margin-top:6px }
 .home-resource-storefront .front-inner { padding:clamp(10px,3cqw,20px) }
