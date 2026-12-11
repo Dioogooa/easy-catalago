@@ -1,6 +1,6 @@
 'use client'
 
-import { Check } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { annualProPrice, monthlyProPrice } from '@/lib/subscription'
@@ -24,6 +24,12 @@ function PlanFeatures({ items }: { items: string[] }) {
   return <ul className="home-plan-features" role="list">
     {items.map(item=><li key={item}><Check size={17} aria-hidden="true"/><span>{item}</span></li>)}
   </ul>
+}
+
+function PlanActionBorder() {
+  return <svg className="home-plan-action-border" aria-hidden="true" viewBox="0 0 200 48" preserveAspectRatio="none">
+    <rect x="1" y="1" width="198" height="46" rx="10" pathLength="100" vectorEffect="non-scaling-stroke"/>
+  </svg>
 }
 
 export function HomePricing({ signedIn }: { signedIn: boolean }) {
@@ -51,7 +57,8 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           <p className="home-plan-terms"><b>30 dias grátis</b> a partir da primeira publicação.</p>
           <PlanFeatures items={proFeatures}/>
           <Link className="primary home-plan-action" href={signedIn ? '/admin' : '/cadastro'}>
-            {signedIn ? 'Minha loja' : 'Criar minha loja'} <span aria-hidden="true">→</span>
+            {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight className="home-plan-action-icon" size={17} aria-hidden="true"/>
+            <PlanActionBorder/>
           </Link>
         </article>
         <article className="home-plan" aria-labelledby="home-free-title">
@@ -64,7 +71,8 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           <PlanFeatures items={freeFeatures}/>
           <button type="button" className="home-plan-free-action" aria-expanded={showFreeInfo}
             aria-controls="home-free-details" onClick={()=>setShowFreeInfo(!showFreeInfo)}>
-            Sobre o plano Free
+            Sobre o plano Free <ChevronDown className="home-plan-action-icon" size={17} aria-hidden="true"/>
+            <PlanActionBorder/>
           </button>
           <p id="home-free-details" className="home-plan-free-details" hidden={!showFreeInfo}>
             O Free ainda está em preparação. Hoje você pode testar a vitrine por 30 dias após publicar.

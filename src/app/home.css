@@ -220,12 +220,23 @@
 }
 .home-plan-free-action:hover,.home-plan-free-action[aria-expanded=true] { background:#e1eeea }
 .home-plan-free-details { margin-top:12px; font-size:.9rem }
-.home .home-plan-action { box-shadow:0 3px 0 #bc8976 }
+.home .home-plan-action,.home-plan-free-action {
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+}
+.home-plan-action-icon { flex:none }
+.home-plan-free-action[aria-expanded=true] .home-plan-action-icon { transform:rotate(180deg) }
+.home-plan-action-border { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none }
+.home-plan-action-border rect { fill:none; stroke:currentColor; stroke-width:2; stroke-dasharray:18 82 }
 @media(prefers-reduced-motion:no-preference) {
-  .home .home-plan-action { transition:transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease }
-  .home .home-plan-action:active { transform:translateY(3px); box-shadow:0 0 0 #bc8976 }
-  .home-plan-free-action { transition:background-color 150ms ease, transform 150ms ease }
-  .home-plan-free-action:active { transform:translateY(2px) }
+  .home-plan-action-icon { transition:transform 220ms ease }
+  .home-plan-action:is(:hover,:focus-visible) .home-plan-action-icon { transform:translateX(4px) }
+  .home-plan-action:is(:hover,:focus-visible) .home-plan-action-border,
+  .home-plan-free-action:is(:hover,:focus-visible) .home-plan-action-border { opacity:1 }
+  .home-plan-action:is(:hover,:focus-visible) .home-plan-action-border rect,
+  .home-plan-free-action:is(:hover,:focus-visible) .home-plan-action-border rect {
+    animation:home-plan-border-flow 1500ms linear infinite;
+  }
+  @keyframes home-plan-border-flow { to { stroke-dashoffset:-100 } }
 }
 @media(min-width:700px) {
   .home-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)); reading-flow:grid-rows }
