@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { HomeCatalogPreview } from './home-catalog-preview'
 import { Brand } from './brand'
+import { HomeFaq } from './home-faq'
 import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
@@ -51,16 +52,7 @@ export default async function Home() {
       <HomeStableLink/>
       <HomeResources/>
       <HomePricing signedIn={signedIn}/>
-      <section id="duvidas" className="home-section">
-        <div className="home-width">
-          <h2 tabIndex={-1}>Perguntas frequentes</h2>
-          <div className="home-faq">
-            <details><summary>O cliente precisa criar conta?</summary><p>O cliente pode escolher os produtos e montar o pedido sem cadastro.</p></details>
-            <details><summary>Quando começa o teste grátis?</summary><p>O teste de 30 dias começa na primeira publicação da vitrine.</p></details>
-            <details><summary>Como funciona o pagamento do pedido?</summary><p>O lojista combina o pagamento e confirma a venda com o cliente pelo WhatsApp.</p></details>
-          </div>
-        </div>
-      </section>
+      <HomeFaq/>
     </main>
   </div>
 }
