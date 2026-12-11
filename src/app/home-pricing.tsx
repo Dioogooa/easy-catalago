@@ -1,6 +1,9 @@
+'use client'
+
 import { Check } from 'lucide-react'
 import Link from 'next/link'
-import { monthlyProPrice } from '@/lib/subscription'
+import { useState } from 'react'
+import { annualProPrice, monthlyProPrice } from '@/lib/subscription'
 
 const freeFeatures = [
   'Até 10 produtos',
@@ -24,14 +27,16 @@ function PlanFeatures({ items }: { items: string[] }) {
 }
 
 export function HomePricing({ signedIn }: { signedIn: boolean }) {
+  const [annual, setAnnual] = useState(false)
+
   return <section id="preco" className="home-section" aria-labelledby="home-price-title">
     <div className="home-width">
       <header className="home-price-intro">
         <h2 id="home-price-title" tabIndex={-1}>Preço</h2>
         <p>Publique grátis. Assine quando fizer sentido para sua loja.</p>
         <fieldset className="home-price-switch" aria-label="Período da assinatura Pro">
-          <label><input type="radio" name="billing" defaultChecked/><span>Mensal</span></label>
-          <label><input type="radio" name="billing" disabled/><span>Anual</span></label>
+          <label><input type="radio" name="billing" checked={!annual} onChange={()=>setAnnual(false)}/><span>Mensal</span></label>
+          <label><input type="radio" name="billing" checked={annual} onChange={()=>setAnnual(true)}/><span>Anual</span></label>
         </fieldset>
       </header>
       <div className="home-price-grid">
@@ -39,7 +44,9 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           <div className="home-plan-heading">
             <h3 id="home-pro-title">Plano Pro</h3>
           </div>
-          <p className="home-plan-price"><strong>{monthlyProPrice}</strong> por mês por loja</p>
+          <p className="home-plan-price" aria-live="polite" aria-atomic="true">
+            <strong>{annual ? annualProPrice : monthlyProPrice}</strong> {annual ? 'por ano por loja' : 'por mês por loja'}
+          </p>
           <p className="home-plan-terms"><b>30 dias grátis</b> a partir da primeira publicação.</p>
           <PlanFeatures items={proFeatures}/>
           <Link className="primary home-plan-action" href={signedIn ? '/admin' : '/cadastro'}>
