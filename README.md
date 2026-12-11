@@ -73,7 +73,7 @@ O lojista cria e administra uma loja. O cliente visita o catálogo, monta o pedi
 
 - Exibir por período as sessões com visita, adição ao carrinho e clique final para WhatsApp. Calcular a conversão dividindo sessões com visita e clique pelas sessões com visita da mesma loja no período. Contar cada sessão uma vez e mostrar “Sem visitas” quando o denominador for zero. Excluir prévias e testes do painel.
 - Iniciar os 30 dias na primeira publicação, sem reiniciar ao republicar. Exibir vencimento e avisar antes do fim. Proposta para o piloto: confirmar a assinatura manualmente e pausar a vitrine ao vencer, preservando o painel e os dados para reativação.
-- A mensalidade aprovada é de R$ 39 por loja após o teste. Planejar um código de desconto de três meses para novos lojistas prospectados pelo responsável. Percentual, elegibilidade e resgate ainda precisam ser definidos. Não há cupom público nem cobrança automatizada nesta versão.
+- A mensalidade aprovada do plano Pro é de R$ 34,90 por loja após o teste. Planejar um código de desconto de três meses para novos lojistas prospectados pelo responsável. Percentual, elegibilidade e resgate ainda precisam ser definidos. Não há cupom público nem cobrança automatizada nesta versão.
 
 **Aceite** — Abrir a revisão não aumenta os cliques. Repetir um clique na mesma sessão não aumenta a taxa. Testar vencimento e reativação com o mesmo link.
 
@@ -260,7 +260,7 @@ O painel agrupa sessões por ação em dias de Brasília, incluindo hoje. A conv
 
 O teste termina 30 dias após a primeira publicação. O painel avisa nos últimos sete dias. A migração adiciona paidUntil e aplica a regra também às lojas existentes. Confira vencimentos antes da implantação. O bloqueio é verificado a cada acesso, preservando endereço e dados.
 
-Após confirmar o pagamento de R$ 39 por loja, o operador com acesso ao banco executa o comando abaixo com o slug real e o instante exclusivo de vencimento. Confira o banco de destino. A renovação preserva pausas e suspensões.
+Após confirmar o pagamento de R$ 34,90 por mês por loja no plano Pro, o operador com acesso ao banco executa o comando abaixo com o slug real e o instante exclusivo de vencimento. Confira o banco de destino. A renovação preserva pausas e suspensões.
 
 ```sh
 pnpm exec tsx prisma/confirm-subscription.ts minha-loja 2027-02-01T00:00:00-03:00

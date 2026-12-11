@@ -1,5 +1,6 @@
 export const day = 86_400_000
 export const zone = 'America/Sao_Paulo'
+export const monthlyProPrice = 'R$ 34,90'
 
 export function subscription(store: { firstPublishedAt: Date | null; paidUntil: Date | null }, now = Date.now()) {
   const trialEnd = store.firstPublishedAt && new Date(store.firstPublishedAt.getTime() + 30 * day)
