@@ -40,7 +40,7 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
     <div className="home-width">
       <header className="home-price-intro">
         <h2 id="home-price-title" tabIndex={-1}>Preço</h2>
-        <p>Publique grátis. Assine quando fizer sentido para sua loja.</p>
+        <p><span>Publique grátis.</span>{' '}<span>Cresça no seu ritmo.</span></p>
         <fieldset className="home-price-switch" aria-label="Período da assinatura Pro">
           <label><input type="radio" name="billing" checked={!annual} onChange={()=>setAnnual(false)}/><span>Mensal</span></label>
           <label><input type="radio" name="billing" checked={annual} onChange={()=>setAnnual(true)}/><span>Anual</span></label>
