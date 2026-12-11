@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { monthlyProPrice } from '@/lib/subscription'
 import { HomeCatalogPreview } from './home-catalog-preview'
 import { Brand } from './brand'
 import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
 import { HomePublishSteps } from './home-publish-steps'
+import { HomePricing } from './home-pricing'
 import { HomeResources } from './home-resources'
 import { HomeStableLink } from './home-stable-link'
 import { Example } from './example'
@@ -50,18 +50,7 @@ export default async function Home() {
       <HomePublishSteps/>
       <HomeStableLink/>
       <HomeResources/>
-      <section id="preco" className="home-section">
-        <div className="home-width home-price">
-          <div>
-            <h2 tabIndex={-1}>Preço</h2>
-            <p><strong>{monthlyProPrice}</strong> por mês por loja</p>
-            <p>Os primeiros 30 dias são grátis, contados a partir da primeira publicação.</p>
-          </div>
-          <Link className="primary" href={signedIn ? '/admin' : '/cadastro'}>
-            {signedIn ? 'Minha loja' : 'Criar minha loja'}
-          </Link>
-        </div>
-      </section>
+      <HomePricing signedIn={signedIn}/>
       <section id="duvidas" className="home-section">
         <div className="home-width">
           <h2 tabIndex={-1}>Perguntas frequentes</h2>
