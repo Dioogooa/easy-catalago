@@ -115,14 +115,16 @@
 #preco { background:var(--paper) }
 #duvidas { background:white }
 .home-resource-brand,.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
-.home-resource-brand,.home-resource-card { background:var(--paper) }
+.home-resource-brand,.home-resource-card {
+  background:#f5ebe1; border:1px solid #deded7; border-radius:20px;
+}
 .home-resource-brand {
-  align-items:center; padding:clamp(16px,4vw,46px); border-radius:20px;
+  align-items:center; padding:clamp(16px,4vw,46px);
 }
 .home-resources-grid { margin-top:clamp(16px,3vw,32px) }
 .home-resource-card {
   display:grid; align-content:start; gap:20px; min-width:0;
-  padding:clamp(16px,3vw,32px); border:1px solid #deded7; border-radius:20px;
+  padding:clamp(16px,3vw,32px);
 }
 .home-resource-sample { padding:clamp(12px,2vw,20px); border-radius:12px; background:white }
 .home-resource-label { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--petrol) }
