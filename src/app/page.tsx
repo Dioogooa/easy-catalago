@@ -52,13 +52,7 @@ export default async function Home() {
       <HomeStableLink/>
       <HomeResources/>
       <HomePricing signedIn={signedIn}/>
-      <HomeFaq/>
-      <div className="home-width home-closing">
-        <p>Coloque sua vitrine no ar.</p>
-        <Link className="primary home-closing-action" href={signedIn ? '/admin' : '/cadastro'}>
-          {signedIn ? 'Minha loja' : 'Criar minha loja'} <span aria-hidden="true">→</span>
-        </Link>
-      </div>
+      <HomeFaq signedIn={signedIn}/>
     </main>
   </div>
 }
