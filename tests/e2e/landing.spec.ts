@@ -23,6 +23,10 @@ test('comparar o plano Free com a mensalidade e o teste do Pro', async ({page})=
   await freeInfo.click()
   await expect(freeInfo).toHaveAttribute('aria-expanded','false')
   const pro = pricing.getByRole('article',{name:'Plano Pro'})
+  const freeBox = (await free.boundingBox())!
+  const proBox = (await pro.boundingBox())!
+  if (page.viewportSize()!.width < 700) expect(proBox.y).toBeLessThan(freeBox.y)
+  else expect(proBox.x).toBeGreaterThan(freeBox.x)
   await expect(pro).toContainText('R$ 34,90 por mês por loja')
   const monthly = pricing.getByRole('radio',{name:'Mensal'})
   const annual = pricing.getByRole('radio',{name:'Anual'})

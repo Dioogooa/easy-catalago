@@ -227,7 +227,10 @@
   .home-plan-free-action { transition:background-color 150ms ease, transform 150ms ease }
   .home-plan-free-action:active { transform:translateY(2px) }
 }
-@media(min-width:700px) { .home-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(min-width:700px) {
+  .home-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)); reading-flow:grid-rows }
+  .home-plan-pro { grid-area:1 / 2 }
+}
 .home-faq details { border-bottom:1px solid #ccd7d4 }
 .home-faq summary { padding:14px 0; min-height:44px; color:var(--petrol); font-weight:650; cursor:pointer }
 .home-faq p { margin-bottom:16px }
