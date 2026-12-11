@@ -3,32 +3,7 @@ import { fallback, type Piece, type Theme } from '@/lib/catalog'
 import { designSchema } from '@/lib/design'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
-import { Shopfront } from './shopfront'
-
-const sampleTheme: Theme = {
-  ...fallback,
-  design: designSchema.parse({ nameSize: 30 }),
-  pro: false,
-  platform: '',
-  layout: 'GRID',
-  heroTitle: '',
-  heroDescription: 'Peças para o dia a dia.',
-  logo: null,
-  banner: null,
-}
-
-const samplePieces: Piece[] = exampleShop.items.map(({ref, name, cents, img})=>({
-  id: ref,
-  reference: ref,
-  name,
-  price: (cents / 100).toFixed(2),
-  description: null,
-  image: img,
-  categoryId: null,
-  includeDescription: false,
-  status: 'ACTIVE',
-}))
-const sampleContact = { whatsappNumber: '', whatsappGreeting: '', whatsappClosing: '' }
+import { HomeAppearanceDemo } from './home-appearance-demo'
 
 const [shirt, bag] = exampleShop.items
 const sampleMessage = buildWhatsAppMessage({
@@ -45,16 +20,7 @@ export function HomeResources() {
   return <section id="recursos" className="home-section" aria-labelledby="home-resources-title">
     <div className="home-width">
       <h2 id="home-resources-title" tabIndex={-1}>Recursos</h2>
-      <article className="home-resource-card home-resource-brand">
-        <div className="home-resource-copy">
-          <h3>Vitrine com a sua marca</h3>
-          <p>Use seu logo e suas cores para apresentar os produtos em grade ou lista.</p>
-        </div>
-        <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
-          <Shopfront mini staticPreview name={exampleShop.name} theme={sampleTheme} pieces={samplePieces}
-            categories={[]} contact={sampleContact}/>
-        </div>
-      </article>
+      <HomeAppearanceDemo/>
       <div className="home-resources-grid">
         <article className="home-resource-card" aria-labelledby="resource-order-title">
           <div className="home-resource-copy">
