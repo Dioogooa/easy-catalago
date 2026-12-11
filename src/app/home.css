@@ -148,8 +148,15 @@
 .home-resource-storefront {
   width:100%; max-width:398px; justify-self:center;
 }
-.home-resource-storefront picture { display:block; overflow:hidden; border:1px solid #bccfca; border-radius:8px }
-.home-resource-storefront img { display:block; width:100%; height:auto }
+.home-resource-storefront .front { min-height:0; border:1px solid #bccfca; border-radius:12px; overflow:clip }
+.home-resource-storefront .hero-surface { margin-bottom:0 }
+.home-resource-storefront .hero-surface .intro { padding:clamp(18px,5cqw,34px) 6% }
+.home-resource-storefront .hero-mark { width:44px; margin-bottom:10px; border-radius:12px; font-size:1.2rem }
+.home-resource-storefront .identity h4 { margin:0; line-height:1.1; text-wrap:balance }
+.home-resource-storefront .intro p { color:inherit; margin-top:6px }
+.home-resource-storefront .front-inner { padding:clamp(10px,3cqw,20px) }
+.home-resource-storefront .front ul { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 }
+.home-resource-storefront .front li img { display:block; aspect-ratio:4/3; object-fit:contain; background:#f4ede4 }
 @media(min-width:700px) { .home-resource-storefront { max-width:760px } }
 @media(min-width:761px) {
   .home-resources-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
