@@ -300,6 +300,10 @@ test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recurso
     await expect(catalog.getByRole('img',{name})).toBeVisible()
     await expect(catalog.getByText(name,{exact:true})).toBeVisible()
   }
+  await expect(catalog.locator('a, button, input, summary, [tabindex]')).toHaveCount(0)
+  await expect(catalog.getByText('Falar com a loja')).toHaveCount(0)
+  expect(await catalog.locator('.front').evaluate(el =>
+    el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   const order = resources.getByRole('article',{name:'Várias peças no mesmo pedido'})
   await expect(order).toContainText('2x — Camiseta Maré · #P1001')
   await expect(order).toContainText('1x — Bolsa Sol · #P1002')
