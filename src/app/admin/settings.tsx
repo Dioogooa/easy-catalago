@@ -4,8 +4,8 @@ import { useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { AppearancePreview } from './appearance-preview'
-import { contrast, fallback, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
-import { favoritePaletteLimit, heroNameSize, paletteKey, type Palette } from '@/lib/design'
+import { contrast, palette, type Theme, type Piece, type Category, type Contact } from '@/lib/catalog'
+import { favoritePaletteLimit, heroNameSize, paletteKey, starterPalettes, type Palette } from '@/lib/design'
 import { orderItem, preview } from '@/lib/whatsapp'
 import { Upload, uploadData, useTask } from './controls'
 import { appearance, contact, testContact, updateFavoritePalette } from './manage'
@@ -13,8 +13,7 @@ import { appearance, contact, testContact, updateFavoritePalette } from './manag
 const sample:Piece = {id:'demo',categoryId:null,name:'Peça de exemplo',reference:'P1001',
   description:null,includeDescription:false,price:null,status:'ACTIVE',image:'/demo.svg'}
 const presets = [
-  ['Maré',fallback],['Cacau',{primaryColor:'#743d36',backgroundColor:'#fff4eb',textColor:'#382b29'}],
-  ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
+  ...starterPalettes,
   ['Minimalista e clean',{primaryColor:'#353b41',backgroundColor:'#f5f6f7',textColor:'#15171a'}],
   ['Luxo e sofisticação',{primaryColor:'#7f5a20',backgroundColor:'#fbf4e5',textColor:'#161413'}],
   ['Terrosa e orgânica',{primaryColor:'#465437',backgroundColor:'#f5e7d5',textColor:'#5b362b'}],

@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { palette } from './catalog'
+import { fallback, palette } from './catalog'
+
+export const starterPalettes = [
+  ['Maré',fallback],
+  ['Cacau',{primaryColor:'#743d36',backgroundColor:'#fff4eb',textColor:'#382b29'}],
+  ['Noite',{primaryColor:'#f8b598',backgroundColor:'#1d2930',textColor:'#ffffff'}],
+] as const
 
 export const designSchema = z.object({
   logoAlign: z.enum(['left','center']).default('left'),
