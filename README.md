@@ -260,7 +260,7 @@ O painel agrupa sessões por ação em dias de Brasília, incluindo hoje. A conv
 
 O teste termina 30 dias após a primeira publicação. O painel avisa nos últimos sete dias. A migração adiciona paidUntil e aplica a regra também às lojas existentes. Confira vencimentos antes da implantação. O bloqueio é verificado a cada acesso, preservando endereço e dados.
 
-Após confirmar o pagamento de R$ 34,90 por mês por loja no plano Pro, o operador com acesso ao banco executa o comando abaixo com o slug real e o instante exclusivo de vencimento. Confira o banco de destino. A renovação preserva pausas e suspensões.
+Após confirmar o pagamento do plano Pro (R$ 34,90 por mês ou R$ 349,90 por ano, por loja), o operador com acesso ao banco executa o comando abaixo com o slug real e o instante exclusivo de vencimento correspondente ao período pago. Confira o banco de destino. A renovação preserva pausas e suspensões.
 
 ```sh
 pnpm exec tsx prisma/confirm-subscription.ts minha-loja 2027-02-01T00:00:00-03:00
