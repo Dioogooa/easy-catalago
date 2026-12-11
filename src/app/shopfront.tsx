@@ -24,7 +24,8 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const term = normalize(query.trim())
   const results = pieces.filter(piece => (!filter || piece.categoryId === filter) &&
     (!term || normalize([piece.name, '#'+piece.reference, piece.description].join(' ')).includes(term)))
-  const Content = mini ? 'div' : 'main'
+  const embedded = mini || staticPreview
+  const Content = embedded ? 'div' : 'main'
   const Heading = staticPreview?'h4':mini?'h3':'h1'
   const d = theme.design
   const withImage = Boolean(theme.banner)
@@ -33,8 +34,8 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const heroInk = contrast(heroBackground, '#ffffff') >= 4.5 ? '#ffffff' : '#000000'
   const heroTitle = withImage ? theme.heroTitle.trim() : ''
   const nameStyle = {fontSize:heroNameSize(d,!!heroTitle)/16+'rem'}
-  const heroContact = contactAction ?? (mini && !withImage &&
-    <span className="contact-button"><FaWhatsapp aria-hidden="true"/> Falar com a loja</span>)
+  const heroContact = !staticPreview && (contactAction ?? (mini && !withImage &&
+    <span className="contact-button"><FaWhatsapp aria-hidden="true"/> Falar com a loja</span>))
   return <div id={staticPreview ? undefined : 'inicio'} className="front" data-cards={d.cards} data-filters={d.filters} style={{
     '--title':d.titleSize/16+'rem','--base':theme.backgroundColor,'--card':theme.primaryColor,background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
     {!staticPreview && <ShopHeader theme={theme} name={name}/>}
@@ -59,13 +60,13 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
       {!staticPreview && <Filters categories={categories} selected={filter} select={set} query={query} search={search}/>}
       <ul className={theme.layout==='LIST'?'list':''}>
         {results.map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
-          {mini ? <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
+          {embedded ? <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
             <ProductPhoto piece={p} onReviewOrder={onReviewOrder}>{controls?.(p)}</ProductPhoto>}
           <div>{p.name ? <b>{p.name}</b> : <span>Ref. {p.reference}</span>}
             {p.description && <div>{p.description}</div>}
             <b className="value">{p.price===null?'Preço a consultar':currency(Number(p.price))}</b>
-            {controls?.(p)}
-            {!mini && <details><summary>Prévia do pedido</summary>{preview(contact,orderItem(p))}</details>}
+            {!staticPreview && controls?.(p)}
+            {!embedded && <details><summary>Prévia do pedido</summary>{preview(contact,orderItem(p))}</details>}
           </div>
         </li>)}
       </ul>

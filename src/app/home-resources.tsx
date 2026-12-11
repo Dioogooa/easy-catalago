@@ -52,7 +52,7 @@ export function HomeResources() {
         </div>
         <div className="home-resource-sample home-resource-storefront" role="region" aria-label="Prévia da vitrine">
           <Shopfront mini staticPreview name={exampleShop.name} theme={sampleTheme} pieces={samplePieces}
-            categories={[]} contact={sampleContact} contactAction={false}/>
+            categories={[]} contact={sampleContact}/>
         </div>
       </article>
       <div className="home-resources-grid">
