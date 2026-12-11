@@ -8,7 +8,7 @@ const sections = [
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
 
-test('abrir as perguntas pelo teclado e encontrar o cadastro após as dúvidas', async ({page})=>{
+test('abrir as perguntas pelo teclado e encontrar o cadastro na seção', async ({page})=>{
   const mobile = page.viewportSize()!.width < 800
   if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#duvidas')
@@ -33,9 +33,14 @@ test('abrir as perguntas pelo teclado e encontrar o cadastro após as dúvidas',
   await expect(answer).toBeVisible()
   await page.keyboard.press('Space')
   await expect(answer).toBeHidden()
-  const closing = page.getByRole('link',{name:'Criar minha loja'}).last()
+  const closing = faq.getByRole('link',{name:'Criar minha loja'})
   await expect(closing).toHaveAttribute('href','/cadastro')
-  expect((await closing.boundingBox())!.y).toBeGreaterThan((await questions.last().boundingBox())!.y)
+  const action = (await closing.boundingBox())!
+  if (mobile) expect(action.y).toBeGreaterThan((await questions.last().boundingBox())!.y)
+  else {
+    expect(action.x).toBe(heading.x)
+    expect(action.y).toBeGreaterThan(heading.y)
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
 

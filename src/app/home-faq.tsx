@@ -1,4 +1,5 @@
-import { Minus, Plus } from 'lucide-react'
+import { ArrowRight, Minus, Plus } from 'lucide-react'
+import Link from 'next/link'
 
 const questions = [
   {
@@ -23,7 +24,7 @@ const questions = [
   },
 ] as const
 
-export function HomeFaq() {
+export function HomeFaq({ signedIn }: { signedIn: boolean }) {
   const supportNumber = process.env.SUPPORT_WHATSAPP_NUMBER?.trim().replace(/^\+/, '') ?? ''
   const supportUrl = /^[1-9]\d{7,14}$/.test(supportNumber) ? `https://wa.me/${supportNumber}` : null
 
@@ -42,6 +43,9 @@ export function HomeFaq() {
           <p>{answer}</p>
         </details>)}
       </div>
+      <Link className="home-faq-action" href={signedIn ? '/admin' : '/cadastro'}>
+        {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={16} aria-hidden="true"/>
+      </Link>
     </div>
   </section>
 }
