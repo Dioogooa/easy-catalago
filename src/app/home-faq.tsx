@@ -25,7 +25,7 @@ const questions = [
 ] as const
 
 export function HomeFaq({ signedIn }: { signedIn: boolean }) {
-  const supportNumber = process.env.SUPPORT_WHATSAPP_NUMBER?.trim().replace(/^\+/, '') ?? ''
+  const supportNumber = process.env.SUPPORT_WHATSAPP_NUMBER?.trim().replace(/^\+/, '') || '5562999867702'
   const supportUrl = /^[1-9]\d{7,14}$/.test(supportNumber) ? `https://wa.me/${supportNumber}` : null
 
   return <section id="duvidas" className="home-section" aria-labelledby="home-faq-title">
