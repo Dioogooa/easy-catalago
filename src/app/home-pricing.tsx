@@ -28,6 +28,7 @@ function PlanFeatures({ items }: { items: string[] }) {
 
 export function HomePricing({ signedIn }: { signedIn: boolean }) {
   const [annual, setAnnual] = useState(false)
+  const [showFreeInfo, setShowFreeInfo] = useState(false)
 
   return <section id="preco" className="home-section" aria-labelledby="home-price-title">
     <div className="home-width">
@@ -61,6 +62,13 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           <p className="home-plan-price"><strong>R$ 0</strong></p>
           <p className="home-plan-terms">Sem prazo para expirar e sem cobrança.</p>
           <PlanFeatures items={freeFeatures}/>
+          <button type="button" className="home-plan-free-action" aria-expanded={showFreeInfo}
+            aria-controls="home-free-details" onClick={()=>setShowFreeInfo(!showFreeInfo)}>
+            Sobre o plano Free
+          </button>
+          <p id="home-free-details" className="home-plan-free-details" hidden={!showFreeInfo}>
+            O Free ainda está em preparação. Hoje você pode testar a vitrine por 30 dias após publicar.
+          </p>
         </article>
       </div>
     </div>
