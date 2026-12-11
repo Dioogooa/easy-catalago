@@ -158,6 +158,21 @@
 @media(min-width:900px) {
   .home-resource-brand { grid-template-columns:minmax(0,3fr) minmax(0,7fr) }
 }
+.home-price-intro { text-align:center; margin-bottom:24px }
+.home .home-price-intro h2 { font-size:clamp(2.35rem,8vw,5.25rem); margin-bottom:10px }
+.home-price-intro p { font-size:clamp(1rem,2vw,1.2rem) }
+.home-price-switch {
+  display:inline-grid; grid-template-columns:repeat(2,1fr); gap:4px; min-width:0;
+  margin:20px 0 0; padding:4px; border:1px solid #aac5bf; border-radius:99px; background:#e1eeea;
+}
+.home-price-switch label { position:relative; cursor:pointer }
+.home-price-switch input { position:absolute; opacity:0 }
+.home-price-switch span {
+  display:grid; place-items:center; min-height:44px; padding:0 18px; border-radius:99px;
+  color:var(--petrol); font-weight:650;
+}
+.home-price-switch input:checked + span { background:var(--petrol); color:white }
+.home-price-switch input:focus-visible + span { outline:2px solid #227482; outline-offset:2px }
 .home-price-grid { display:grid; gap:clamp(14px,3vw,28px) }
 .home-plan {
   display:flex; flex-direction:column; align-items:stretch; min-width:0;

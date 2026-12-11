@@ -26,7 +26,14 @@ function PlanFeatures({ items }: { items: string[] }) {
 export function HomePricing({ signedIn }: { signedIn: boolean }) {
   return <section id="preco" className="home-section" aria-labelledby="home-price-title">
     <div className="home-width">
-      <h2 id="home-price-title" tabIndex={-1}>Preço</h2>
+      <header className="home-price-intro">
+        <h2 id="home-price-title" tabIndex={-1}>Preço</h2>
+        <p>Publique grátis. Assine quando fizer sentido para sua loja.</p>
+        <fieldset className="home-price-switch" aria-label="Período da assinatura Pro">
+          <label><input type="radio" name="billing" defaultChecked/><span>Mensal</span></label>
+          <label><input type="radio" name="billing" disabled/><span>Anual</span></label>
+        </fieldset>
+      </header>
       <div className="home-price-grid">
         <article className="home-plan" aria-labelledby="home-free-title">
           <div className="home-plan-heading">
