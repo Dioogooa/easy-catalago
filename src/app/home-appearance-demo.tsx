@@ -6,9 +6,13 @@ import { designSchema, starterPalettes } from '@/lib/design'
 import { exampleShop } from './example-catalog'
 import { Shopfront } from './shopfront'
 
+const defaultAlignment = 'center'
+const defaultSize = 30
+const titleSizes = [[24,'Pequeno'],[defaultSize,'Médio'],[42,'Grande']] as const
+
 const sampleTheme: Theme = {
   ...fallback,
-  design: designSchema.parse({ align: 'center', nameSize: 30 }),
+  design: designSchema.parse({ align: defaultAlignment, nameSize: defaultSize }),
   pro: false,
   platform: '',
   layout: 'GRID',
@@ -34,7 +38,14 @@ const sampleContact = { whatsappNumber: '', whatsappGreeting: '', whatsappClosin
 export function HomeAppearanceDemo() {
   const id = useId()
   const [palette, setPalette] = useState<(typeof starterPalettes)[number]>(starterPalettes[0])
-  const [alignment, setAlignment] = useState<'left' | 'center'>('center')
+  const [alignment, setAlignment] = useState<'left' | 'center'>(defaultAlignment)
+  const [size, setSize] = useState(defaultSize)
+
+  function reset() {
+    setPalette(starterPalettes[0])
+    setAlignment(defaultAlignment)
+    setSize(defaultSize)
+  }
 
   return <article className="home-resource-card home-resource-brand">
     <div className="home-resource-copy">
@@ -59,10 +70,21 @@ export function HomeAppearanceDemo() {
             </label>)}
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Tamanho do título</legend>
+          <div className="home-demo-options">
+            {titleSizes.map(([value,label])=><label className="home-demo-option" key={value}>
+              <input type="radio" name={id+'-size'} checked={size===value} onChange={()=>setSize(value)}/>
+              <span>{label}</span>
+            </label>)}
+          </div>
+        </fieldset>
+        <button type="button" className="home-demo-reset" onClick={reset}>Restaurar exemplo</button>
       </div>
     </div>
     <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
-      <Shopfront mini staticPreview name={exampleShop.name} theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment}}}
+      <Shopfront mini staticPreview name={exampleShop.name}
+        theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment,nameSize:size}}}
         pieces={samplePieces} categories={[]} contact={sampleContact}/>
     </div>
   </article>
