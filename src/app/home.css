@@ -116,7 +116,7 @@
 #duvidas { background:white }
 .home-resource-brand,.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
 .home-resource-brand,.home-resource-card {
-  background:#f5ebe1; border:1px solid #deded7; border-radius:20px;
+  background:var(--paper); border:1px solid #deded7; border-radius:20px;
 }
 .home-resource-brand {
   align-items:center; padding:clamp(16px,4vw,46px);
