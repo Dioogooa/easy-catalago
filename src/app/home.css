@@ -274,7 +274,7 @@
   text-underline-offset:4px;
 }
 .home-faq-action:hover { text-decoration-color:var(--accent) }
-.home-footer { border-top:2px solid var(--petrol); background:#edf3ef; color:var(--petrol) }
+.home-footer { border-top:1px solid color-mix(in srgb,var(--petrol) 9%,transparent); background:#edf3ef; color:var(--petrol) }
 .home-footer-columns {
   display:grid; gap:26px 24px; padding-block:clamp(28px,5vw,56px);
 }
