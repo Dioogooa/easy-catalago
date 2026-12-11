@@ -29,7 +29,7 @@ export function HomeResources() {
         </picture>
       </article>
       <div className="home-resources-grid">
-        <article className="home-resource-card home-resource-order" aria-labelledby="resource-order-title">
+        <article className="home-resource-card" aria-labelledby="resource-order-title">
           <div className="home-resource-copy">
             <h3 id="resource-order-title">Várias peças no mesmo pedido</h3>
             <p>O cliente reúne as peças e envia referências e quantidades em uma mensagem pelo WhatsApp.</p>
@@ -39,7 +39,7 @@ export function HomeResources() {
             <p className="home-resource-message">{sampleMessage}</p>
           </div>
         </article>
-        <article className="home-resource-card home-resource-metrics" aria-labelledby="resource-metrics-title">
+        <article className="home-resource-card" aria-labelledby="resource-metrics-title">
           <div className="home-resource-copy">
             <h3 id="resource-metrics-title">Cliques para WhatsApp</h3>
             <p>Veja quantas sessões tiveram clique para continuar o pedido no WhatsApp.</p>
