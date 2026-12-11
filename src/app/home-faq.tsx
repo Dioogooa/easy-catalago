@@ -24,9 +24,15 @@ const questions = [
 ] as const
 
 export function HomeFaq() {
+  const supportNumber = process.env.SUPPORT_WHATSAPP_NUMBER?.trim().replace(/^\+/, '') ?? ''
+  const supportUrl = /^[1-9]\d{7,14}$/.test(supportNumber) ? `https://wa.me/${supportNumber}` : null
+
   return <section id="duvidas" className="home-section" aria-labelledby="home-faq-title">
     <div className="home-width home-faq">
-      <h2 id="home-faq-title" tabIndex={-1}>Perguntas frequentes</h2>
+      <div className="home-faq-intro">
+        <h2 id="home-faq-title" tabIndex={-1}>Perguntas frequentes</h2>
+        {supportUrl && <p>Mais alguma dúvida? <a href={supportUrl} aria-label="Fale conosco pelo WhatsApp">Fale conosco</a>.</p>}
+      </div>
       <div className="home-faq-questions">
         {questions.map(({question, answer})=><details key={question}>
           <summary>
