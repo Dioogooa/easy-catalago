@@ -274,6 +274,29 @@
   text-underline-offset:4px;
 }
 .home-faq-action:hover { text-decoration-color:var(--accent) }
+.home-footer { border-top:2px solid var(--petrol); background:#edf3ef; color:var(--petrol) }
+.home-footer-columns {
+  display:grid; gap:26px 24px; padding-block:clamp(28px,5vw,56px);
+}
+.home-footer-brand p { max-width:31ch; margin-top:12px; font-size:.94rem }
+.home .home-footer h2 { margin:0 0 10px; font-family:inherit; font-size:1rem; font-weight:700; line-height:1.3; letter-spacing:0 }
+.home-footer-links { display:grid; justify-items:start }
+.home-footer-links a { display:flex; align-items:center; min-height:36px }
+.home-footer a { text-decoration:none; text-underline-offset:4px }
+.home-footer a:hover { text-decoration:underline }
+.home-footer-details { display:grid; gap:12px; margin:0; font-size:.94rem }
+.home-footer-details dt { color:var(--muted); font-size:.88rem }
+.home-footer-details dd { margin:2px 0 0; overflow-wrap:anywhere }
+.home-footer-details a { display:inline-flex; align-items:center; gap:5px; min-height:28px }
+.home-footer-details a svg { flex:none }
+.home-footer small { font-size:.82rem }
+.home-footer-bottom { padding-block:13px 18px; border-top:1px solid #ccd7d4 }
+@media(min-width:620px) {
+  .home-footer-columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(min-width:950px) {
+  .home-footer-columns { grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr)) }
+}
 @media(min-width:800px) {
   .home-faq {
     display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);

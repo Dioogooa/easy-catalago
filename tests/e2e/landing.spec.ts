@@ -8,6 +8,22 @@ const sections = [
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
 
+test('encontrar navegação, contato e redes no rodapé', async ({page})=>{
+  if (page.viewportSize()!.width < 950) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  await expect(footer.getByRole('link',{name:'Easy Catálogo'})).toHaveAttribute('href','/')
+  const navigation = footer.getByRole('navigation',{name:'Explore'})
+  for (const [label,id] of sections) {
+    await expect(navigation.getByRole('link',{name:label,exact:true})).toHaveAttribute('href','#'+id)
+  }
+  const contact = await page.getByRole('link',{name:'Fale conosco pelo WhatsApp'}).getAttribute('href')
+  expect(contact).toMatch(/^https:\/\/wa\.me\/\d+$/)
+  await expect(footer.getByRole('link',{name:'Abrir conversa'})).toHaveAttribute('href',contact!)
+  await expect(footer.getByText('Perfis de exemplo')).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
+
 test('abrir as perguntas pelo teclado e encontrar o cadastro na seção', async ({page})=>{
   const mobile = page.viewportSize()!.width < 800
   if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})

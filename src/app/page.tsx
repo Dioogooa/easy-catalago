@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { HomeCatalogPreview } from './home-catalog-preview'
 import { Brand } from './brand'
 import { HomeFaq } from './home-faq'
+import { HomeFooter } from './home-footer'
 import { HomeHeader } from './home-header'
 import { HomeLinks } from './home-links'
 import { HomeMobileMenu } from './home-mobile-menu'
@@ -15,6 +16,8 @@ import './home.css'
 
 export default async function Home() {
   const signedIn = await isSignedIn()
+  const supportNumber = process.env.SUPPORT_WHATSAPP_NUMBER?.trim().replace(/^\+/, '') || '5562999867702'
+  const supportUrl = /^[1-9]\d{7,14}$/.test(supportNumber) ? `https://wa.me/${supportNumber}` : null
   const account = signedIn ? {label:'Minha loja',href:'/admin'} : {label:'Entrar',href:'/login'}
   return <div className="platform home">
     <HomeHeader>
@@ -52,7 +55,8 @@ export default async function Home() {
       <HomeStableLink/>
       <HomeResources/>
       <HomePricing signedIn={signedIn}/>
-      <HomeFaq signedIn={signedIn}/>
+      <HomeFaq signedIn={signedIn} supportUrl={supportUrl}/>
     </main>
+    <HomeFooter signedIn={signedIn} supportUrl={supportUrl}/>
   </div>
 }
