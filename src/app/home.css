@@ -173,10 +173,10 @@
 }
 .home-price-switch input:checked + span { background:var(--petrol); color:white }
 .home-price-switch input:focus-visible + span { outline:2px solid #227482; outline-offset:2px }
-.home-price-grid { display:grid; gap:clamp(14px,3vw,28px) }
+.home-price-grid { display:grid; gap:clamp(14px,2vw,20px); max-width:860px; margin-inline:auto }
 .home-plan {
   display:flex; flex-direction:column; align-items:stretch; min-width:0;
-  padding:clamp(18px,4vw,40px); border:1px solid #d4e3df; border-radius:20px; background:white;
+  padding:clamp(17px,2.5vw,26px); border:1px solid #d4e3df; border-radius:18px; background:white;
   color:var(--petrol);
 }
 .home-plan-pro { background:var(--petrol); color:#fff; border-color:var(--petrol) }
@@ -188,11 +188,11 @@
 .home-plan .home-plan-price {
   display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 10px; margin:14px 0 8px; color:inherit;
 }
-.home-plan-price strong { font:normal clamp(2.6rem,6vw,4.2rem)/1 Georgia,serif; letter-spacing:-.05em }
+.home-plan-price strong { font:normal clamp(2.45rem,4vw,3.4rem)/1 Georgia,serif; letter-spacing:-.05em }
 .home-plan-pro .home-plan-price strong,.home-plan-pro .home-plan-terms b { color:#ffd4bd }
 .home-plan-pro .home-plan-terms { color:#edf5f3 }
 .home-plan-features {
-  display:grid; gap:10px; list-style:none; padding:18px 0 0; margin:20px 0 24px;
+  display:grid; gap:7px; list-style:none; padding:14px 0 0; margin:16px 0 18px;
   border-top:1px solid #d4e3df; color:inherit;
 }
 .home-plan-pro .home-plan-features { border-color:#8aafb3 }
@@ -204,6 +204,11 @@
 }
 .home .home-plan-action:hover { background:#ffe5d7 }
 .home .home-plan-action:focus-visible { outline-color:#fff }
+.home .home-plan-action { box-shadow:0 3px 0 #bc8976 }
+@media(prefers-reduced-motion:no-preference) {
+  .home .home-plan-action { transition:transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease }
+  .home .home-plan-action:active { transform:translateY(3px); box-shadow:0 0 0 #bc8976 }
+}
 @media(min-width:700px) { .home-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 .home-faq details { border-bottom:1px solid #ccd7d4 }
 .home-faq summary { padding:14px 0; min-height:44px; color:var(--petrol); font-weight:650; cursor:pointer }
