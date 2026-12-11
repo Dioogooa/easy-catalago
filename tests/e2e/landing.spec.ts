@@ -290,10 +290,12 @@ test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recurso
   if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#recursos')
   const resources = page.getByRole('region',{name:'Recursos'})
-  const catalog = resources.getByRole('img',{name:/Captura de uma vitrine/})
-  await catalog.scrollIntoViewIfNeeded()
-  const capture = page.viewportSize()!.width >= 700 ? 'desktop' : 'celular'
-  await expect.poll(()=>catalog.evaluate((image:HTMLImageElement)=>image.naturalWidth > 0 && image.currentSrc)).toContain(`/vitrine-${capture}.webp`)
+  const catalog = resources.getByRole('region',{name:'Prévia da vitrine'})
+  await expect(catalog.getByRole('heading',{name:'Ateliê Aurora',level:4})).toBeVisible()
+  for (const name of ['Camiseta Maré','Bolsa Sol']) {
+    await expect(catalog.getByRole('img',{name})).toBeVisible()
+    await expect(catalog.getByText(name,{exact:true})).toBeVisible()
+  }
   const order = resources.getByRole('article',{name:'Várias peças no mesmo pedido'})
   await expect(order).toContainText('2x — Camiseta Maré · #P1001')
   await expect(order).toContainText('1x — Bolsa Sol · #P1002')
