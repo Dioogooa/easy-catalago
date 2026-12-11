@@ -115,23 +115,21 @@
 #preco { background:var(--paper) }
 #duvidas { background:white }
 .home-resource-brand,.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
+.home-resource-brand,.home-resource-card { background:var(--paper) }
 .home-resource-brand {
-  align-items:center; padding:clamp(16px,4vw,46px); border-radius:20px; background:var(--paper);
+  align-items:center; padding:clamp(16px,4vw,46px); border-radius:20px;
 }
 .home-resources-grid { margin-top:clamp(16px,3vw,32px) }
 .home-resource-card {
   display:grid; align-content:start; gap:20px; min-width:0;
   padding:clamp(16px,3vw,32px); border:1px solid #deded7; border-radius:20px;
-  background:white;
 }
-.home-resource-order { background:#f5ebe1 }
 .home-resource-sample { padding:clamp(12px,2vw,20px); border-radius:12px; background:white }
 .home-resource-label { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--petrol) }
 .home-resource-sample .home-resource-message {
   margin-top:12px; padding:12px; border-radius:12px 12px 12px 0; white-space:pre-line;
   background:#e1eeea; color:var(--ink); font-size:.875rem;
 }
-.home-resource-metrics { background:#f5f9f8 }
 .home-resource-sample .home-resource-period,.home-resource-sample .home-resource-sale-note {
   margin-top:8px; font-size:.875rem;
 }
