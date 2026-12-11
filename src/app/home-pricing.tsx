@@ -35,15 +35,6 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
         </fieldset>
       </header>
       <div className="home-price-grid">
-        <article className="home-plan" aria-labelledby="home-free-title">
-          <div className="home-plan-heading">
-            <h3 id="home-free-title">Plano Free</h3>
-            <span className="home-plan-badge">Em preparação</span>
-          </div>
-          <p className="home-plan-price"><strong>R$ 0</strong></p>
-          <p className="home-plan-terms">Sem prazo para expirar e sem cobrança.</p>
-          <PlanFeatures items={freeFeatures}/>
-        </article>
         <article className="home-plan home-plan-pro" aria-labelledby="home-pro-title">
           <div className="home-plan-heading">
             <h3 id="home-pro-title">Plano Pro</h3>
@@ -54,6 +45,15 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           <Link className="primary home-plan-action" href={signedIn ? '/admin' : '/cadastro'}>
             {signedIn ? 'Minha loja' : 'Criar minha loja'} <span aria-hidden="true">→</span>
           </Link>
+        </article>
+        <article className="home-plan" aria-labelledby="home-free-title">
+          <div className="home-plan-heading">
+            <h3 id="home-free-title">Plano Free</h3>
+            <span className="home-plan-badge">Em preparação</span>
+          </div>
+          <p className="home-plan-price"><strong>R$ 0</strong></p>
+          <p className="home-plan-terms">Sem prazo para expirar e sem cobrança.</p>
+          <PlanFeatures items={freeFeatures}/>
         </article>
       </div>
     </div>
