@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { monthlyProPrice } from '@/lib/subscription'
 import { HomeCatalogPreview } from './home-catalog-preview'
 import { Brand } from './brand'
 import { HomeHeader } from './home-header'
@@ -53,7 +54,7 @@ export default async function Home() {
         <div className="home-width home-price">
           <div>
             <h2 tabIndex={-1}>Preço</h2>
-            <p><strong>R$ 39</strong> por mês por loja</p>
+            <p><strong>{monthlyProPrice}</strong> por mês por loja</p>
             <p>Os primeiros 30 dias são grátis, contados a partir da primeira publicação.</p>
           </div>
           <Link className="primary" href={signedIn ? '/admin' : '/cadastro'}>

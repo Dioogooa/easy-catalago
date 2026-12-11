@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import { subscription, zone } from '@/lib/subscription'
+import { monthlyProPrice, subscription, zone } from '@/lib/subscription'
 
 export function Plan({ plan, compact = false }: { plan: ReturnType<typeof subscription>; compact?: boolean }) {
   const { end, paid, remaining, expired } = plan
@@ -13,7 +13,7 @@ export function Plan({ plan, compact = false }: { plan: ReturnType<typeof subscr
     <CalendarDays aria-hidden="true"/>
     <div>
       <strong>{label} · {expired ? 'Prazo encerrado' : remaining === 1 ? 'Último dia' : remaining + ' dias restantes'}</strong>
-      <div>Vencimento em {date} (Brasília) · R$ 39 por mês por loja</div>
+      <div>Vencimento em {date} (Brasília) · {monthlyProPrice} por mês por loja</div>
       {remaining <= 7 && <div>{expired ? 'Vitrine indisponível. ' : 'A vitrine será pausada ao vencer. '}
         Peça a confirmação da assinatura ao responsável pelo Easy Catálogo.</div>}
     </div>
