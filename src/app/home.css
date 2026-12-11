@@ -274,6 +274,21 @@
   text-underline-offset:4px;
 }
 .home-faq-action:hover { text-decoration-color:var(--accent) }
+.home-footer { border-top:1px solid #d4e3df; background:#f1f5f3 }
+.home .home-footer-inner {
+  display:flex; flex-direction:column; align-items:flex-start; gap:8px 22px;
+  padding-block:clamp(20px,4vw,36px);
+}
+.home-footer nav { display:flex; flex-wrap:wrap; column-gap:18px }
+.home-footer nav a,.home-footer .home-footer-contact {
+  display:inline-flex; align-items:center; min-height:44px; gap:7px;
+  font-size:.92rem; text-decoration:none; text-underline-offset:4px;
+}
+.home-footer nav a:hover,.home-footer .home-footer-contact:hover { text-decoration:underline }
+@media(min-width:900px) {
+  .home .home-footer-inner { flex-direction:row; align-items:center; justify-content:space-between }
+  .home-footer .home-footer-contact { flex:none }
+}
 @media(min-width:800px) {
   .home-faq {
     display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
