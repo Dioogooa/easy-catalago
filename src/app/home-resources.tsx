@@ -1,6 +1,34 @@
 import { BarChart3, MessageCircle } from 'lucide-react'
+import { fallback, type Piece, type Theme } from '@/lib/catalog'
+import { designSchema } from '@/lib/design'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
+import { Shopfront } from './shopfront'
+
+const sampleTheme: Theme = {
+  ...fallback,
+  design: designSchema.parse({ nameSize: 30 }),
+  pro: false,
+  platform: '',
+  layout: 'GRID',
+  heroTitle: '',
+  heroDescription: 'Peças para o dia a dia.',
+  logo: null,
+  banner: null,
+}
+
+const samplePieces: Piece[] = exampleShop.items.map(({ref, name, cents, img})=>({
+  id: ref,
+  reference: ref,
+  name,
+  price: (cents / 100).toFixed(2),
+  description: null,
+  image: img,
+  categoryId: null,
+  includeDescription: false,
+  status: 'ACTIVE',
+}))
+const sampleContact = { whatsappNumber: '', whatsappGreeting: '', whatsappClosing: '' }
 
 const [shirt, bag] = exampleShop.items
 const sampleMessage = buildWhatsAppMessage({
@@ -22,12 +50,9 @@ export function HomeResources() {
           <h3>Vitrine com a sua marca</h3>
           <p>Use seu logo e suas cores para apresentar os produtos em grade ou lista.</p>
         </div>
-        <div className="home-resource-sample home-resource-storefront">
-          <picture>
-            <source media="(min-width:700px)" srcSet="/vitrine-desktop.webp" width={1263} height={1037}/>
-            <img src="/vitrine-celular.webp" width={436} height={870} loading="lazy" decoding="async"
-              alt="Captura de uma vitrine com a identidade visual da loja, filtros e produtos em grade."/>
-          </picture>
+        <div className="home-resource-sample home-resource-storefront" role="region" aria-label="Prévia da vitrine">
+          <Shopfront mini staticPreview name={exampleShop.name} theme={sampleTheme} pieces={samplePieces}
+            categories={[]} contact={sampleContact} contactAction={false}/>
         </div>
       </article>
       <div className="home-resources-grid">

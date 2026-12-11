@@ -12,10 +12,11 @@ import { heroNameSize } from '@/lib/design'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
 
-export function Shopfront({name,theme,pieces,categories,contact,controls,contactAction,onReviewOrder,mini=false}:{
+export function Shopfront({name,theme,pieces,categories,contact,controls,contactAction,onReviewOrder,mini=false,staticPreview=false}:{
   name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
   contactAction?:React.ReactNode
   onReviewOrder?:()=>void
+  staticPreview?:boolean
 }) {
   const [filter,set] = useState('')
   const [query, search] = useState('')
@@ -24,7 +25,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const results = pieces.filter(piece => (!filter || piece.categoryId === filter) &&
     (!term || normalize([piece.name, '#'+piece.reference, piece.description].join(' ')).includes(term)))
   const Content = mini ? 'div' : 'main'
-  const Heading = mini?'h3':'h1'
+  const Heading = staticPreview?'h4':mini?'h3':'h1'
   const d = theme.design
   const withImage = Boolean(theme.banner)
   const heroAlign = withImage ? d.align : 'center'
@@ -34,9 +35,9 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const nameStyle = {fontSize:heroNameSize(d,!!heroTitle)/16+'rem'}
   const heroContact = contactAction ?? (mini && !withImage &&
     <span className="contact-button"><FaWhatsapp aria-hidden="true"/> Falar com a loja</span>)
-  return <div id="inicio" className="front" data-cards={d.cards} data-filters={d.filters} style={{
+  return <div id={staticPreview ? undefined : 'inicio'} className="front" data-cards={d.cards} data-filters={d.filters} style={{
     '--title':d.titleSize/16+'rem','--base':theme.backgroundColor,'--card':theme.primaryColor,background:theme.backgroundColor,color:theme.textColor,'--tone':theme.primaryColor} as React.CSSProperties}>
-    <ShopHeader theme={theme} name={name}/>
+    {!staticPreview && <ShopHeader theme={theme} name={name}/>}
     <Content>
       <div className={withImage ? 'showcase' : 'showcase hero-surface'} data-align={heroAlign}
         style={withImage ? undefined : {'--hero-background':heroBackground,'--hero-ink':heroInk} as React.CSSProperties}>
@@ -55,7 +56,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
         </div>
       </div>
       <div className="front-inner">
-      <Filters categories={categories} selected={filter} select={set} query={query} search={search}/>
+      {!staticPreview && <Filters categories={categories} selected={filter} select={set} query={query} search={search}/>}
       <ul className={theme.layout==='LIST'?'list':''}>
         {results.map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
           {mini ? <Image unoptimized alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
@@ -71,7 +72,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
       {!results.length && <div role="status">Nenhum produto para mostrar.</div>}
       </div>
     </Content>
-    <ShopFooter name={name} theme={theme}/>
+    {!staticPreview && <ShopFooter name={name} theme={theme}/>}
   </div>
 }
 
