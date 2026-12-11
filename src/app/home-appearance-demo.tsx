@@ -8,7 +8,7 @@ import { Shopfront } from './shopfront'
 
 const sampleTheme: Theme = {
   ...fallback,
-  design: designSchema.parse({ nameSize: 30 }),
+  design: designSchema.parse({ align: 'center', nameSize: 30 }),
   pro: false,
   platform: '',
   layout: 'GRID',
@@ -34,6 +34,7 @@ const sampleContact = { whatsappNumber: '', whatsappGreeting: '', whatsappClosin
 export function HomeAppearanceDemo() {
   const id = useId()
   const [palette, setPalette] = useState<(typeof starterPalettes)[number]>(starterPalettes[0])
+  const [alignment, setAlignment] = useState<'left' | 'center'>('center')
 
   return <article className="home-resource-card home-resource-brand">
     <div className="home-resource-copy">
@@ -49,10 +50,19 @@ export function HomeAppearanceDemo() {
             </label>)}
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Alinhamento</legend>
+          <div className="home-demo-options">
+            {([['left','Esquerda'],['center','Centro']] as const).map(([value,label])=><label className="home-demo-option" key={value}>
+              <input type="radio" name={id+'-alignment'} checked={alignment===value} onChange={()=>setAlignment(value)}/>
+              <span>{label}</span>
+            </label>)}
+          </div>
+        </fieldset>
       </div>
     </div>
     <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
-      <Shopfront mini staticPreview name={exampleShop.name} theme={{...sampleTheme,...palette[1]}}
+      <Shopfront mini staticPreview name={exampleShop.name} theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment}}}
         pieces={samplePieces} categories={[]} contact={sampleContact}/>
     </div>
   </article>

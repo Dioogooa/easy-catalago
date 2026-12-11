@@ -29,7 +29,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
   const Heading = staticPreview?'h4':mini?'h3':'h1'
   const d = theme.design
   const withImage = Boolean(theme.banner)
-  const heroAlign = withImage ? d.align : 'center'
+  const heroAlign = withImage || staticPreview ? d.align : 'center'
   const heroBackground = d.heroBackground ?? theme.primaryColor
   const heroInk = contrast(heroBackground, '#ffffff') >= 4.5 ? '#ffffff' : '#000000'
   const heroTitle = withImage ? theme.heroTitle.trim() : ''
