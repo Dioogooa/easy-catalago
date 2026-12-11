@@ -50,7 +50,7 @@ export function HomeResources() {
           <h3>Vitrine com a sua marca</h3>
           <p>Use seu logo e suas cores para apresentar os produtos em grade ou lista.</p>
         </div>
-        <div className="home-resource-sample home-resource-storefront" role="region" aria-label="Prévia da vitrine">
+        <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
           <Shopfront mini staticPreview name={exampleShop.name} theme={sampleTheme} pieces={samplePieces}
             categories={[]} contact={sampleContact}/>
         </div>
