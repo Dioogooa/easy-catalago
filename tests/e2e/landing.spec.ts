@@ -8,6 +8,28 @@ const sections = [
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
 
+test('manter as superfícies da landing e o foco visível em celular e desktop', async ({page})=>{
+  const width = page.viewportSize()!.width < 900 ? 390 : 1440
+  await page.setViewportSize({...page.viewportSize()!,width})
+  await page.goto('/')
+  await expect(page.locator('.home')).toHaveCSS('background-color','rgb(250, 247, 242)')
+  await expect(page.locator('.hero')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+  for (const [selector,color] of [
+    ['#exemplo','rgb(255, 255, 255)'],
+    ['#recursos','rgb(225, 238, 234)'],
+    ['#preco','rgb(250, 247, 242)'],
+    ['#duvidas','rgb(255, 255, 255)'],
+    ['.home-footer','rgb(237, 243, 239)'],
+  ]) {
+    await expect(page.locator(selector)).toHaveCSS('background-color',color)
+  }
+  await page.keyboard.press('Tab')
+  const faqLink = page.getByRole('link',{name:'Fale conosco pelo WhatsApp'})
+  await faqLink.focus()
+  await expect(faqLink).toHaveCSS('outline-style','solid')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
+})
+
 test('encontrar navegação, contato e redes no rodapé', async ({page})=>{
   if (page.viewportSize()!.width < 950) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/')
