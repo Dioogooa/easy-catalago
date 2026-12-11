@@ -177,11 +177,11 @@
   border-radius:8px; background:var(--petrol); pointer-events:none; z-index:-1;
 }
 .home-price-switch:has(label:last-child input:checked)::before { transform:translateX(100%) }
-.home-price-switch label { position:relative; cursor:pointer }
+.home .home-price-switch label { position:relative; margin:0; cursor:pointer }
 .home-price-switch input { position:absolute; opacity:0 }
 .home-price-switch span {
   display:grid; place-items:center; min-height:44px; min-width:92px; padding:0 16px; border-radius:8px;
-  color:var(--petrol); font-weight:650;
+  color:var(--petrol); font-weight:650; line-height:1;
 }
 .home-price-switch label:hover input:not(:checked) + span { background:color-mix(in srgb,var(--petrol) 7%,transparent) }
 .home-price-switch input:checked + span { color:#ffd4bd }
