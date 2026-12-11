@@ -17,16 +17,18 @@ export function HomeResources() {
   return <section id="recursos" className="home-section" aria-labelledby="home-resources-title">
     <div className="home-width">
       <h2 id="home-resources-title" tabIndex={-1}>Recursos</h2>
-      <article className="home-resource-brand">
+      <article className="home-resource-card home-resource-brand">
         <div className="home-resource-copy">
           <h3>Vitrine com a sua marca</h3>
           <p>Use seu logo e suas cores para apresentar os produtos em grade ou lista.</p>
         </div>
-        <picture className="home-resource-storefront">
-          <source media="(min-width:700px)" srcSet="/vitrine-desktop.webp" width={1263} height={1037}/>
-          <img src="/vitrine-celular.webp" width={436} height={870} loading="lazy" decoding="async"
-            alt="Captura de uma vitrine com a identidade visual da loja, filtros e produtos em grade."/>
-        </picture>
+        <div className="home-resource-sample home-resource-storefront">
+          <picture>
+            <source media="(min-width:700px)" srcSet="/vitrine-desktop.webp" width={1263} height={1037}/>
+            <img src="/vitrine-celular.webp" width={436} height={870} loading="lazy" decoding="async"
+              alt="Captura de uma vitrine com a identidade visual da loja, filtros e produtos em grade."/>
+          </picture>
+        </div>
       </article>
       <div className="home-resources-grid">
         <article className="home-resource-card" aria-labelledby="resource-order-title">

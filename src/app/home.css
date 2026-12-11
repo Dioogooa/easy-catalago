@@ -114,18 +114,14 @@
 #recursos { background:#e1eeea }
 #preco { background:var(--paper) }
 #duvidas { background:white }
-.home-resource-brand,.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
-.home-resource-brand,.home-resource-card {
-  background:var(--paper); border:1px solid #deded7; border-radius:20px;
-}
-.home-resource-brand {
-  align-items:center; padding:clamp(16px,4vw,46px);
-}
+.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
 .home-resources-grid { margin-top:clamp(16px,3vw,32px) }
 .home-resource-card {
   display:grid; align-content:start; gap:20px; min-width:0;
   padding:clamp(16px,3vw,32px);
+  background:var(--paper); border:1px solid #deded7; border-radius:20px;
 }
+.home-resource-brand { align-items:center; gap:clamp(16px,3vw,32px) }
 .home-resource-sample { padding:clamp(12px,2vw,20px); border-radius:12px; background:white }
 .home-resource-label { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--petrol) }
 .home-resource-sample .home-resource-message {
@@ -150,9 +146,9 @@
 }
 .home-resource-copy p { max-width:42ch }
 .home-resource-storefront {
-  display:block; width:100%; max-width:398px; justify-self:center; overflow:hidden;
-  border:1px solid #bccfca; border-radius:16px; box-shadow:0 14px 34px #124e5714;
+  width:100%; max-width:398px; justify-self:center;
 }
+.home-resource-storefront picture { display:block; overflow:hidden; border:1px solid #bccfca; border-radius:8px }
 .home-resource-storefront img { display:block; width:100%; height:auto }
 @media(min-width:700px) { .home-resource-storefront { max-width:760px } }
 @media(min-width:761px) {
