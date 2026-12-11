@@ -1,6 +1,4 @@
 import { BarChart3, MessageCircle } from 'lucide-react'
-import { fallback, type Piece, type Theme } from '@/lib/catalog'
-import { designSchema } from '@/lib/design'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
 import { HomeAppearanceDemo } from './home-appearance-demo'
