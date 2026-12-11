@@ -254,9 +254,19 @@
   .home-price-grid { grid-template-columns:repeat(2,minmax(0,1fr)); reading-flow:grid-rows }
   .home-plan-pro { grid-area:1 / 2 }
 }
+.home-faq-questions { border-top:1px solid #ccd7d4 }
 .home-faq details { border-bottom:1px solid #ccd7d4 }
-.home-faq summary { padding:14px 0; min-height:44px; color:var(--petrol); font-weight:650; cursor:pointer }
-.home-faq p { margin-bottom:16px }
+.home-faq summary {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px;
+  padding:14px 0; min-height:56px; color:var(--petrol); font-weight:650; cursor:pointer; list-style:none;
+}
+.home-faq summary::-webkit-details-marker { display:none }
+.home-faq-icon {
+  display:grid; place-items:center; width:29px; height:29px; border-radius:50%; background:#e1eeea;
+}
+.home-faq-icon svg:last-child,.home-faq details[open] .home-faq-icon svg:first-child { display:none }
+.home-faq details[open] .home-faq-icon svg:last-child { display:block }
+.home-faq details p { max-width:62ch; margin:0 36px 16px 0 }
 
 .home-steps-intro {
   display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:16px 32px;
