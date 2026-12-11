@@ -8,6 +8,37 @@ const sections = [
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
 
+test('abrir as perguntas pelo teclado e encontrar o cadastro após as dúvidas', async ({page})=>{
+  const mobile = page.viewportSize()!.width < 800
+  if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})
+  await page.goto('/#duvidas')
+  const faq = page.getByRole('region',{name:'Perguntas frequentes'})
+  const questions = faq.locator('summary')
+  await expect(questions).toHaveText([
+    'Quando começa meu teste?',
+    'Meu cliente precisa criar conta?',
+    'Posso cadastrar um produto sem preço?',
+    'Como recebo o pedido e combino o pagamento?',
+    'O que acontece quando o teste termina?',
+  ])
+  const first = questions.first()
+  const heading = (await faq.getByRole('heading').boundingBox())!
+  const question = (await first.boundingBox())!
+  if (mobile) expect(heading.y).toBeLessThan(question.y)
+  else expect(question.x+question.width).toBeLessThan(heading.x)
+  const answer = faq.getByText(/Os 30 dias grátis começam/)
+  await expect(answer).toBeHidden()
+  await first.focus()
+  await page.keyboard.press('Enter')
+  await expect(answer).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(answer).toBeHidden()
+  const closing = page.getByRole('link',{name:'Criar minha loja'}).last()
+  await expect(closing).toHaveAttribute('href','/cadastro')
+  expect((await closing.boundingBox())!.y).toBeGreaterThan((await questions.last().boundingBox())!.y)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
+
 test('comparar o plano Free com a mensalidade e o teste do Pro', async ({page})=>{
   if (page.viewportSize()!.width < 700) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#preco')
