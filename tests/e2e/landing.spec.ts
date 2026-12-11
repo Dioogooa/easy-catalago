@@ -291,6 +291,10 @@ test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recurso
   await page.goto('/#recursos')
   const resources = page.getByRole('region',{name:'Recursos'})
   const catalog = resources.getByRole('region',{name:'Prévia da vitrine'})
+  const introduction = (await resources.getByRole('heading',{name:'Vitrine com a sua marca'}).boundingBox())!
+  const preview = (await catalog.boundingBox())!
+  if (page.viewportSize()!.width >= 900) expect(preview.x).toBeGreaterThan(introduction.x+introduction.width)
+  else expect(preview.y).toBeGreaterThan(introduction.y+introduction.height)
   await expect(catalog.getByRole('heading',{name:'Ateliê Aurora',level:4})).toBeVisible()
   for (const name of ['Camiseta Maré','Bolsa Sol']) {
     await expect(catalog.getByRole('img',{name})).toBeVisible()
