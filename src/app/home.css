@@ -112,6 +112,8 @@
 .home-section { padding:clamp(40px,6vw,80px) 0 }
 .home-section + .home-section { border-top:1px solid #deded7 }
 #recursos { background:#e1eeea }
+#preco { background:var(--paper) }
+#duvidas { background:white }
 .home-resource-brand,.home-resources-grid { display:grid; gap:clamp(16px,3vw,32px) }
 .home-resource-brand {
   align-items:center; padding:clamp(16px,4vw,46px); border-radius:20px; background:var(--paper);
