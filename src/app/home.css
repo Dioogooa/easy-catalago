@@ -159,8 +159,8 @@
   .home-resource-brand { grid-template-columns:minmax(0,3fr) minmax(0,7fr) }
 }
 .home-price-intro { text-align:center; margin-bottom:24px }
-.home .home-price-intro h2 { font-size:clamp(2.35rem,8vw,5.25rem); margin-bottom:10px }
-.home-price-intro p { font-size:clamp(1rem,2vw,1.2rem) }
+.home .home-price-intro h2 { margin-bottom:10px }
+.home-price-intro p { max-width:34ch; margin-inline:auto; font-size:clamp(1.2rem,2.6vw,1.65rem); text-wrap:balance }
 .home-price-switch {
   display:inline-grid; grid-template-columns:repeat(2,1fr); gap:4px; min-width:0;
   margin:20px 0 0; padding:4px; border:1px solid #aac5bf; border-radius:99px; background:#e1eeea;
