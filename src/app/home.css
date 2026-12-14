@@ -838,3 +838,11 @@
   .home-example .home-counter button { width: 40px; height: 40px }
   .home-catalog-items li > div { display: grid }
 }
+
+@media (forced-colors: active) {
+  .home :is(.home-demo-option, .home-price-switch) input:checked + span {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

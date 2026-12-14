@@ -347,3 +347,22 @@ test('personalizar a prévia pelo teclado e restaurar o exemplo', async ({page})
   await expect(intro).toHaveCSS('text-align','center')
   await expect(title).toHaveCSS('font-size','30px')
 })
+
+test('distinguir as opções selecionadas em alto contraste', async ({page})=>{
+  await page.emulateMedia({forcedColors:'active'})
+  await page.goto('/#preco')
+
+  for (const [selected, other] of [['Mensal','Anual'], ['Maré','Cacau']]) {
+    const option = (name: string) => page.getByRole('radio',{name,exact:true})
+    const background = (name: string) => option(name).evaluate(
+      input=>getComputedStyle(input.nextElementSibling!).backgroundColor,
+    )
+
+    await expect(option(selected)).toBeChecked()
+    await expect.poll(()=>background(selected)).not.toBe(await background(other))
+    await option(selected).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(option(other)).toBeChecked()
+    await expect.poll(()=>background(other)).not.toBe(await background(selected))
+  }
+})
