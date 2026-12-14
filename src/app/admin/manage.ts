@@ -12,7 +12,7 @@ import { auth } from '@/auth'
 import { prisma } from '@/lib/db/prisma'
 import { designSchema, favoritePaletteLimit, paletteKey, readFavoritePalettes } from '@/lib/design'
 import { amount, palette } from '@/lib/catalog'
-import { include, validPhone, view } from '@/lib/shop'
+import { hasPublicShowcase, include, validPhone, view } from '@/lib/shop'
 import { image, InputError } from '@/lib/storage/images'
 
 type Tx = Prisma.TransactionClient
@@ -168,11 +168,6 @@ function applied(changed:number,singular:string,plural:string):Feedback {
     : {changed,informative:true,message:'Nenhum produto foi alterado.'}
 }
 
-function hasPublicShowcase(store:{publication:string;firstPublishedAt:Date|null;paidUntil:Date|null},
-  {verified,connected}:Pick<ReturnType<typeof view>,'verified'|'connected'>) {
-  return store.publication==='PUBLISHED' && verified && connected && !subscription(store).expired
-}
-
 export async function saveProductOrder(previous: string[], ordered: string[], categoryId?: string) {
   return change(async (tx,storeId)=>{
     const before = z.array(id).parse(previous)
@@ -184,7 +179,7 @@ export async function saveProductOrder(previous: string[], ordered: string[], ca
     })
     const inScope = scope ? products.filter(product=>product.categoryId===scope) : products
     if (before.length !== inScope.length || inScope.some((product,index)=>product.id!==before[index]))
-      throw new InputError('A ordem mudou em outra sessão. Cancele e organize novamente.')
+      throw new InputError('A ordem mudou em outra sessão. Cancele, atualize a página e abra a ordenação novamente.')
 
     const scopedIds = new Set(inScope.map(product=>product.id))
     if (next.length !== inScope.length || new Set(next).size !== next.length || next.some(key=>!scopedIds.has(key)))
@@ -211,8 +206,9 @@ export async function organize(kind:'product'|'category',key:string,operation:st
     if (index<0) throw new InputError('Item indisponível.')
     const where = {storeId,id:key}
     if (operation==='remove' && !isProduct) {
+      const linked = store.products.some(product=>product.categoryId===key)
       await tx.category.delete({where})
-      return {message:'Categoria excluída. Os produtos ficaram sem categoria.'}
+      return {message:linked ? 'Categoria excluída. Os produtos ficaram sem categoria.' : 'Categoria excluída.'}
     } else if (isProduct && ['hide','show','restore'].includes(operation)) {
       const shop = view(store)
       const piece = shop.pieces[index]
@@ -221,8 +217,10 @@ export async function organize(kind:'product'|'category',key:string,operation:st
         return {changed:0,informative:true,message:status==='INACTIVE' ? 'O produto já estava oculto.' : 'O produto já estava ativo.'}
       if (operation==='show' && !piece?.image) throw new InputError('Adicione uma imagem antes de exibir.')
       await tx.product.update({where,data:{status}})
-      const message = status==='INACTIVE' ? 'Produto ocultado da vitrine.' :
-        piece?.image && hasPublicShowcase(store,shop) ? 'Produto visível na vitrine.' : 'Produto marcado como ativo.'
+      const publicPiece = !!piece?.image && hasPublicShowcase(store,shop)
+      const message = status==='INACTIVE'
+        ? publicPiece ? 'Produto ocultado da vitrine.' : 'Produto ocultado.'
+        : publicPiece ? 'Produto visível na vitrine.' : 'Produto marcado como ativo.'
       return {changed:1,message}
     } else {
       const next = index + (z.enum(['up','down']).parse(operation)==='up'?-1:1)

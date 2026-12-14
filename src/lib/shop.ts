@@ -2,6 +2,7 @@ import { designSchema } from './design'
 import type { Prisma } from '@prisma/client'
 import { isValidPhoneNumber } from 'libphonenumber-js/max'
 import { fallback, palette, type Piece } from './catalog'
+import { subscription } from './subscription'
 
 const orderBy = [{position:'asc'},{id:'asc'}] satisfies Prisma.ProductOrderByWithRelationInput[]
 export const include = {
@@ -9,6 +10,11 @@ export const include = {
   products:{orderBy}, categories:{orderBy}, assets:{select:{key:true}},
 } satisfies Prisma.StoreInclude
 type Shop = Prisma.StoreGetPayload<{include:typeof include}>
+
+export function hasPublicShowcase(store: Pick<Shop,'publication'|'firstPublishedAt'|'paidUntil'>,
+  {verified,connected}:Pick<ReturnType<typeof view>,'verified'|'connected'>) {
+  return store.publication==='PUBLISHED' && verified && connected && !subscription(store).expired
+}
 
 export const validPhone = (digits:string) => /^[1-9]\d{7,14}$/.test(digits) && isValidPhoneNumber('+'+digits)
 

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { currentShop } from '../current'
-import { view } from '@/lib/shop'
+import { hasPublicShowcase, view } from '@/lib/shop'
 import { readFavoritePalettes } from '@/lib/design'
 import { Inventory } from '../inventory'
 import { Categories } from '../categories'
@@ -12,12 +12,14 @@ export default async function Section({params,searchParams}:{
 }) {
   const {section} = await params
   const store = await currentShop()
-  const {theme,bannerImage,showHero,contact,categories,pieces,visible,connected,name} = view(store)
+  const shop = view(store)
+  const {theme,bannerImage,showHero,contact,categories,pieces,visible,connected,name} = shop
   switch (section) {
     case 'produtos': {
       const {status} = await searchParams
       const filter = status === 'ativos' ? 'Ativos' : status === 'ocultos' ? 'Ocultos' : 'Todos'
-      return <Inventory key={filter} pieces={pieces} contact={contact} categories={categories} initialVisibility={filter}/>
+      return <Inventory key={filter} pieces={pieces} contact={contact} categories={categories} initialVisibility={filter}
+        publicShowcase={hasPublicShowcase(store,shop)}/>
     }
     case 'categorias': {
       const productCounts: Record<string, number> = {}

@@ -185,7 +185,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await button('Salvar produto').click()
     await expect(page.getByRole('status').filter({hasText:/Produto cadastrado · Ref\./})).toBeVisible()
     const row = page.getByRole('listitem').filter({has:page.getByRole('heading',{name:'Peça '+reference,exact:true})})
-    await expect(row.getByText('Visível',{exact:true})).toBeVisible()
+    await expect(row.getByText('Ativo',{exact:true})).toBeVisible()
     await expect(row.getByText('Preço a consultar')).toBeVisible()
     const image = (await row.locator('img').getAttribute('src'))!
     const legacy = await prisma.product.create({data:{storeId,name:'Bolsa de Linho Ecológico',price:0,imageKey:'arquivo-legado'}})
@@ -219,7 +219,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(legacyRow).toBeHidden()
     await row.getByRole('button',{name:'Ocultar',exact:true}).click()
     await expect(row).toBeHidden()
-    await expect(page.getByText('Produto ocultado da vitrine.',{exact:true})).toBeVisible()
+    await expect(page.getByText('Produto ocultado.',{exact:true})).toBeVisible()
     await button('Desfazer').click()
     await expect(row).toBeVisible()
     await expect(button('Visíveis')).toHaveAttribute('aria-pressed','true')
