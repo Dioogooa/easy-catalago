@@ -1,3 +1,5 @@
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
+import localFont from 'next/font/local'
 import Link from 'next/link'
 import { HomeCatalogPreview } from './home-catalog-preview'
 import { Brand } from './brand'
@@ -14,41 +16,63 @@ import { Example } from './example'
 import { isSignedIn } from './session'
 import './home.css'
 
+const displayFont = localFont({
+  src: [
+    { path: './fonts/instrument-serif.woff2', style: 'normal', weight: '400' },
+    { path: './fonts/instrument-serif-italic.woff2', style: 'italic', weight: '400' },
+  ],
+  variable: '--home-display',
+  adjustFontFallback: 'Times New Roman',
+})
+
+const bodyFont = localFont({
+  src: './fonts/dm-sans.woff2',
+  weight: '400 700',
+  variable: '--home-sans',
+})
+
 export default async function Home() {
   const signedIn = await isSignedIn()
   const supportNumber = process.env.SUPPORT_WHATSAPP_NUMBER?.trim().replace(/^\+/, '') || '5562999867702'
   const supportUrl = /^[1-9]\d{7,14}$/.test(supportNumber) ? `https://wa.me/${supportNumber}` : null
-  const account = signedIn ? {label:'Minha loja',href:'/admin'} : {label:'Entrar',href:'/login'}
-  return <div className="platform home">
+  const account = signedIn ? { label: 'Minha loja', href: '/admin' } : { label: 'Entrar', href: '/login' }
+
+  return <div className={`platform home ${displayFont.variable} ${bodyFont.variable}`}>
+    <a className="home-skip" href="#conteudo">Pular para o conteúdo</a>
     <HomeHeader>
       <div className="home-header-inner">
         <Brand href={signedIn ? '/admin' : '/'} reload={!signedIn}/>
         <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
-        <Link className="enter" href={account.href}>
-          {account.label} <span aria-hidden="true">↗</span>
+        <Link className="home-enter" href={account.href}>
+          {account.label} <ArrowUpRight size={16} aria-hidden="true"/>
         </Link>
         <HomeMobileMenu/>
       </div>
     </HomeHeader>
-    <main>
-      <section className="hero" aria-labelledby="home-title">
-        <div>
+    <main id="conteudo" tabIndex={-1}>
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="home-hero-copy">
+          <p className="home-kicker">Catálogo digital para lojistas</p>
           <h1 id="home-title">Sua vitrine online.<br/>Seus pedidos no <em>WhatsApp.</em></h1>
-          <p>Crie sua loja e compartilhe um único link. Seu cliente escolhe os produtos sem cadastro e confirma o envio do pedido no WhatsApp.</p>
-          <div className="actions">
-            <Link className="primary" href="/cadastro" aria-describedby="hero-trial">Criar minha loja <span aria-hidden="true">→</span></Link>
-            <a href="#exemplo">Ver exemplo <span aria-hidden="true">↓</span></a>
+          <p className="home-hero-lead">Crie sua loja e compartilhe o link. Seu cliente escolhe as peças sem cadastro e confirma o envio do pedido no WhatsApp.</p>
+          <div className="home-actions">
+            <Link className="home-button home-button-dark" href={signedIn ? '/admin' : '/cadastro'} aria-describedby="hero-trial">
+              {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
+            </Link>
+            <a className="home-text-link" href="#exemplo">Ver exemplo <ArrowDown size={16} aria-hidden="true"/></a>
           </div>
           <small id="hero-trial">30 dias grátis a partir da primeira publicação.</small>
         </div>
         <HomeCatalogPreview/>
       </section>
-      <section id="exemplo">
-        <div className="demo">
-          <h2 tabIndex={-1}>Da vitrine à mensagem</h2>
-          <p>Ajuste as quantidades para ver o pedido.</p>
+      <section id="exemplo" className="home-section" aria-labelledby="home-example-title">
+        <div className="home-demo">
+          <div className="home-demo-intro">
+            <p className="home-kicker">Demonstração interativa</p>
+            <h2 id="home-example-title" tabIndex={-1}>Da vitrine <em>à mensagem</em></h2>
+            <p>Ajuste as quantidades para ver o pedido. O lojista combina o pagamento e confirma a venda com o cliente.</p>
+          </div>
           <Example/>
-          <p>O lojista combina o pagamento e confirma a venda com o cliente.</p>
         </div>
       </section>
       <HomePublishSteps/>

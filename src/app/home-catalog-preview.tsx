@@ -1,18 +1,25 @@
 import Image from 'next/image'
+import { Link2 } from 'lucide-react'
 import { currency } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
 
 export function HomeCatalogPreview() {
   return <figure className="home-catalog" aria-label={exampleShop.name}>
-    <figcaption className="home-catalog-mast">
-      <span className="home-catalog-mark" aria-hidden="true">A</span>
-      <span>{exampleShop.name}</span>
-    </figcaption>
-    <ul className="home-catalog-items">
-      {exampleShop.items.map(item=><li key={item.ref}>
-        <Image src={item.img} alt="" width={180} height={180}/>
-        <div><b>{item.name}</b><span>{currency(item.cents/100)}</span></div>
-      </li>)}
-    </ul>
+    <div className="home-catalog-window">
+      <div className="home-catalog-address"><Link2 size={14} aria-hidden="true"/>{exampleShop.path}</div>
+      <div className="home-catalog-mast">
+        <span className="home-catalog-mark" aria-hidden="true">A</span>
+        <span>{exampleShop.name}</span>
+      </div>
+      <ul className="home-catalog-items">
+        {exampleShop.items.map((item, index)=><li key={item.ref}>
+          <Image src={item.img} alt="" width={520} height={520}
+            sizes="(max-width: 760px) 42vw, (max-width: 1370px) 23vw, 285px"
+            loading="eager" fetchPriority={index === 0 ? 'high' : undefined}/>
+          <div><b>{item.name}</b><span>{currency(item.cents / 100)}</span></div>
+        </li>)}
+      </ul>
+    </div>
+    <figcaption>Vitrine de exemplo</figcaption>
   </figure>
 }
