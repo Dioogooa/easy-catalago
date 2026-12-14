@@ -15,11 +15,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user && 'sessionVersion' in user) token.version = user.sessionVersion
-      if (user) {
-        const registration = registrationSession.getStore()
-        token.registrationId = registration?.id
-        token.registrationExpiresAt = registration?.expiresAt
-      }
       if (typeof token.registrationExpiresAt === 'number' && token.registrationExpiresAt <= Date.now()) {
         delete token.registrationId
         delete token.registrationExpiresAt
@@ -29,6 +24,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         where: { id: token.sub }, select: { sessionVersion: true },
       })
       if (!current || current.sessionVersion !== (token.version ?? 0)) return null
+      if (user) {
+        const registration = registrationSession.getStore()
+        if (registration) {
+          token.registrationId = registration.id
+          token.registrationExpiresAt = registration.expiresAt
+          registration.attached = true
+        }
+      }
       return token
     },
     session({ session, token }) {

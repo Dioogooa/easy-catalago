@@ -26,7 +26,12 @@ export default function AccessForm({ register = false }) {
   const [result,action,pending] = useActionState(async (previous:RegisterActionState, form:FormData) => {
     if (previous.status === 'success') return previous
     try {
-      const response = await enter(register,previous,form)
+      const response = register
+        ? await enter(true,previous,form).catch((): RegisterActionState => ({
+          status:'error',
+          message:'Não foi possível confirmar o cadastro. Tente entrar com seu e-mail e sua senha antes de enviar novamente.',
+        }))
+        : await enter(false,previous,form)
       errors(undefined)
       if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) move(false)
       if (register && response.status === 'success') {
@@ -51,6 +56,7 @@ export default function AccessForm({ register = false }) {
     const signedIn = result.access === 'signed-in'
     return <div className="sheet">
       <h1 id="registration-confirmation" tabIndex={-1}>Sua loja foi criada</h1>
+      <p>A loja está em rascunho.</p>
       <p role="status">{registrationEmailMessage(result.emailDelivery)}</p>
       {!signedIn && <p>Entre com o e-mail e a senha que você acabou de cadastrar.</p>}
       <Link className="primary registration-access" href={signedIn ? '/admin' : '/login'}>
