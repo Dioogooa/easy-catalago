@@ -40,8 +40,14 @@ export function HomeFaq({ signedIn, supportUrl }: { signedIn: boolean; supportUr
           <p>{answer}</p>
         </details>)}
       </div>
-      <Link className="home-faq-action" href={signedIn ? '/admin' : '/cadastro'}>
-        {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={16} aria-hidden="true"/>
+    </div>
+    <div className="home-width home-closing">
+      <div>
+        <h3>Coloque sua loja no ar.</h3>
+        <p>Prepare sua vitrine em rascunho e publique quando estiver pronta.</p>
+      </div>
+      <Link className="home-button home-button-dark" href={signedIn ? '/admin' : '/cadastro'}>
+        {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
       </Link>
     </div>
   </section>
