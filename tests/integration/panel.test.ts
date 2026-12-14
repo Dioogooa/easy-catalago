@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest'
+import { revalidatePath } from 'next/cache'
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { prisma } from '@/lib/db/prisma'
@@ -53,10 +54,15 @@ it('isola referências, categorias e peças e mantém endereço e data após pau
       expect((await product(data)).ok).toBe(false)
     }
     data.set('photo',photo)
-    expect((await product(data)).ok).toBe(true)
+    expect(await product(data)).toMatchObject({ok:true,operation:'created',reference,listNeedsRefresh:false})
     expect((await product(data)).ok).toBe(false)
     const first = await prisma.product.findFirstOrThrow({where:{storeId}})
     expect(first.reference).toBe(reference)
+    vi.mocked(revalidatePath).mockImplementationOnce(()=>{ throw new Error('cache indisponível') })
+    expect(await product(form({id:first.id,reference,price:'0'}))).toMatchObject({
+      ok:true,operation:'updated',id:first.id,reference,listNeedsRefresh:true,
+    })
+    expect((await prisma.product.findUniqueOrThrow({where:{id:first.id}})).price?.toNumber()).toBe(0)
     const stored = await prisma.asset.findUniqueOrThrow({where:{key:first.imageKey!}})
     expect((await sharp(stored.body).metadata()).format).toBe('webp')
     login(b.id)
