@@ -5,7 +5,7 @@ import { profileSchema } from '@/lib/validations/profile'
 import { issue, consume } from '@/modules/auth/services/links'
 import { open } from '@/modules/auth/services/profile'
 import { registerUserAction } from '@/modules/auth/actions/register.user'
-import { enter } from '@/app/(auth)/actions'
+import { enter, hasRegistrationSession } from '@/app/(auth)/actions'
 import { CredentialsSignin } from 'next-auth'
 import { isRegistrationOwner } from '@/modules/auth/services/registration-session'
 import { updateProfile } from '@/app/admin/account'
@@ -100,6 +100,17 @@ it('usa o e-mail efetivamente cadastrado para entrar quando o campo se repete', 
   expect(mocks.signIn).toHaveBeenCalledWith('credentials', expect.objectContaining({email}))
   expect(result).toMatchObject({status:'success',access:'signed-in'})
   expect(result.registrationId).toBeUndefined()
+})
+
+it('só confirma o acesso automático quando o cookie da nova sessão é aceito', async () => {
+  const id = randomUUID()
+  mocks.auth.mockResolvedValueOnce(null)
+  mocks.auth.mockResolvedValueOnce({user:{id:'outro lojista'},registrationId:randomUUID()})
+  mocks.auth.mockResolvedValueOnce({user:{id:'novo lojista'},registrationId:id})
+
+  expect(await hasRegistrationSession(id)).toBe(false)
+  expect(await hasRegistrationSession(id)).toBe(false)
+  expect(await hasRegistrationSession(id)).toBe(true)
 })
 
 it('ignora ID de outro lojista e protege o conteúdo cifrado',async()=>{

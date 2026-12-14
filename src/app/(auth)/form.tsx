@@ -1,13 +1,13 @@
 'use client'
 
-import { useActionState, useRef, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ProfileFields } from '../profile-fields'
 import { registerSchema } from '@/lib/validations/auth.schema'
 import type { RegisterActionState } from '@/modules/auth/actions/register.user'
 import Link from 'next/link'
 import { suggestAddress } from '@/lib/store-address'
-import { enter } from './actions'
+import { enter, hasRegistrationSession } from './actions'
 import { prepareRegistrationFeedback, registrationEmailMessage } from '../registration-feedback'
 
 const empty = { storeName: '', name: '', email: '', password: '', confirmPassword: '' }
@@ -15,6 +15,7 @@ const empty = { storeName: '', name: '', email: '', password: '', confirmPasswor
 export default function AccessForm({ register = false }) {
   const router = useRouter()
   const submitting = useRef(false)
+  const confirmation = useRef<HTMLHeadingElement>(null)
   const [values, set] = useState(empty)
   const [visible, show] = useState(false)
   const [second,step] = useState(false)
@@ -26,7 +27,7 @@ export default function AccessForm({ register = false }) {
   const [result,action,pending] = useActionState(async (previous:RegisterActionState, form:FormData) => {
     if (previous.status === 'success') return previous
     try {
-      const response = register
+      let response = register
         ? await enter(true,previous,form).catch((): RegisterActionState => ({
           status:'error',
           message:'Não foi possível confirmar o cadastro. Tente entrar com seu e-mail e sua senha antes de enviar novamente.',
@@ -35,27 +36,33 @@ export default function AccessForm({ register = false }) {
       errors(undefined)
       if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) move(false)
       if (register && response.status === 'success') {
-        set(empty)
-        requestAnimationFrame(() => document.getElementById('registration-confirmation')?.focus())
         if (response.registrationId && response.emailDelivery) {
           try {
-            prepareRegistrationFeedback({ id: response.registrationId, delivery: response.emailDelivery })
-            router.replace('/admin')
+            if (await hasRegistrationSession(response.registrationId)) {
+              prepareRegistrationFeedback({ id: response.registrationId, delivery: response.emailDelivery })
+              router.replace('/admin')
+            } else {
+              response = { ...response, access:'sign-in-required', registrationId:undefined }
+            }
           } catch {
             // Keep the confirmation and its access link if the transition cannot start.
           }
         }
+        set(empty)
       }
       return response
     } finally {
       submitting.current = false
     }
   }, {status:'idle',message:''})
+  useEffect(() => {
+    if (result.status === 'success') confirmation.current?.focus()
+  }, [result.status])
   const state = local ?? result
   if (register && result.status === 'success' && result.emailDelivery) {
     const signedIn = result.access === 'signed-in'
     return <div className="sheet">
-      <h1 id="registration-confirmation" tabIndex={-1}>Sua loja foi criada</h1>
+      <h1 ref={confirmation} tabIndex={-1}>Sua loja foi criada</h1>
       <p>A loja está em rascunho.</p>
       <p role="status">{registrationEmailMessage(result.emailDelivery)}</p>
       {!signedIn && <p>Entre com o e-mail e a senha que você acabou de cadastrar.</p>}
