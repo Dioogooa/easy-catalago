@@ -16,7 +16,8 @@ import { include, validPhone, view } from '@/lib/shop'
 import { image, InputError } from '@/lib/storage/images'
 
 type Tx = Prisma.TransactionClient
-export type Result = {ok:boolean;message:string;reference?:string}
+type Feedback = {message:string;changed?:number;informative?:boolean}
+export type Result = Feedback & {ok:boolean;reference?:string;refreshNeeded?:boolean}
 const text = z.string().trim().max(120,'Use até 120 caracteres.')
 const long = z.string().trim().max(600,'Use até 600 caracteres.')
 const id = z.string().min(1).max(128)
@@ -36,13 +37,21 @@ function changeError(error:unknown) {
   return 'Não foi possível salvar. Atualize a página e tente novamente.'
 }
 
-async function change(run:(tx:Tx,storeId:string)=>Promise<string|void>, message:string):Promise<Result> {
+async function change(run:(tx:Tx,storeId:string)=>Promise<string|Feedback|void>, message=''):Promise<Result> {
   const owner = (await auth())?.user?.id
   if (!owner) redirect('/login')
   try {
-    const reference = await changeStore(owner,run)
+    const result = await changeStore(owner,run)
+    if (typeof result === 'object') {
+      try {
+        revalidatePath('/admin','layout')
+        return {ok:true,...result}
+      } catch {
+        return {ok:true,...result,refreshNeeded:true}
+      }
+    }
     revalidatePath('/admin','layout')
-    return {ok:true,message,reference:reference||undefined}
+    return {ok:true,message,reference:result||undefined}
   } catch(e) {
     return {ok:false,message:changeError(e)}
   }
@@ -141,14 +150,27 @@ export async function category(form:FormData) {
     const name = text.min(1,'Informe o nome.').parse(form.get('name'))
     const last = await tx.category.aggregate({where:{storeId},_max:{position:true}})
     await tx.category.create({data:{storeId,name,slug:randomUUID(),position:(last._max.position??-1)+1}})
-  },'Categoria criada.')
+    return {message:'Categoria criada.'}
+  })
 }
 
 export async function renameCategory(categoryId: string, value: FormDataEntryValue | null) {
   return change(async (tx,storeId)=>{
     const name = text.min(1,'Informe o nome.').parse(value)
     await tx.category.update({where:{id:id.parse(categoryId),storeId,status:'ACTIVE'},data:{name}})
-  },'Categoria atualizada.')
+    return {message:'Categoria atualizada.'}
+  })
+}
+
+function applied(changed:number,singular:string,plural:string):Feedback {
+  return changed
+    ? {changed,message:changed===1 ? singular : `${changed.toLocaleString('pt-BR')} ${plural}.`}
+    : {changed,informative:true,message:'Nenhum produto foi alterado.'}
+}
+
+function hasPublicShowcase(store:{publication:string;firstPublishedAt:Date|null;paidUntil:Date|null},
+  {verified,connected}:Pick<ReturnType<typeof view>,'verified'|'connected'>) {
+  return store.publication==='PUBLISHED' && verified && connected && !subscription(store).expired
 }
 
 export async function saveProductOrder(previous: string[], ordered: string[], categoryId?: string) {
@@ -167,6 +189,8 @@ export async function saveProductOrder(previous: string[], ordered: string[], ca
     const scopedIds = new Set(inScope.map(product=>product.id))
     if (next.length !== inScope.length || new Set(next).size !== next.length || next.some(key=>!scopedIds.has(key)))
       throw new InputError('Confira os produtos da lista antes de salvar.')
+    if (next.every((key,index)=>key===before[index]))
+      return {informative:true,message:'A ordem já estava atualizada.'}
 
     let index = 0
     const fullOrder = products.map(product=>scopedIds.has(product.id) ? next[index++]! : product.id)
@@ -174,7 +198,8 @@ export async function saveProductOrder(previous: string[], ordered: string[], ca
     for (const [position,key] of fullOrder.entries()) {
       if (positions.get(key) !== position) await tx.product.update({where:{id:key,storeId},data:{position}})
     }
-  },categoryId ? 'Ordem da categoria salva.' : 'Ordem da vitrine salva.')
+    return {message:scope ? 'Ordem da categoria salva.' : 'Ordem da vitrine salva.'}
+  })
 }
 
 export async function organize(kind:'product'|'category',key:string,operation:string) {
@@ -187,13 +212,21 @@ export async function organize(kind:'product'|'category',key:string,operation:st
     const where = {storeId,id:key}
     if (operation==='remove' && !isProduct) {
       await tx.category.delete({where})
+      return {message:'Categoria excluída. Os produtos ficaram sem categoria.'}
     } else if (isProduct && ['hide','show','restore'].includes(operation)) {
-      const {pieces} = view(store)
-      if (operation==='show' && !pieces[index]?.image) throw new InputError('Adicione uma imagem antes de exibir.')
-      await tx.product.update({where,data:{status:operation==='hide'?'INACTIVE':'ACTIVE'}})
+      const shop = view(store)
+      const piece = shop.pieces[index]
+      const status = operation==='hide' ? 'INACTIVE' : 'ACTIVE'
+      if (piece?.status===status)
+        return {changed:0,informative:true,message:status==='INACTIVE' ? 'O produto já estava oculto.' : 'O produto já estava ativo.'}
+      if (operation==='show' && !piece?.image) throw new InputError('Adicione uma imagem antes de exibir.')
+      await tx.product.update({where,data:{status}})
+      const message = status==='INACTIVE' ? 'Produto ocultado da vitrine.' :
+        piece?.image && hasPublicShowcase(store,shop) ? 'Produto visível na vitrine.' : 'Produto marcado como ativo.'
+      return {changed:1,message}
     } else {
       const next = index + (z.enum(['up','down']).parse(operation)==='up'?-1:1)
-      if (!list[next]) return
+      if (!list[next]) return {informative:true,message:'O item já está nessa posição.'}
       for (const [i,item] of list.entries()) {
         const position = i===index ? next : i===next ? index : i
         if (item.position===position) continue
@@ -201,8 +234,9 @@ export async function organize(kind:'product'|'category',key:string,operation:st
         if (isProduct) await tx.product.update(args)
         else await tx.category.update(args)
       }
+      return {message:`${isProduct ? 'Produto movido' : 'Categoria movida'} para a posição ${next+1}.`}
     }
-  },kind==='product' && operation==='hide' ? '' : 'Alteração salva.')
+  })
 }
 
 const productBatch = z.discriminatedUnion('action',[
@@ -217,25 +251,32 @@ export async function updateSelectedProducts(input: z.input<typeof productBatch>
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
     const scope = id.optional().parse(sourceCategoryId)
     const products = store.products.filter(product=>selected.has(product.id))
-    if (products.length !== selected.size || (scope && products.some(product=>product.categoryId!==scope)))
+    if (products.length !== selected.size || (scope && (
+      !store.categories.some(category=>category.id===scope && category.status==='ACTIVE') ||
+      products.some(product=>product.categoryId!==scope)
+    )))
       throw new InputError('Alguns produtos saíram da lista. Atualize a seleção.')
 
     const where = {storeId,id:{in:[...selected]}}
     if (batch.action === 'category') {
       if (batch.categoryId && !store.categories.some(category=>category.id===batch.categoryId && category.status==='ACTIVE'))
         throw new InputError('Selecione uma categoria disponível da sua loja.')
-      await tx.product.updateMany({where,data:{categoryId:batch.categoryId}})
-      return
+      const targets = products.filter(product=>product.categoryId!==batch.categoryId).map(product=>product.id)
+      const {count} = await tx.product.updateMany({where:{storeId,id:{in:targets}},data:{categoryId:batch.categoryId}})
+      return batch.categoryId
+        ? applied(count,'1 produto movido para a categoria.','produtos movidos para a categoria')
+        : applied(count,'1 produto ficou sem categoria.','produtos ficaram sem categoria')
     }
 
-    const {visible,pieces} = view(store)
+    const shop = view(store)
+    const {visible,pieces} = shop
     if (batch.action === 'show' && pieces.some(piece=>selected.has(piece.id) && !piece.image))
       throw new InputError('Adicione foto a todos os produtos selecionados antes de exibir.')
     if (batch.action === 'delete' && store.publication === 'PUBLISHED' && visible.length && visible.every(piece=>selected.has(piece.id)))
       throw new InputError('Mantenha ao menos um produto visível ou pause a vitrine antes de continuar.')
 
     if (batch.action === 'delete') {
-      await tx.product.deleteMany({where})
+      const {count} = await tx.product.deleteMany({where})
       const retained = new Set([store.logoKey, store.settings?.heroImageKey])
       for (const product of store.products) {
         if (!selected.has(product.id)) {
@@ -246,11 +287,16 @@ export async function updateSelectedProducts(input: z.input<typeof productBatch>
       const unusedKeys = products.flatMap(product=>[product.imageKey,...product.galleryKeys])
         .filter((key): key is string=>!!key && !retained.has(key))
       if (unusedKeys.length) await tx.asset.deleteMany({where:{storeId,key:{in:unusedKeys}}})
-      return
+      return applied(count,'1 produto excluído.','produtos excluídos')
     }
 
-    await tx.product.updateMany({where,data:{status:batch.action==='hide' ? 'INACTIVE' : 'ACTIVE'}})
-  },'Ação aplicada aos produtos selecionados.')
+    const status = batch.action==='hide' ? 'INACTIVE' : 'ACTIVE'
+    const {count} = await tx.product.updateMany({where:{...where,status:{not:status}},data:{status}})
+    if (status==='INACTIVE') return applied(count,'1 produto ocultado.','produtos ocultados')
+    return hasPublicShowcase(store,shop)
+      ? applied(count,'1 produto visível na vitrine.','produtos visíveis na vitrine')
+      : applied(count,'1 produto marcado como ativo.','produtos marcados como ativos')
+  })
 }
 
 export async function contact(form:FormData) {

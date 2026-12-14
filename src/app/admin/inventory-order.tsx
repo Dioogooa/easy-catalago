@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -14,9 +14,10 @@ type OrderProps = {
   category?: boolean
   save: (previous: string[], ordered: string[]) => void
   cancel: () => void
+  notice: ReactNode
 }
 
-export function InventoryOrder({pieces, busy, category, save, cancel}: OrderProps) {
+export function InventoryOrder({pieces, busy, category, save, cancel, notice}: OrderProps) {
   const contextId = useId()
   const [previous] = useState(()=>pieces.map(piece=>piece.id))
   const [ordered, setOrdered] = useState(previous)
@@ -26,7 +27,7 @@ export function InventoryOrder({pieces, busy, category, save, cancel}: OrderProp
     useSensor(PointerSensor, {activationConstraint:{distance:6}}),
     useSensor(KeyboardSensor, {coordinateGetter:sortableKeyboardCoordinates})
   )
-  const valid = previous.length === pieces.length && previous.every(id=>byId.has(id))
+  const valid = previous.length === pieces.length && previous.every((id,index)=>pieces[index]?.id===id)
 
   function move(from: number, to: number) {
     if (busy || from < 0 || to < 0 || to >= ordered.length || from === to) return
@@ -49,6 +50,7 @@ export function InventoryOrder({pieces, busy, category, save, cancel}: OrderProp
         onClick={()=>save(previous,ordered)}>Salvar ordem</button>
       <button className="outline" type="button" disabled={busy} onClick={cancel}>Cancelar</button>
     </div>
+    {notice}
     {!valid && <p role="status">A lista mudou. Cancele e abra a organização novamente.</p>}
     <span className="inventory-sr-only" role="status">{announcement}</span>
     <section className="inventory-list" aria-label="Ordem dos produtos">
@@ -84,11 +86,11 @@ function OrderRow({piece, busy, index, last, move}: {
     </div>
     <div className="inventory-info"><h2>{name}</h2><span className="inventory-meta">Posição {index+1}</span></div>
     <div className="inventory-actions" role="group" aria-label={`Mover ${name}`}>
-      <button type="button" disabled={busy || index===0} aria-label="Mover para o início" title="Mover para o início"
+      <button type="button" aria-disabled={busy || index===0} aria-label="Mover para o início" title="Mover para o início"
         onClick={()=>move(0)}><ArrowUpToLine aria-hidden="true"/></button>
-      <button type="button" disabled={busy || index===0} aria-label="Mover para cima" title="Mover para cima"
+      <button type="button" aria-disabled={busy || index===0} aria-label="Mover para cima" title="Mover para cima"
         onClick={()=>move(index-1)}><ArrowUp aria-hidden="true"/></button>
-      <button type="button" disabled={busy || last} aria-label="Mover para baixo" title="Mover para baixo"
+      <button type="button" aria-disabled={busy || last} aria-label="Mover para baixo" title="Mover para baixo"
         onClick={()=>move(index+1)}><ArrowDown aria-hidden="true"/></button>
     </div>
   </li>

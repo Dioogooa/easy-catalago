@@ -13,10 +13,12 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
-  const {busy,run,notice} = useTask()
+  const [noticeAt,setNoticeAt] = useState('create')
+  const {busy,run,notice,clearNotice} = useTask()
   const current = items.find(item=>item.id===editing)
 
   function open(key?: string) {
+    clearNotice()
     setProductQuery('')
     setSelectedProduct('')
     setOrdering(false)
@@ -31,12 +33,14 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     const matchingCandidates = candidates.filter(piece=>
       normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
     )
-    const finishOrder = ()=>open(current.id)
+    const finishOrder = ()=>{
+      setOrdering(false)
+      requestAnimationFrame(()=>document.getElementById('category-order')?.focus())
+    }
 
     if (ordering) return <main>
       <h1 id="categories-heading" tabIndex={-1}>Organizar produtos da categoria</h1>
-      {notice}
-      <InventoryOrder pieces={members} busy={busy} category cancel={finishOrder}
+      <InventoryOrder pieces={members} busy={busy} category notice={notice} cancel={()=>{clearNotice();finishOrder()}}
         save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered,current.id),finishOrder)}/>
     </main>
 
@@ -47,17 +51,20 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         <form onSubmit={event=>{
           event.preventDefault()
           const name = new FormData(event.currentTarget).get('name')
+          setNoticeAt('rename')
           run(()=>renameCategory(current.id,name))
         }}>
           <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
           <button className="primary" disabled={busy}>Salvar categoria</button>
         </form>
-        {notice}
+        {noticeAt==='rename' && notice}
       </section>
       <section aria-labelledby="category-products">
         <div className="heading">
-          <h2 id="category-products">Produtos da categoria</h2>
-          <button type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
+          <h2 id="category-products" tabIndex={-1}>Produtos da categoria</h2>
+          <button id="category-order" type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
+            clearNotice()
+            setNoticeAt('members')
             setOrdering(true)
             requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
           }}><ListOrdered aria-hidden="true"/> Organizar produtos</button>
@@ -65,9 +72,14 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         {candidates.length>0 && <form onSubmit={event=>{
           event.preventDefault()
           if (!matchingCandidates.some(piece=>piece.id===selectedProduct)) return
-          run(()=>updateSelectedProducts({action:'category',ids:[selectedProduct],categoryId:current.id}),()=>{
+          setNoticeAt('associate')
+          run(async()=>{
+            const result = await updateSelectedProducts({action:'category',ids:[selectedProduct],categoryId:current.id})
+            return result.ok && result.changed ? {...result,message:'Produto adicionado à categoria.'} : result
+          },()=>{
             setProductQuery('')
             setSelectedProduct('')
+            requestAnimationFrame(()=>document.getElementById('category-products')?.focus())
           })
         }}>
           <label>Buscar produto por nome ou referência
@@ -96,8 +108,10 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
             <Plus aria-hidden="true"/> Adicionar à categoria
           </button>
         </form>}
+        {noticeAt==='associate' && notice}
       </section>
       <section className="inventory-list" aria-label="Lista de produtos da categoria">
+        {noticeAt==='members' && notice}
         {members.length===0 ? <div className="empty"><p>Nenhum produto nesta categoria.</p></div> :
           <ul>{members.map(piece=>{
             const label = pieceLabel(piece)
@@ -106,9 +120,13 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
                 <Image src={piece.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}</div>
               <div className="inventory-info"><h2>{label}</h2><span className="inventory-meta">{piece.reference}</span></div>
               <div className="inventory-actions category-actions" role="group" aria-label={`Ações de ${label}`}>
-                <button type="button" disabled={busy} onClick={()=>run(()=>updateSelectedProducts(
-                  {action:'category',ids:[piece.id],categoryId:null},current.id
-                ))}><Unlink aria-hidden="true"/> Remover da categoria</button>
+                <button type="button" disabled={busy} onClick={()=>{
+                  setNoticeAt('members')
+                  run(async()=>{
+                    const result = await updateSelectedProducts({action:'category',ids:[piece.id],categoryId:null},current.id)
+                    return result.ok && result.changed ? {...result,message:'Produto removido da categoria.'} : result
+                  },()=>requestAnimationFrame(()=>document.getElementById('category-products')?.focus()))
+                }}><Unlink aria-hidden="true"/> Remover da categoria</button>
               </div>
             </li>
           })}</ul>}
@@ -122,33 +140,46 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       <form onSubmit={event=>{
         event.preventDefault()
         const form = event.currentTarget
+        setNoticeAt('create')
         run(()=>category(new FormData(form)),()=>form.reset())
       }}>
         <label>Nome da categoria<input name="name" required maxLength={120} placeholder="Ex. Acessórios"/></label>
         <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Criar categoria</button>
       </form>
+      {noticeAt==='create' && notice}
     </section>
-    {notice}
     <section className="inventory-list" aria-label="Lista de categorias">
+      {noticeAt==='delete' && notice}
       {items.length===0 ? <div className="empty"><p>Nenhuma categoria cadastrada.</p></div> :
         <ul>{items.map((item,index)=>{
           const count = productCounts[item.id] ?? 0
-          const act = (operation:string)=>run(()=>organize('category',item.id,operation))
+          const move = (operation:'up'|'down',button:HTMLButtonElement)=>{
+            setNoticeAt(`move-${item.id}`)
+            run(()=>organize('category',item.id,operation),()=>requestAnimationFrame(()=>{
+              if (document.activeElement===document.body) button.focus()
+            }))
+          }
           return <li key={item.id} className="inventory-row category-row">
             <div className="inventory-thumb"><Tags aria-hidden="true"/></div>
             <div className="inventory-info">
               <h2><button type="button" className="inventory-edit-name" disabled={busy}
                 onClick={()=>open(item.id)}>{item.name}</button></h2>
+              {noticeAt===`move-${item.id}` && notice}
             </div>
             <div className="inventory-status"><span>{count.toLocaleString('pt-BR')} {count===1?'produto':'produtos'}</span></div>
             <div className="inventory-actions category-actions" role="group" aria-label={`Ações de ${item.name}`}>
-              <button type="button" disabled={busy || index===0} aria-label="Mover para cima" title="Mover para cima"
-                onClick={()=>act('up')}><ArrowUp aria-hidden="true"/></button>
-              <button type="button" disabled={busy || index===items.length-1} aria-label="Mover para baixo" title="Mover para baixo"
-                onClick={()=>act('down')}><ArrowDown aria-hidden="true"/></button>
+              <button type="button" aria-disabled={busy || index===0} aria-label="Mover para cima" title="Mover para cima"
+                onClick={event=>{if (!busy && index>0) move('up',event.currentTarget)}}><ArrowUp aria-hidden="true"/></button>
+              <button type="button" aria-disabled={busy || index===items.length-1} aria-label="Mover para baixo" title="Mover para baixo"
+                onClick={event=>{if (!busy && index<items.length-1) move('down',event.currentTarget)}}><ArrowDown aria-hidden="true"/></button>
               <button type="button" disabled={busy} onClick={()=>open(item.id)}><Pencil aria-hidden="true"/> Editar</button>
               <button type="button" className="category-delete" disabled={busy} aria-label="Excluir categoria" title="Excluir categoria"
-                onClick={()=>{if(window.confirm('Excluir esta categoria? Os produtos ficarão sem categoria.')) act('remove')}}>
+                onClick={()=>{
+                  if (!window.confirm('Excluir esta categoria? Os produtos ficarão sem categoria.')) return
+                  setNoticeAt('delete')
+                  run(()=>organize('category',item.id,'remove'),
+                    ()=>requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus()))
+                }}>
                 <Trash2 aria-hidden="true"/>
               </button>
             </div>
