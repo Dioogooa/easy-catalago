@@ -3,7 +3,7 @@ import Credentials from 'next-auth/providers/credentials'
 import { loginSchema } from '@/lib/validations/auth.schema'
 import { prisma } from '@/lib/db/prisma'
 import { compare } from 'bcryptjs'
-import { registrationSession } from '@/modules/auth/services/registration-session'
+import { isRegistrationOwner, registrationSession } from '@/modules/auth/services/registration-session'
 
 declare module 'next-auth' {
   interface Session {
@@ -19,7 +19,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         delete token.registrationId
         delete token.registrationExpiresAt
       }
-      if (!token.sub) return null
+      if (!token.sub || (user && !isRegistrationOwner(token.sub))) return null
       const current = await prisma.user.findUnique({
         where: { id: token.sub }, select: { sessionVersion: true },
       })
@@ -69,7 +69,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           },
         })
 
-        if (!user || !user.passwordHash) {
+        if (!user || !user.passwordHash || !isRegistrationOwner(user.id)) {
           return null
         }
 
