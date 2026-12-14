@@ -78,7 +78,7 @@ it('isola referências, categorias e peças e mantém endereço e data após pau
     expect((await publish(true,slug)).ok).toBe(true)
     const date = async()=>(await prisma.store.findUniqueOrThrow({where:{id:storeId}})).firstPublishedAt
     const start = await date()
-    expect((await organize('product',first.id,'hide')).ok).toBe(true)
+    expect(await organize('product',first.id,'hide')).toMatchObject({ok:true,message:'Produto ocultado da vitrine.'})
     expect((await publicShop(slug))?.snapshot.pieces).toEqual([])
     const appearanceSettings = {...fallback,layout:'GRID',heroTitle:'',heroDescription:''}
     expect((await appearance(form(appearanceSettings))).ok).toBe(true)

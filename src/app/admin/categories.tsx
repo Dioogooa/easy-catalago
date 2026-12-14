@@ -35,7 +35,11 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     )
     const finishOrder = ()=>{
       setOrdering(false)
-      requestAnimationFrame(()=>document.getElementById('category-order')?.focus())
+      requestAnimationFrame(()=>{
+        const trigger = document.querySelector<HTMLButtonElement>('#category-order')
+        if (trigger && !trigger.disabled) trigger.focus()
+        else document.getElementById('categories-heading')?.focus()
+      })
     }
 
     if (ordering) return <main>
