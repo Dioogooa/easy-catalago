@@ -10,12 +10,23 @@ export function RegistrationConfirmation({id}:{id?:string}) {
   const [delivery, setDelivery] = useState<ReturnType<typeof claimRegistrationFeedback>>()
   useEffect(() => {
     const frame = requestAnimationFrame(() => setDelivery(claimRegistrationFeedback(id)))
-    return () => cancelAnimationFrame(frame)
+    function forgetOnRestore(event: PageTransitionEvent) {
+      if (event.persisted) setDelivery(undefined)
+    }
+    const forgetOnHistoryNavigation = () => setDelivery(undefined)
+    window.addEventListener('pageshow', forgetOnRestore)
+    window.addEventListener('popstate', forgetOnHistoryNavigation)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pageshow', forgetOnRestore)
+      window.removeEventListener('popstate', forgetOnHistoryNavigation)
+    }
   }, [id])
 
   return <div role="status" className={delivery ? 'registration-confirmation' : undefined}>
     {delivery && <>
       <h2>Sua loja foi criada</h2>
+      <p>A loja está em rascunho.</p>
       <p>{registrationEmailMessage(delivery)}</p>
       {delivery === 'unavailable' && <a href="#confirmacao">Reenviar confirmação</a>}
     </>}
