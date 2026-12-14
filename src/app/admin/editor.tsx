@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from 'react'
 import { save, type Feedback } from './actions'
-import { SettingsFeedback } from './settings-feedback'
+import { SettingsFeedback, verifySavedSettings } from './settings-feedback'
 
 export function Editor({ initial, layout, addressLocked }: { initial: string; layout: string; addressLocked: boolean }) {
   const [slug, setSlug] = useState(initial)
@@ -12,7 +12,7 @@ export function Editor({ initial, layout, addressLocked }: { initial: string; la
     try {
       return await save(previous, form)
     } catch {
-      return { ok:false, message:'Confira o endereço e a exibição em outra aba antes de tentar novamente.' }
+      return { ok:false, message:verifySavedSettings }
     } finally {
       submitting.current = false
     }

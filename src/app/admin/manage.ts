@@ -254,9 +254,15 @@ export async function updateSelectedProducts(input: z.input<typeof productBatch>
   },'Ação aplicada aos produtos selecionados.')
 }
 
-class ContactNumberError extends InputError {}
+type SettingsField = 'whatsappNumber' | 'logo' | 'banner'
 
-export type SettingsResult = Result & {refreshNeeded?:boolean;field?:'whatsappNumber'}
+class SettingsFieldError extends InputError {
+  constructor(message:string, readonly field:SettingsField) {
+    super(message)
+  }
+}
+
+export type SettingsResult = Result & {refreshNeeded?:boolean;field?:SettingsField}
 
 async function changeSettings(run:(tx:Tx,storeId:string)=>Promise<string|void>, message:string):Promise<SettingsResult> {
   const owner = (await auth())?.user?.id
@@ -265,14 +271,14 @@ async function changeSettings(run:(tx:Tx,storeId:string)=>Promise<string|void>, 
     const applied = await changeStore(owner,run)
     return revalidateSettings(applied ?? message)
   } catch(error) {
-    return {ok:false,message:changeError(error),field:error instanceof ContactNumberError ? 'whatsappNumber' : undefined}
+    return {ok:false,message:changeError(error),field:error instanceof SettingsFieldError ? error.field : undefined}
   }
 }
 
 export async function contact(form:FormData) {
   return changeSettings(async(tx,storeId)=>{
     const whatsappNumber = text.parse(form.get('whatsappNumber')).replace(/^\+/,'').replace(/[ ()-]/g,'')
-    if (!validPhone(whatsappNumber)) throw new ContactNumberError('Confira o número completo com DDI e DDD.')
+    if (!validPhone(whatsappNumber)) throw new SettingsFieldError('Confira o número completo com DDI e DDD.','whatsappNumber')
     await tx.storeSettings.update({where:{storeId},data:{whatsappNumber,
       whatsappGreeting:long.parse(form.get('whatsappGreeting')),whatsappClosing:long.parse(form.get('whatsappClosing'))}})
   },'WhatsApp salvo.')
@@ -284,8 +290,16 @@ export async function appearance(form:FormData) {
     const colors = palette.parse(Object.fromEntries(form))
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
     const showHero = z.enum(['true','false']).parse(form.get('showHero') ?? String(store.settings?.showHero ?? true)) === 'true'
-    const logoKey = await replace(tx,storeId,form,'logo',store.logoKey)
-    const heroImageKey = showHero ? await replace(tx,storeId,form,'banner',store.settings?.heroImageKey) : store.settings?.heroImageKey
+    async function replaceImage(field:'logo'|'banner', current?:string|null) {
+      try {
+        return await replace(tx,storeId,form,field,current)
+      } catch(error) {
+        if (error instanceof InputError) throw new SettingsFieldError(error.message,field)
+        throw error
+      }
+    }
+    const logoKey = await replaceImage('logo',store.logoKey)
+    const heroImageKey = showHero ? await replaceImage('banner',store.settings?.heroImageKey) : store.settings?.heroImageKey
     await tx.store.update({where:{id:storeId},data:{logoKey,settings:{update:{
       design:{...design,favoritePalettes:readFavoritePalettes(store.settings?.design)},
       ...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero,heroImageKey,

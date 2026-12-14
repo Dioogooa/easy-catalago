@@ -4,9 +4,9 @@ import { useState, useTransition, useEffect, useRef } from 'react'
 import { Check, Copy, ExternalLink, ImagePlus } from 'lucide-react'
 import Image from 'next/image'
 import { publish, type Result, type SettingsResult } from './manage'
-import { SettingsFeedback } from './settings-feedback'
+import { SettingsFeedback, verifySavedSettings } from './settings-feedback'
 
-export function useTask<Response extends Result = Result>() {
+export function useTask<Response extends Result = Result>(transportFailure = 'Confira a conexão e tente novamente.') {
   const [busy,start] = useTransition()
   const [result,set] = useState<Response | Result>()
   const running = useRef(false)
@@ -20,7 +20,7 @@ export function useTask<Response extends Result = Result>() {
         set(response)
         if (response.ok) success?.(response)
       } catch {
-        set({ok:false,message:'Confira a conexão e tente novamente.'})
+        set({ok:false,message:transportFailure})
       } finally {
         running.current = false
       }
@@ -33,15 +33,19 @@ export function useTask<Response extends Result = Result>() {
 export function Publication({slug,live,ready,publishedBefore,suspended,expired}:{
   slug:string; live:boolean; ready:boolean; publishedBefore:boolean; suspended:boolean; expired:boolean
 }) {
-  const {busy,run,result} = useTask<SettingsResult>()
+  const {busy,run,result} = useTask<SettingsResult>(verifySavedSettings)
   const [copied,set] = useState('')
   const [copyAddress,setCopyAddress] = useState('')
+  const [expectedLive,setExpectedLive] = useState<boolean>()
   const controls = useRef<HTMLDivElement>(null)
   const openLink = useRef<HTMLAnchorElement>(null)
   const action = useRef<HTMLButtonElement>(null)
+  const refreshButton = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
   const copyField = useRef<HTMLInputElement>(null)
   const focusCopyField = useRef(false)
+  const awaitingRefresh = expectedLive !== undefined && expectedLive !== live && !suspended && !expired
+  if (expectedLive !== undefined && !awaitingRefresh) setExpectedLive(undefined)
 
   useEffect(()=>{
     if (copied !== 'Link copiado') return
@@ -57,14 +61,18 @@ export function Publication({slug,live,ready,publishedBefore,suspended,expired}:
 
   useEffect(()=>{
     if (busy || !restoreFocus.current) return
+    if (awaitingRefresh) {
+      refreshButton.current?.focus()
+      return
+    }
     restoreFocus.current = false
     if (live) openLink.current?.focus()
     else if (action.current && !action.current.disabled) action.current.focus()
     else controls.current?.focus()
-  },[busy,live])
+  },[awaitingRefresh,busy,live])
 
   return <div ref={controls} tabIndex={-1} className="publication">
-    {live && <div className="bar">
+    {live && !awaitingRefresh && <div className="bar">
       <a ref={openLink} className="primary" href={'/'+slug} target="_blank" rel="noreferrer">
         Ver catálogo <ExternalLink aria-hidden="true"/>
       </a>
@@ -92,13 +100,16 @@ export function Publication({slug,live,ready,publishedBefore,suspended,expired}:
       Endereço completo da vitrine
       <input ref={copyField} readOnly value={copyAddress} onFocus={event=>event.currentTarget.select()}/>
     </label>}
-    {suspended ? <p>Publicação suspensa.</p> : expired ? <p>Confirme a assinatura para voltar ao ar.</p> :
+    {suspended ? <p>Publicação suspensa.</p> : expired ? <p>Confirme a assinatura para voltar ao ar.</p> : !awaitingRefresh &&
       <button ref={action} type="button" className={live?'text-button pause-publication':'primary'}
         disabled={busy||(!ready&&!live)}
-        onClick={()=>{set('');setCopyAddress('');run(()=>publish(!live,slug),()=>{restoreFocus.current=true})}}>
+        onClick={()=>{set('');setCopyAddress('');run(()=>publish(!live,slug),()=>{
+          setExpectedLive(!live)
+          restoreFocus.current = true
+        })}}>
         {busy ? live?'Pausando vitrine…':'Publicando vitrine…' : live?'Pausar vitrine':publishedBefore?'Republicar vitrine':'Publicar vitrine'}
       </button>}
-    <SettingsFeedback busy={busy} result={result}/>
+    <SettingsFeedback busy={busy} result={result && {...result,refreshNeeded:awaitingRefresh}} refreshButton={refreshButton}/>
   </div>
 }
 
