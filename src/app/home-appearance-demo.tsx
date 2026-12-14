@@ -49,8 +49,8 @@ export function HomeAppearanceDemo() {
 
   return <article className="home-resource-card home-resource-brand">
     <div className="home-resource-copy">
-      <h3>Vitrine com a sua marca</h3>
-      <p>Experimente mudar as cores e o título da vitrine.</p>
+      <h3>Personalize a vitrine de exemplo</h3>
+      <p>Experimente outras cores e ajuste o título. A prévia muda na hora.</p>
       <div className="home-demo-controls">
         <fieldset>
           <legend>Cores</legend>
@@ -84,6 +84,7 @@ export function HomeAppearanceDemo() {
     </div>
     <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
       <Shopfront mini staticPreview name={exampleShop.name}
+        previewImageSizes="(max-width: 550px) 40vw, (max-width: 760px) 250px, (max-width: 1370px) 25vw, 335px"
         theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment,nameSize:size}}}
         pieces={samplePieces} categories={[]} contact={sampleContact}/>
     </div>

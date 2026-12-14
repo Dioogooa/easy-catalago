@@ -12,7 +12,7 @@ export function HomeStableLink() {
     <div className="home-width home-stable-link">
       <div className="home-stable-link-copy">
         <h2 id="home-stable-link-title">Mudou o preço? <em>O link continua o mesmo.</em></h2>
-        <p>Atualize o catálogo no painel. Quem abrir o link da bio ou de uma conversa antiga já vê a vitrine atualizada. Você só precisa manter o catálogo em dia.</p>
+        <p>Atualize o catálogo no painel. Quem abrir o link da bio ou de uma conversa antiga já vê os preços novos.</p>
       </div>
       <div className="home-link-example">
         <div className="home-link-cards">

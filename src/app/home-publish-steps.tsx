@@ -9,14 +9,14 @@ export function HomePublishSteps() {
     <div className="home-width">
       <div className="home-steps-intro">
         <div>
-          <h2 id="home-steps-title" tabIndex={-1}>Como funciona</h2>
-          <p className="home-steps-lead">Do cadastro ao link da sua loja.</p>
+          <p className="home-kicker">Como funciona</p>
+          <h2 id="home-steps-title" tabIndex={-1}>Do cadastro <em>ao primeiro link.</em></h2>
         </div>
         <p className="home-steps-note">Você cria a loja. Seu cliente só precisa do link para escolher os produtos e montar o pedido.</p>
       </div>
       <ol className="home-steps" role="list">
         <li>
-          <div className="home-step-number" aria-hidden="true">1</div>
+          <div className="home-step-number" aria-hidden="true">01</div>
           <div className="home-step-copy">
             <h3>Crie sua loja</h3>
             <p>Faça o cadastro e confirme seu e-mail. Sua loja começa como rascunho.</p>
@@ -33,7 +33,7 @@ export function HomePublishSteps() {
           </div>
         </li>
         <li>
-          <div className="home-step-number" aria-hidden="true">2</div>
+          <div className="home-step-number" aria-hidden="true">02</div>
           <div className="home-step-copy">
             <h3>Configure o WhatsApp e adicione um produto</h3>
             <p>Informe o número que recebe os pedidos. Para cadastrar a primeira peça, basta uma foto.</p>
@@ -49,7 +49,7 @@ export function HomePublishSteps() {
           </div>
         </li>
         <li>
-          <div className="home-step-number" aria-hidden="true">3</div>
+          <div className="home-step-number" aria-hidden="true">03</div>
           <div className="home-step-copy">
             <h3>Publique e compartilhe seu link</h3>
             <p>Com a vitrine no ar, coloque o link na bio do Instagram ou no Status do WhatsApp.</p>

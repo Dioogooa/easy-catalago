@@ -17,7 +17,10 @@ const sampleMessage = buildWhatsAppMessage({
 export function HomeResources() {
   return <section id="recursos" className="home-section" aria-labelledby="home-resources-title">
     <div className="home-width">
-      <h2 id="home-resources-title" tabIndex={-1}>Recursos</h2>
+      <div className="home-resources-intro">
+        <p className="home-kicker">Recursos</p>
+        <h2 id="home-resources-title" tabIndex={-1}>Uma vitrine <em>com a sua marca.</em></h2>
+      </div>
       <HomeAppearanceDemo/>
       <div className="home-resources-grid">
         <article className="home-resource-card" aria-labelledby="resource-order-title">
