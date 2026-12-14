@@ -21,7 +21,7 @@ export function useTask() {
     })
   }
   const notice = <div role="status" className={result?.ok?'saved':'error'}>{busy?'Aguarde…':result?.message}</div>
-  return {run,busy,notice}
+  return {run,busy,notice,clearNotice:()=>set(undefined)}
 }
 
 export function Publication({slug,live,ready,publishedBefore,suspended,expired}:{
@@ -88,8 +88,8 @@ export function uploadData(form:HTMLFormElement) {
   return data
 }
 
-export function Upload({name,label,url,update,optional=false}:{
-  name:string;label:string;url:string|null;update:(url:string|null)=>void;optional?:boolean
+export function Upload({name,label,url,update,optional=false,serverError}:{
+  name:string;label:string;url:string|null;update:(url:string|null)=>void;optional?:boolean;serverError?:string
 }) {
   const [error,set] = useState('')
   useEffect(()=>()=>{ if(url?.startsWith('blob:')) URL.revokeObjectURL(url) },[url])
@@ -98,6 +98,7 @@ export function Upload({name,label,url,update,optional=false}:{
     <div className="upload">
       {url?<Image src={url} unoptimized alt="" width={76} height={76}/>:<ImagePlus/>}
       <div><span className="file-button">{url?"Trocar imagem":"Escolher imagem"}<input type="file" name={name} id={name} required={!optional&&!url} accept="image/jpeg,image/png,image/webp"
+        aria-invalid={!!(error || serverError)} aria-describedby={error || serverError ? name+'-error' : undefined}
         onChange={e=>{
           const file = e.target.files?.[0]
           if (!file) return
@@ -113,6 +114,8 @@ export function Upload({name,label,url,update,optional=false}:{
       input.value='';input.setCustomValidity('');set('');update(null)
     }}>Remover {label.toLowerCase()}</button>}
     {optional&&!url && <input type="hidden" name={'remove-'+name}/>}
-    {error&&<small role="alert" className="error">{error}</small>}
+    {(error || serverError) && <small id={name+'-error'} role={error ? 'alert' : undefined} className="error">
+      {error || serverError}
+    </small>}
   </div>
 }

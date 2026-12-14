@@ -1,61 +1,125 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags, Check, CircleAlert } from 'lucide-react'
 import { amount, normalizeSearch, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
-import { organize, product, reserve, saveProductOrder, updateSelectedProducts } from './manage'
+import { organize, product, reserve, saveProductOrder, updateSelectedProducts, type ProductSave } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
 
 type Options = {categories:Category[];contact:Contact}
-function ProductForm({initial,categories,contact,close}:Options & {initial:Piece;close:(saved:boolean)=>void}) {
+type ProductError = Extract<Awaited<ReturnType<typeof product>>, {ok:false}>
+type EditorError = ProductError | {uncertain:true}
+
+function ProductForm({initial,categories,contact,close,headingRef}:Options & {
+  initial:Piece;close:(saved?:ProductSave)=>void;headingRef:RefCallback<HTMLHeadingElement>
+}) {
   const [p,set] = useState(initial)
-  const {busy,run,notice} = useTask()
+  const [busy,start] = useTransition()
+  const [error,setError] = useState<EditorError>()
+  const submitting = useRef(false)
+  const problem = useRef<HTMLDivElement>(null)
+  const saveButton = useRef<HTMLButtonElement>(null)
   const price = amount.safeParse(p.price??'')
-  return <main>
-    <button disabled={busy} onClick={()=>close(false)}><ArrowLeft/> Produtos</button>
-    <h1>{p.id?'Editar produto':'Novo produto'}</h1>
+  const rejected = error && 'field' in error ? error : undefined
+  const uncertain = error && 'uncertain' in error
+  const priceError = !price.success ? 'Exemplo de preço válido · 29,90' : rejected?.field==='price' ? rejected.message : undefined
+  const pendingLabel = initial.id ? 'Salvando alterações…' : 'Cadastrando produto…'
+  const errorMessage = uncertain
+    ? `Não foi possível confirmar se o produto foi salvo. Confira a Ref. ${p.reference} na lista antes de tentar novamente.`
+    : error && 'message' in error ? error.message : undefined
+
+  useEffect(()=>{
+    if (!error || busy) return
+    if (document.activeElement===document.body) saveButton.current?.focus({preventScroll:true})
+    problem.current?.scrollIntoView({block:'nearest'})
+  },[error,busy])
+
+  function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting.current) return
+    const data = uploadData(event.currentTarget)
+    submitting.current = true
+    setError(undefined)
+    start(async()=>{
+      let result: Awaited<ReturnType<typeof product>>
+      try {
+        result = await product(data)
+      } catch {
+        setError({uncertain:true})
+        return
+      } finally {
+        submitting.current = false
+      }
+      if (result.ok) close(result)
+      else setError(result)
+    })
+  }
+
+  return <>
+    <button type="button" disabled={busy} onClick={()=>close()}><ArrowLeft aria-hidden="true"/> Produtos</button>
+    <h1 ref={headingRef} tabIndex={-1}>{p.id?'Editar produto':'Novo produto'}</h1>
     <p>Só a foto é obrigatória. A referência identifica a peça no pedido.</p>
     <div className="split">
-      <section><form id="piece" onSubmit={e=>{
-        e.preventDefault()
-        const data = uploadData(e.currentTarget)
-        run(()=>product(data),()=>close(true))
+      <section><form id="piece" onSubmit={submit} onChange={event=>{
+        if (event.target instanceof HTMLInputElement && rejected?.field === event.target.name) setError(undefined)
       }}>
-        <input type="hidden" name="reference" value={p.reference}/>
-        <input type="hidden" name="id" value={p.id}/>
-        <Upload label={'Foto · Ref. '+p.reference} name="photo" url={p.image} update={image=>set({...p,image})}/>
-        <details open={!!initial.gallery?.length || undefined}>
-          <summary>Mais fotos (opcional)</summary>
-          {[0, 1, 2].map(index => <Upload key={index} optional name={'extra' + index}
-            label={'Foto adicional ' + (index + 1)} url={p.gallery?.[index] || null}
-            update={url => {
-              const gallery = [...p.gallery ?? []]
-              gallery[index] = url ?? ''
-              set({ ...p, gallery })
-            }}/>)}
-        </details>
-        <label>Nome do produto<input name="name" value={p.name??''} maxLength={120} onChange={e=>set({...p,name:e.target.value})}/></label>
-        <label>Preço (R$)<input inputMode="decimal" name="price" placeholder="Preço a consultar" value={p.price??''}
-          aria-invalid={!price.success} onChange={e=>set({...p,price:e.target.value})}/></label>
-        {!price.success && <small className="error">Exemplo de preço válido · 29,90</small>}
-        <label>Categoria<select name="categoryId" defaultValue={p.categoryId??''}><option value="">Sem categoria</option>
-          {categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        <label>Descrição<textarea name="description" maxLength={600} value={p.description??''}
-          onChange={e=>set({...p,description:e.target.value})}/></label>
-        <label className="check"><input type="checkbox" name="includeDescription" checked={p.includeDescription}
-          onChange={e=>set({...p,includeDescription:e.target.checked})}/> Incluir descrição na mensagem</label>
+        <fieldset className="product-fields" disabled={busy} aria-label="Dados do produto">
+          <input type="hidden" name="reference" value={p.reference}/>
+          <input type="hidden" name="id" value={p.id}/>
+          <Upload label={'Foto · Ref. '+p.reference} name="photo" url={p.image} update={image=>set({...p,image})}
+            serverError={rejected?.field==='photo' ? rejected.message : undefined}/>
+          <details open={!!initial.gallery?.length || undefined}>
+            <summary>Mais fotos (opcional)</summary>
+            {(['extra0','extra1','extra2'] as const).map((name,index) => <Upload key={name} optional name={name}
+              label={'Foto adicional ' + (index + 1)} url={p.gallery?.[index] || null}
+              serverError={rejected?.field===name ? rejected.message : undefined}
+              update={url => {
+                const gallery = [...p.gallery ?? []]
+                gallery[index] = url ?? ''
+                if (rejected?.field===name) setError(undefined)
+                set({...p,gallery})
+              }}/>)}
+          </details>
+          <label>Nome do produto<input name="name" value={p.name??''} maxLength={120} onChange={e=>set({...p,name:e.target.value})}/></label>
+          <div>
+            <label htmlFor="product-price">Preço (R$)</label>
+            <input id="product-price" inputMode="decimal" name="price" placeholder="Preço a consultar" value={p.price??''}
+              aria-invalid={!!priceError} aria-describedby={priceError ? 'product-price-error' : undefined}
+              onChange={e=>set({...p,price:e.target.value})}/>
+            {priceError && <small id="product-price-error" className="error">{priceError}</small>}
+          </div>
+          <label>Categoria<select name="categoryId" defaultValue={p.categoryId??''}><option value="">Sem categoria</option>
+            {categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <div>
+            <label htmlFor="product-description">Descrição</label>
+            <textarea id="product-description" name="description" maxLength={600} value={p.description??''}
+              onChange={e=>set({...p,description:e.target.value})}/>
+          </div>
+          <label className="check"><input type="checkbox" name="includeDescription" checked={p.includeDescription}
+            onChange={e=>set({...p,includeDescription:e.target.checked})}/> Incluir descrição na mensagem</label>
+        </fieldset>
       </form></section>
       <section className="sticky"><h2>Prévia do pedido</h2><p>WhatsApp · 1 unidade</p>
         <div className="bubble">{preview(contact,orderItem({...p,price:price.data??null}))}</div>
-        {notice}
-        <button form="piece" className="primary wide" disabled={busy}>Salvar produto</button>
+        <div role="status" className="inventory-sr-only">{busy ? pendingLabel : ''}</div>
+        <div ref={problem} className="product-save-problem" data-visible={!!errorMessage}>
+          <div role="alert" className="product-save-error">
+            {errorMessage && <><CircleAlert aria-hidden="true"/><span>{errorMessage}</span></>}
+          </div>
+          {uncertain && <a href="/admin/produtos" target="_blank" rel="noopener">Conferir lista (nova aba)</a>}
+        </div>
+        <button ref={saveButton} type="submit" form="piece" className="primary wide product-submit" aria-disabled={busy}>
+          {busy && <span className="product-save-indicator" aria-hidden="true"/>}
+          {busy ? pendingLabel : 'Salvar produto'}
+        </button>
       </section>
     </div>
-  </main>
+  </>
 }
 
 const visibilityFilters = ['Todos', 'Ativos', 'Visíveis', 'Ocultos'] as const
@@ -83,12 +147,31 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
   })
   const [current,set] = useState<Piece>()
-  const [saved,done] = useState(false)
+  const shouldFocusHeading = useRef(false)
+  const focusHeading = useCallback((heading:HTMLHeadingElement|null)=>{
+    if (!heading || !shouldFocusHeading.current) return
+    shouldFocusHeading.current = false
+    heading.focus()
+  },[])
+  const [saved,setSaved] = useState<ProductSave>()
+  const [highlight,setHighlight] = useState<string>()
+  const [unrefreshed,setUnrefreshed] = useState<{id:string;pieces:Piece[]}>()
+  const staleProduct = unrefreshed?.pieces===pieces ? unrefreshed.id : undefined
+  const [refreshing,startRefresh] = useTransition()
+  const savedPiece = saved && pieces.find(piece=>piece.id===saved.id)
+  const savedVisible = !!saved && matchingPieces.some(piece=>piece.id===saved.id)
+  const router = useRouter()
   const [lastHidden, setLastHidden] = useState<string>()
   const undoFocus = useRef<HTMLParagraphElement>(null)
-  const {busy,run,notice} = useTask()
+  const {busy,run,notice,clearNotice} = useTask()
+
+  function clearSaved() {
+    setSaved(undefined)
+    setHighlight(undefined)
+  }
+
   function changeVisibility(piece: Piece) {
-    done(false)
+    clearSaved()
     const hide = piece.status === 'ACTIVE'
     run(()=>organize('product', piece.id, hide ? 'hide' : 'show'), ()=>{
       setLastHidden(hide ? piece.id : undefined)
@@ -105,11 +188,12 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   }
 
   function focus(piece?:Piece) {
+    if (piece) {
+      clearSaved()
+      clearNotice()
+    }
+    shouldFocusHeading.current = true
     set(piece)
-    requestAnimationFrame(()=>{
-      const heading = document.querySelector('h1')
-      if (heading) { heading.tabIndex=-1; heading.focus() }
-    })
   }
   const selectedIds = selection ? pieces.filter(piece=>selection.has(piece.id)).map(piece=>piece.id) : []
   const selectedInResults = selection ? matchingPieces.filter(piece=>selection.has(piece.id)).length : 0
@@ -118,7 +202,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   function toggleSelection() {
     setSelection(selection ? undefined : new Set())
     setBatchCategory('')
-    done(false)
+    clearSaved()
     requestAnimationFrame(()=>selection ? selectTrigger.current?.focus() : selectResults.current?.focus())
   }
 
@@ -141,7 +225,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     const input = action === 'category'
       ? {action, ids:selectedIds, categoryId:batchCategory==='none' ? null : batchCategory}
       : {action, ids:selectedIds}
-    done(false)
+    clearSaved()
     run(()=>updateSelectedProducts(input),()=>{
       setLastHidden(undefined)
       setSelection(new Set())
@@ -162,24 +246,44 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
       save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
   </main>
 
-  if (current) return <ProductForm initial={current} contact={contact} categories={categories}
-    close={ok=>{done(ok);focus()}}/>
   return <main>
-    <div className="heading"><h1>Produtos</h1><div className="bar">
+    {!current && <div className="heading"><h1 ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
-        done(false)
+        clearSaved()
         toggleOrdering(true)
       }}><ListOrdered aria-hidden="true"/> Organizar vitrine</button>
       <button ref={selectTrigger} className="outline" type="button" disabled={busy || (!pieces.length && !selection)}
         aria-pressed={!!selection} onClick={toggleSelection}>{selection ? 'Encerrar seleção' : 'Selecionar'}</button>
       <button className="primary" disabled={busy || !!selection} onClick={()=>{
-        done(false)
+        clearSaved()
         run(reserve,r=>focus({id:'',reference:r.reference!,name:null,description:null,price:null,
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
       }}><Plus aria-hidden="true"/> Novo produto</button>
-    </div></div>
-    {saved && <div role="status" className="saved">Produto salvo.</div>}
+    </div></div>}
+    <div className="product-save-confirmation" data-visible={!current && (!!saved || !!staleProduct)}>
+      <div role="status" className="product-save-status">
+        {saved && <>
+          <span className="product-save-check"><Check aria-hidden="true"/></span>
+          <span>{saved.operation==='created' ? 'Produto cadastrado' : 'Alterações do produto salvas'} · Ref. {saved.reference}</span>
+        </>}
+      </div>
+      {!current && staleProduct && <div className="product-save-followup">
+        <p>Atualize a lista para abrir o produto salvo.</p>
+        <button type="button" className="outline" disabled={refreshing}
+          onClick={()=>startRefresh(()=>router.refresh())}>{refreshing ? 'Atualizando lista…' : 'Atualizar lista'}</button>
+      </div>}
+      {savedPiece && !savedVisible && !staleProduct && <div className="product-save-followup">
+        <p>O produto está fora dos filtros atuais.</p>
+        <button type="button" className="outline" onClick={()=>focus(savedPiece)}>Ver produto</button>
+      </div>}
+    </div>
+    {current ? <ProductForm initial={current} contact={contact} categories={categories} headingRef={focusHeading} close={result=>{
+      setSaved(result)
+      if (result?.listNeedsRefresh) setUnrefreshed({id:result.id,pieces})
+      setHighlight(result?.listNeedsRefresh ? undefined : result?.id)
+      focus()
+    }}/> : <>
     {lastHidden && <div className="inventory-undo">
       <p ref={undoFocus} tabIndex={-1} role="status">Peça ocultada</p>
       <button className="text-button" disabled={busy} onClick={undoHide}>Desfazer</button>
@@ -190,8 +294,9 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
         <label htmlFor="inventory-search">Buscar por nome ou referência</label>
         <div>
           <input ref={searchInput} id="inventory-search" type="search" value={query}
-            autoComplete="off" onChange={event=>setQuery(event.currentTarget.value)}/>
+            autoComplete="off" onChange={event=>{setHighlight(undefined);setQuery(event.currentTarget.value)}}/>
           {query && <button className="outline" onClick={()=>{
+            setHighlight(undefined)
             setQuery('')
             searchInput.current?.focus()
           }}>Limpar busca</button>}
@@ -200,11 +305,11 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
       <div className="inventory-filter-group">
         <div className="inventory-filters" role="group" aria-label="Visibilidade na vitrine">
           {visibilityFilters.map(filter => <button key={filter} type="button"
-            aria-pressed={visibility === filter} onClick={()=>setVisibility(filter)}>{filter}</button>)}
+            aria-pressed={visibility === filter} onClick={()=>{setHighlight(undefined);setVisibility(filter)}}>{filter}</button>)}
         </div>
         <select className="inventory-category-filter" aria-label="Filtrar por categoria"
           value={activeCategory} data-filtered={!!activeCategory} disabled={!categories.length}
-          onChange={event=>setCategoryFilter(event.currentTarget.value)}>
+          onChange={event=>{setHighlight(undefined);setCategoryFilter(event.currentTarget.value)}}>
           <option value="">Todas as categorias</option>
           {categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
@@ -266,17 +371,19 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           const thumbnail = p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/>
             : <ImageOff aria-hidden="true"/>
           const edit = ()=>focus(p)
-          return <li key={p.id} className="inventory-row" data-selection={!!selection}>
+          const editDisabled = busy || staleProduct===p.id
+          return <li key={p.id} className="inventory-row" data-selection={!!selection}
+            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? ()=>setHighlight(undefined) : undefined}>
             {selection && <label className="inventory-checkbox">
               <input type="checkbox" checked={selection.has(p.id)} disabled={busy}
                 aria-label={`Selecionar ${name}`} onChange={event=>markProducts([p.id],event.currentTarget.checked)}/>
             </label>}
             {selection ? <div className="inventory-thumb">{thumbnail}</div> :
-              <button type="button" className="inventory-thumb inventory-edit-thumb" disabled={busy} tabIndex={-1}
+              <button type="button" className="inventory-thumb inventory-edit-thumb" disabled={editDisabled} tabIndex={-1}
                 aria-label={`Editar ${name} pela miniatura`} onClick={edit}>{thumbnail}</button>}
             <div className="inventory-info">
               <h2>{selection ? name :
-                <button type="button" className="inventory-edit-name" disabled={busy} onClick={edit}>{name}</button>}
+                <button type="button" className="inventory-edit-name" disabled={editDisabled} onClick={edit}>{name}</button>}
               </h2>
               <div className="inventory-meta">
                 {p.name?.trim() && <span>Ref. {p.reference}</span>}
@@ -290,7 +397,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
               {!p.image && <span>Sem foto</span>}
             </div>
             {!selection && <div className="inventory-actions">
-              <button disabled={busy} onClick={edit}><Pencil aria-hidden="true"/> Editar</button>
+              <button disabled={editDisabled} onClick={edit}><Pencil aria-hidden="true"/> Editar</button>
               <button type="button" className="inventory-visibility-button" data-hidden={!active}
                 disabled={busy} aria-label={visibilityAction} title={visibilityAction}
                 onClick={()=>changeVisibility(p)}>
@@ -300,5 +407,6 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           </li>
         })}</ul>}
     </section>
+    </>}
   </main>
 }

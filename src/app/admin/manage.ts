@@ -22,20 +22,29 @@ const long = z.string().trim().max(600,'Use até 600 caracteres.')
 const id = z.string().min(1).max(128)
 const day = 86400000
 
+function changeStore<T>(owner:string, run:(tx:Tx,storeId:string)=>Promise<T>) {
+  return prisma.$transaction(async tx=>{
+    const [store] = await tx.$queryRaw<{id:string}[]>`SELECT id FROM stores WHERE "ownerId"=${owner} FOR UPDATE`
+    if (!store) throw new InputError('Loja indisponível.')
+    return run(tx,store.id)
+  },{timeout:15000})
+}
+
+function changeError(error:unknown) {
+  if (error instanceof InputError) return error.message
+  if (error instanceof z.ZodError) return error.issues[0]?.message ?? 'Confira os campos.'
+  return 'Não foi possível salvar. Atualize a página e tente novamente.'
+}
+
 async function change(run:(tx:Tx,storeId:string)=>Promise<string|void>, message:string):Promise<Result> {
   const owner = (await auth())?.user?.id
   if (!owner) redirect('/login')
   try {
-    const reference = await prisma.$transaction(async tx=>{
-      const [store] = await tx.$queryRaw<{id:string}[]>`SELECT id FROM stores WHERE "ownerId"=${owner} FOR UPDATE`
-      if (!store) throw new InputError('Loja indisponível.')
-      return run(tx,store.id)
-    },{timeout:15000})
+    const reference = await changeStore(owner,run)
     revalidatePath('/admin','layout')
     return {ok:true,message,reference:reference||undefined}
   } catch(e) {
-    return {ok:false,message:e instanceof InputError?e.message:e instanceof z.ZodError?
-      e.issues[0]?.message??'Confira os campos.':'Não foi possível salvar. Atualize a página e tente novamente.'}
+    return {ok:false,message:changeError(e)}
   }
 }
 
@@ -54,36 +63,77 @@ async function replace(tx:Tx,storeId:string,form:FormData,field:string,old?:stri
   return file?.key??null
 }
 
-export async function product(form:FormData) {
-  return change(async(tx,storeId)=>{
-    const reference = id.parse(form.get('reference'))
-    const existing = form.get('id')
-    const old = existing ? await tx.product.findFirstOrThrow({where:{storeId,id:id.parse(existing),reference}}) : null
-    if (!old) {
-      const used = await tx.reservation.deleteMany({where:{storeId,reference,createdAt:{gt:new Date(Date.now()-day)}}})
-      if (!used.count) throw new InputError('Reserva vencida ou utilizada. Abra um novo produto.')
-    }
-    const categoryId = text.parse(form.get('categoryId')??'')||null
-    if (categoryId) await tx.category.findFirstOrThrow({where:{id:categoryId,storeId,status:'ACTIVE'}})
-    const imageKey = await replace(tx,storeId,form,'photo',old?.imageKey)
-    if (!imageKey) throw new InputError('Adicione uma foto do produto.')
-    const galleryKeys: string[] = []
-    for (let index = 0; index < 3; index++) {
-      const key = await replace(tx, storeId, form, 'extra' + index, old?.galleryKeys[index])
-      if (key) {
-        await tx.asset.findUniqueOrThrow({ where: { storeId, key }, select: { key: true } })
-        galleryKeys.push(key)
+type ProductPhoto = 'photo' | 'extra0' | 'extra1' | 'extra2'
+export type ProductSave = {
+  ok:true; operation:'created'|'updated'; id:string; reference:string; listNeedsRefresh:boolean
+}
+type ProductFailure = {ok:false; message:string; field?:ProductPhoto|'price'}
+
+class ProductFieldError extends InputError {
+  constructor(message:string, readonly field:ProductFailure['field']) {
+    super(message)
+  }
+}
+
+async function replaceProductPhoto(tx:Tx,storeId:string,form:FormData,field:ProductPhoto,old?:string|null) {
+  try {
+    return await replace(tx,storeId,form,field,old)
+  } catch (error) {
+    if (error instanceof InputError) throw new ProductFieldError(error.message,field)
+    throw error
+  }
+}
+
+export async function product(form:FormData):Promise<ProductSave|ProductFailure> {
+  const owner = (await auth())?.user?.id
+  if (!owner) redirect('/login')
+
+  let saved: Omit<ProductSave,'ok'|'listNeedsRefresh'>
+  try {
+    saved = await changeStore(owner,async(tx,storeId)=>{
+      const reference = id.parse(form.get('reference'))
+      const existing = form.get('id')
+      const old = existing ? await tx.product.findFirstOrThrow({where:{storeId,id:id.parse(existing),reference}}) : null
+      if (!old) {
+        const used = await tx.reservation.deleteMany({where:{storeId,reference,createdAt:{gt:new Date(Date.now()-day)}}})
+        if (!used.count) throw new InputError('Reserva vencida ou utilizada. Abra um novo produto.')
       }
-    }
-    const data = {galleryKeys,categoryId,imageKey,price:amount.parse(form.get('price')??''),
-      name:text.parse(form.get('name')??'')||null,description:long.parse(form.get('description')??'')||null,
-      includeDescription:form.has('includeDescription')}
-    if (old) await tx.product.update({where:{id:old.id,storeId},data})
-    else {
+      const categoryId = text.parse(form.get('categoryId')??'')||null
+      if (categoryId) await tx.category.findFirstOrThrow({where:{id:categoryId,storeId,status:'ACTIVE'}})
+      const price = amount.safeParse(form.get('price')??'')
+      if (!price.success) throw new ProductFieldError(changeError(price.error),'price')
+      const imageKey = await replaceProductPhoto(tx,storeId,form,'photo',old?.imageKey)
+      if (!imageKey) throw new ProductFieldError('Adicione uma foto do produto.','photo')
+      const galleryKeys: string[] = []
+      for (const [index,field] of (['extra0','extra1','extra2'] as const).entries()) {
+        const key = await replaceProductPhoto(tx,storeId,form,field,old?.galleryKeys[index])
+        if (key) {
+          await tx.asset.findUniqueOrThrow({ where: { storeId, key }, select: { key: true } })
+          galleryKeys.push(key)
+        }
+      }
+      const data = {galleryKeys,categoryId,imageKey,price:price.data,
+        name:text.parse(form.get('name')??'')||null,description:long.parse(form.get('description')??'')||null,
+        includeDescription:form.has('includeDescription')}
+      const select = {id:true,reference:true} as const
+      if (old) {
+        const piece = await tx.product.update({where:{id:old.id,storeId},data,select})
+        return {...piece,operation:'updated'}
+      }
       const last = await tx.product.aggregate({where:{storeId},_max:{position:true}})
-      await tx.product.create({data:{storeId,reference,...data,position:(last._max.position??-1)+1}})
-    }
-  },'Produto salvo.')
+      const piece = await tx.product.create({data:{storeId,reference,...data,position:(last._max.position??-1)+1},select})
+      return {...piece,operation:'created'}
+    })
+  } catch (error) {
+    return {ok:false,message:changeError(error),field:error instanceof ProductFieldError ? error.field : undefined}
+  }
+
+  try {
+    revalidatePath('/admin','layout')
+    return {ok:true,...saved,listNeedsRefresh:false}
+  } catch {
+    return {ok:true,...saved,listNeedsRefresh:true}
+  }
 }
 
 export async function category(form:FormData) {

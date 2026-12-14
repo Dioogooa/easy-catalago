@@ -521,3 +521,90 @@
 .category-picker-option:has(:focus-visible) { outline:2px solid var(--petrol); outline-offset:-2px }
 .category-picker-option input { flex:none; accent-color:var(--petrol) }
 .panel .category-picker-option small { margin:0; font-weight:400 }
+
+.panel .product-fields {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:17px;
+  border:0;
+  margin:0;
+  padding:0;
+}
+.product-save-confirmation[data-visible=true],
+.product-save-problem[data-visible=true] {
+  margin:12px 0;
+  padding:12px 14px;
+  border:1px solid;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
+.product-save-confirmation[data-visible=true] {
+  background:#e8f3ea;
+  color:#145339;
+  border-color:#236847;
+}
+.product-save-problem[data-visible=true] {
+  background:#fff2ed;
+  color:#842b25;
+  border-color:#a65349;
+}
+.product-save-status,.product-save-error {
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  font-weight:650;
+}
+.product-save-check,.product-save-error > svg { flex:none }
+.product-save-problem { scroll-margin-block-end:100px }
+.product-save-followup {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 12px;
+  margin-top:8px;
+}
+.product-save-followup button,.product-save-problem a { min-height:44px }
+.product-save-problem a {
+  display:inline-flex;
+  align-items:center;
+  margin-inline-start:28px;
+  color:inherit;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.panel .product-submit[aria-disabled=true] { cursor:wait }
+.product-save-indicator { display:none }
+
+@media(prefers-reduced-motion:no-preference) {
+  .product-save-check { animation:product-check-in 160ms cubic-bezier(.22,1,.36,1) }
+  @keyframes product-check-in {
+    from { opacity:.4; transform:scale(.94) }
+  }
+  .product-save-indicator {
+    display:inline-block;
+    margin-inline-end:8px;
+    width:.9em;
+    height:.9em;
+    flex:none;
+    opacity:0;
+    border:2px solid currentColor;
+    border-inline-end-color:transparent;
+    border-radius:50%;
+    animation:product-wait 700ms 150ms linear infinite;
+  }
+  @keyframes product-wait {
+    from { opacity:1; transform:rotate(0) }
+    to { opacity:1; transform:rotate(360deg) }
+  }
+  .inventory-row[data-recently-saved=true] { position:relative }
+  .inventory-row[data-recently-saved=true]::after {
+    content:"";
+    pointer-events:none;
+    position:absolute;
+    inset:0;
+    border-radius:10px;
+    box-shadow:inset 0 0 0 2px #236847;
+    animation:product-row-saved 280ms ease-out both;
+  }
+  @keyframes product-row-saved { to { opacity:0 } }
+}
