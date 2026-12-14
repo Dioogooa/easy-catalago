@@ -46,6 +46,8 @@ export default async function Panel() {
         <span className="badge">{status}</span>
         <h2 id="shop-name">{store.name}</h2>
         <div className="shop-address"><Link2 aria-hidden="true"/> <span>/{store.slug}</span></div>
+        <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
+          publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
       </div>
       <Image className="shop-card-art" src="/vila.svg" width={310} height={201} alt=""/>
     </section>
@@ -63,8 +65,6 @@ export default async function Panel() {
           {title}<ChevronRight aria-hidden="true"/>
         </Link>)}
         {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
-        <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
-          publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
       </section>
       <section aria-labelledby="shop-settings">
         <h2 id="shop-settings">Configurações da vitrine</h2>

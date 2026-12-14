@@ -21,7 +21,8 @@
 .preview-viewport .front { min-height:100% }
 .preview-viewport:focus-visible { outline:3px solid var(--petrol); outline-offset:-3px }
 .panel .preview-open-mobile { display:none }
-.appearance-preview > [role=status]:empty { display:none }
+.appearance-save { display:grid; gap:10px }
+.appearance-save button { min-height:44px }
 .appearance-preview-dialog {
   width:min(96vw,1360px);
   height:min(92dvh,900px);
@@ -44,7 +45,7 @@ body:has(.appearance-preview-dialog[open]) { overflow:hidden }
     padding:12px;
     border-radius:14px 14px 0 0;
   }
-  .panel #appearance :is(input,textarea,select,button,summary) {
+  .panel #appearance :is(input,textarea,select,button,summary,.appearance-save) {
     scroll-margin-block-end:calc(var(--panel-nav-height,0px) + 72px);
   }
   .preview-inline { display:none }

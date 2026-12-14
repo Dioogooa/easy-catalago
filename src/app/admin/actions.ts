@@ -4,11 +4,11 @@ import { auth } from '@/auth'
 import { prisma } from '@/lib/db/prisma'
 import { address, suggestAddress } from '@/lib/store-address'
 import { collision } from '@/modules/auth/services/register.user'
-import { revalidatePath } from 'next/cache'
+import { revalidateSettings } from './revalidate-settings'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
-export type Feedback = { message: string; ok?: boolean; suggestion?: string }
+export type Feedback = { message: string; ok?: boolean; suggestion?: string; refreshNeeded?: boolean }
 
 export async function save(_state: Feedback, form: FormData): Promise<Feedback> {
   const ownerId = (await auth())?.user?.id
@@ -28,8 +28,7 @@ export async function save(_state: Feedback, form: FormData): Promise<Feedback> 
     } catch {
       return { message: 'Não foi possível salvar. Atualize a página e tente novamente.' }
     }
-    revalidatePath('/admin')
-    return { ok: true, message: 'Exibição dos produtos atualizada.' }
+    return revalidateSettings('Exibição dos produtos atualizada.')
   }
   if (typeof slug !== 'string') return { message: 'Confira os campos.' }
   if (slug !== store.slug && !address.safeParse(slug).success) {
@@ -47,6 +46,5 @@ export async function save(_state: Feedback, form: FormData): Promise<Feedback> 
     const used = await prisma.store.findMany({ where: { slug: { in: options } }, select: { slug: true } })
     return { message: 'Esse endereço já está em uso.', suggestion: options.find(s => !used.some(row => row.slug === s)) ?? base+'-'+Date.now().toString(36) }
   }
-  revalidatePath('/admin')
-  return { ok: true, message: 'Alterações salvas no rascunho.' }
+  return revalidateSettings(slug === store.slug ? 'Exibição dos produtos atualizada.' : 'Endereço e exibição salvos no rascunho.')
 }

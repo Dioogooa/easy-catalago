@@ -125,6 +125,14 @@
 .publication .pause-publication { min-height:44px; color:var(--petrol) }
 .publication span { display:flex; gap:8px; align-items:center }
 .publication-copy-address input { margin-top:6px; color:var(--ink) }
+.shop-card .publication { justify-items:start; gap:10px }
+.shop-card .publication > .bar { border-bottom:0; padding-bottom:0 }
+.shop-card .publication .primary { background:white; color:var(--petrol) }
+.shop-card .publication .primary:enabled:hover,.shop-card .publication a.primary:hover { background:#edf6f4 }
+.shop-card .publication .pause-publication { color:inherit }
+.shop-card .publication-copy-address { width:100% }
+.shop-card .publication-copy-status:not(:empty) { display:flex; align-items:center; gap:8px }
+.shop-card :is(.publication,.publication :is(button,a)):focus-visible { outline:2px solid white; outline-offset:3px }
 .panel [role=status]:empty { display:none }
 .panel .saved { margin-top:10px }
 .entry,.tools,.upload { display:flex; align-items:center; gap:12px }

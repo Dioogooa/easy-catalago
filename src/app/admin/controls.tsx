@@ -3,12 +3,16 @@
 import { useState, useTransition, useEffect, useRef } from 'react'
 import { Check, Copy, ExternalLink, ImagePlus } from 'lucide-react'
 import Image from 'next/image'
-import { publish, type Result } from './manage'
+import { publish, type Result, type SettingsResult } from './manage'
+import { SettingsFeedback } from './settings-feedback'
 
-export function useTask() {
+export function useTask<Response extends Result = Result>() {
   const [busy,start] = useTransition()
-  const [result,set] = useState<Result>()
-  function run(job:()=>Promise<Result>,success?:(r:Result)=>void) {
+  const [result,set] = useState<Response | Result>()
+  const running = useRef(false)
+  function run(job:()=>Promise<Response>,success?:(r:Response)=>void) {
+    if (running.current) return
+    running.current = true
     set(undefined)
     start(async()=>{
       try {
@@ -17,29 +21,39 @@ export function useTask() {
         if (response.ok) success?.(response)
       } catch {
         set({ok:false,message:'Confira a conexão e tente novamente.'})
+      } finally {
+        running.current = false
       }
     })
   }
   const notice = <div role="status" className={result?.ok?'saved':'error'}>{busy?'Aguarde…':result?.message}</div>
-  return {run,busy,notice,clearNotice:()=>set(undefined)}
+  return {run,busy,notice,result,clearNotice:()=>set(undefined)}
 }
 
 export function Publication({slug,live,ready,publishedBefore,suspended,expired}:{
   slug:string; live:boolean; ready:boolean; publishedBefore:boolean; suspended:boolean; expired:boolean
 }) {
-  const {busy,run,notice} = useTask()
+  const {busy,run,result} = useTask<SettingsResult>()
   const [copied,set] = useState('')
   const [copyAddress,setCopyAddress] = useState('')
   const controls = useRef<HTMLDivElement>(null)
   const openLink = useRef<HTMLAnchorElement>(null)
   const action = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
+  const copyField = useRef<HTMLInputElement>(null)
+  const focusCopyField = useRef(false)
 
   useEffect(()=>{
-    if (!copied) return
+    if (copied !== 'Link copiado') return
     const timer = setTimeout(()=>set(''),3500)
     return ()=>clearTimeout(timer)
   },[copied])
+
+  useEffect(()=>{
+    if (!copyAddress || !focusCopyField.current) return
+    focusCopyField.current = false
+    copyField.current?.focus()
+  },[copyAddress])
 
   useEffect(()=>{
     if (busy || !restoreFocus.current) return
@@ -59,24 +73,32 @@ export function Publication({slug,live,ready,publishedBefore,suspended,expired}:
         try {
           await navigator.clipboard.writeText(url)
           setCopyAddress('')
-          set('Copiado')
+          set('Link copiado')
         } catch {
+          focusCopyField.current = true
           setCopyAddress(url)
           set('Copie o endereço abaixo')
+          if (copyField.current) {
+            focusCopyField.current = false
+            copyField.current.focus()
+          }
         }
-      }}><span aria-live="polite">{copied==='Copiado'?<Check aria-hidden="true"/>:<Copy aria-hidden="true"/>} {copied||'Copiar link'}</span></button>
+      }}><Copy aria-hidden="true"/> Copiar link</button>
+    </div>}
+    {live && <div role="status" className="publication-copy-status">
+      {copied === 'Link copiado' && <Check aria-hidden="true"/>} {copied}
     </div>}
     {live && copyAddress && <label className="publication-copy-address">
       Endereço completo da vitrine
-      <input readOnly value={copyAddress} onFocus={event=>event.currentTarget.select()}/>
+      <input ref={copyField} readOnly value={copyAddress} onFocus={event=>event.currentTarget.select()}/>
     </label>}
     {suspended ? <p>Publicação suspensa.</p> : expired ? <p>Confirme a assinatura para voltar ao ar.</p> :
       <button ref={action} type="button" className={live?'text-button pause-publication':'primary'}
         disabled={busy||(!ready&&!live)}
         onClick={()=>{set('');setCopyAddress('');run(()=>publish(!live,slug),()=>{restoreFocus.current=true})}}>
-        {live?'Pausar vitrine':publishedBefore?'Republicar vitrine':'Publicar vitrine'}
+        {busy ? live?'Pausando vitrine…':'Publicando vitrine…' : live?'Pausar vitrine':publishedBefore?'Republicar vitrine':'Publicar vitrine'}
       </button>}
-    {notice}
+    <SettingsFeedback busy={busy} result={result}/>
   </div>
 }
 

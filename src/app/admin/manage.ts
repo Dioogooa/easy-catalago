@@ -14,6 +14,7 @@ import { designSchema, favoritePaletteLimit, paletteKey, readFavoritePalettes } 
 import { amount, palette } from '@/lib/catalog'
 import { include, validPhone, view } from '@/lib/shop'
 import { image, InputError } from '@/lib/storage/images'
+import { revalidateSettings } from './revalidate-settings'
 
 type Tx = Prisma.TransactionClient
 export type Result = {ok:boolean;message:string;reference?:string}
@@ -253,17 +254,32 @@ export async function updateSelectedProducts(input: z.input<typeof productBatch>
   },'Ação aplicada aos produtos selecionados.')
 }
 
+class ContactNumberError extends InputError {}
+
+export type SettingsResult = Result & {refreshNeeded?:boolean;field?:'whatsappNumber'}
+
+async function changeSettings(run:(tx:Tx,storeId:string)=>Promise<string|void>, message:string):Promise<SettingsResult> {
+  const owner = (await auth())?.user?.id
+  if (!owner) redirect('/login')
+  try {
+    const applied = await changeStore(owner,run)
+    return revalidateSettings(applied ?? message)
+  } catch(error) {
+    return {ok:false,message:changeError(error),field:error instanceof ContactNumberError ? 'whatsappNumber' : undefined}
+  }
+}
+
 export async function contact(form:FormData) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const whatsappNumber = text.parse(form.get('whatsappNumber')).replace(/^\+/,'').replace(/[ ()-]/g,'')
-    if (!validPhone(whatsappNumber)) throw new InputError('Confira o número completo com DDI e DDD.')
+    if (!validPhone(whatsappNumber)) throw new ContactNumberError('Confira o número completo com DDI e DDD.')
     await tx.storeSettings.update({where:{storeId},data:{whatsappNumber,
       whatsappGreeting:long.parse(form.get('whatsappGreeting')),whatsappClosing:long.parse(form.get('whatsappClosing'))}})
   },'WhatsApp salvo.')
 }
 
 export async function appearance(form:FormData) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const design = designSchema.parse(Object.fromEntries(form))
     const colors = palette.parse(Object.fromEntries(form))
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
@@ -279,7 +295,7 @@ export async function appearance(form:FormData) {
 }
 
 export async function updateFavoritePalette(input: unknown, save: boolean) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const colors = palette.parse(input)
     const add = z.boolean().parse(save)
     const { design } = await tx.storeSettings.findUniqueOrThrow({where:{storeId},select:{design:true}})
@@ -296,12 +312,13 @@ export async function updateFavoritePalette(input: unknown, save: boolean) {
 }
 
 export async function publish(active:boolean,slug:string) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
     if (store.slug!==slug || store.publication==='SUSPENDED') throw new InputError('Confira o endereço e o estado da loja.')
     if (active && subscription(store).expired) throw new InputError('Confirme a assinatura para publicar.')
     if (z.boolean().parse(active) && !view(store).ready) throw new InputError('Conclua as três etapas antes de publicar.')
     await tx.store.update({where:{id:storeId},data:{publication:active?'PUBLISHED':'DRAFT'}})
+    if (active && store.firstPublishedAt) return 'Vitrine republicada.'
   },active?'Vitrine publicada.':'Vitrine pausada.')
 }
 
@@ -309,5 +326,5 @@ export async function testContact(expected:string) {
   const number = (await currentShop()).settings?.whatsappNumber
   if (!number || number!==expected || !validPhone(number))
     return {ok:false,message:'O número mudou. Atualize a página e confira antes de testar.'}
-  return {ok:true,message:'Abrindo WhatsApp.',url:buildWhatsAppUrl(number,'Teste de contato da minha loja.')}
+  return {ok:true,message:'Abrindo WhatsApp para teste.',url:buildWhatsAppUrl(number,'Teste de contato da minha loja.')}
 }
