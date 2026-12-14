@@ -317,9 +317,11 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
         </div>
       </div>
       <div className="inventory-filter-group">
-        <div className="inventory-filters" role="group" aria-label="Visibilidade na vitrine">
+        <div className="inventory-filters" role="group" aria-label="Exibição dos produtos">
           {visibilityFilters.map(filter => <button key={filter} type="button"
-            aria-pressed={visibility === filter} onClick={()=>{setHighlight(undefined);setVisibility(filter)}}>{filter}</button>)}
+            aria-pressed={visibility === filter} onClick={()=>{setHighlight(undefined);setVisibility(filter)}}>
+            {filter==='Visíveis' && !publicShowcase ? 'Prontos para exibir' : filter}
+          </button>)}
         </div>
         <select className="inventory-category-filter" aria-label="Filtrar por categoria"
           value={activeCategory} data-filtered={!!activeCategory} disabled={!categories.length}
