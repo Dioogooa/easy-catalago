@@ -7,6 +7,7 @@ import { reserve, product, category, organize, publish, contact, appearance, tes
 import { publicShop } from '@/lib/public-shop'
 import { palette, fallback } from '@/lib/catalog'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
+import { save } from '@/app/admin/actions'
 
 const auth = vi.hoisted(()=>vi.fn())
 vi.mock('@/auth',()=>({auth}))
@@ -17,6 +18,44 @@ function form(values:Record<string,string|File>) {
   Object.entries(values).forEach(([k,v])=>data.set(k,v))
   return data
 }
+
+it('confirma configurações gravadas mesmo quando a revalidação falha', async () => {
+  const owner = await prisma.user.create({data:{
+    name:'Teste',email:randomUUID()+'@example.com',emailVerified:new Date(),
+    store:{create:{name:'Teste',slug:'teste-'+randomUUID(),settings:{create:{}},products:{create:{
+      slug:'produto',reference:'P1001',imageKey:'demo.svg',
+    }}}},
+  },include:{store:true}})
+  const storeId = owner.store!.id
+  const slug = 'editada-'+randomUUID()
+  const failRefresh = () => vi.mocked(revalidatePath).mockImplementationOnce(()=>{ throw new Error('cache indisponível') })
+  auth.mockResolvedValue({user:{id:owner.id}})
+  try {
+    failRefresh()
+    expect(await save({message:''}, form({slug,layout:'LIST'}))).toMatchObject({ok:true,refreshNeeded:true})
+    failRefresh()
+    expect(await contact(form({
+      whatsappNumber:'5511999999999',whatsappGreeting:'Olá',whatsappClosing:'',
+    }))).toMatchObject({ok:true,refreshNeeded:true})
+    failRefresh()
+    expect(await appearance(form({
+      ...fallback,layout:'GRID',heroTitle:'Título aplicado',heroDescription:'',
+    }))).toMatchObject({ok:true,refreshNeeded:true})
+    failRefresh()
+    expect(await publish(true,slug)).toMatchObject({ok:true,message:'Vitrine publicada.',refreshNeeded:true})
+    const stored = await prisma.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
+    expect(stored).toMatchObject({slug,publication:'PUBLISHED',settings:{
+      whatsappNumber:'5511999999999',heroTitle:'Título aplicado',layout:'GRID',
+    }})
+    failRefresh()
+    expect(await publish(false,slug)).toMatchObject({ok:true,message:'Vitrine pausada.',refreshNeeded:true})
+    expect(await prisma.store.findUniqueOrThrow({where:{id:storeId}})).toMatchObject({
+      publication:'DRAFT',firstPublishedAt:stored.firstPublishedAt,
+    })
+  } finally {
+    await prisma.user.delete({where:{id:owner.id}})
+  }
+})
 
 it('não confunde preço ausente e zero, calcula subtotal e valida contraste',()=>{
   const missing = {reference:'P1',quantity:1,price:null}
