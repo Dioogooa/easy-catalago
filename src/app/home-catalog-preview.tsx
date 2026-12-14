@@ -14,7 +14,7 @@ export function HomeCatalogPreview() {
       <ul className="home-catalog-items">
         {exampleShop.items.map((item, index)=><li key={item.ref}>
           <Image src={item.img} alt="" width={520} height={520}
-            sizes="(max-width: 760px) 42vw, (max-width: 1370px) 23vw, 285px"
+            sizes="(max-width: 360px) 35vw, (max-width: 520px) 38vw, (max-width: 760px) 210px, (max-width: 900px) 18vw, (max-width: 1370px) 19vw, 245px"
             loading="eager" fetchPriority={index === 0 ? 'high' : undefined}/>
           <div><b>{item.name}</b><span>{currency(item.cents / 100)}</span></div>
         </li>)}
