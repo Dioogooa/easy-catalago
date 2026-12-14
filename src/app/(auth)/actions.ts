@@ -2,21 +2,33 @@
 
 import { signIn } from '@/auth'
 import { AuthError } from 'next-auth'
+import { randomUUID } from 'node:crypto'
+import { registrationSession } from '@/modules/auth/services/registration-session'
 import { registerUserAction, type RegisterActionState } from '@/modules/auth/actions/register.user'
 
 export async function enter(register: boolean, previous: RegisterActionState, form: FormData): Promise<RegisterActionState> {
+  const credentials = { email: form.get('email'), password: form.get('password'), redirectTo: '/admin' }
   if (register) {
     const result = await registerUserAction(previous, form)
     if (result.status !== 'success') return result
+    const id = randomUUID()
+    try {
+      const destination: string = await registrationSession.run({ id, expiresAt: Date.now() + 120_000 },
+        () => signIn('credentials', { ...credentials, redirect: false }))
+      if (new URL(destination).pathname === '/admin') {
+        return { ...result, access: 'signed-in', registrationId: id }
+      }
+    } catch {
+      // The store transaction is already committed. The merchant can sign in manually.
+    }
+    return { ...result, access: 'sign-in-required' }
   }
   try {
-    await signIn('credentials', {
-      email: form.get('email'), password: form.get('password'), redirectTo: '/admin',
-    })
+    await signIn('credentials', credentials)
   } catch (error) {
     if (!(error instanceof AuthError)) throw error
-    return { status: 'error', message: register ? 'Loja criada. Use Entrar para acessar.' :
-      error.type === 'CredentialsSignin' ? 'Confira o e-mail e a senha.' : 'Tente entrar novamente em instantes.' }
+    return { status: 'error', message: error.type === 'CredentialsSignin' ?
+      'Confira o e-mail e a senha.' : 'Tente entrar novamente em instantes.' }
   }
   return previous
 }

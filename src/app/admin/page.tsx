@@ -4,17 +4,18 @@ import { metrics } from '@/lib/metrics'
 import Link from 'next/link'
 import Image from 'next/image'
 import { CheckCircle2, Circle, ChevronRight, Link2, UserRound, ArrowRight } from 'lucide-react'
-import { Verification } from './account-forms'
+import { RegistrationConfirmation, Verification } from './account-forms'
 import { prisma } from '@/lib/db/prisma'
 import { view } from '@/lib/shop'
 import { Editor } from './editor'
-import { currentShop } from './current'
+import { currentShop, panelSession } from './current'
 import { Publication } from './controls'
 
 export const metadata = {title:'Minha loja'}
 
 export default async function Panel() {
   const store = await currentShop()
+  const session = await panelSession()
   const {verified,connected,visible,pieces,ready,categories} = view(store)
   const sent = !verified && await prisma.accountLink.count({where:{userId:store.ownerId,kind:'VERIFY',expiresAt:{gt:new Date()}}})
   const plan = subscription(store)
@@ -41,6 +42,7 @@ export default async function Panel() {
 
   return <main>
     <h1>Minha loja</h1>
+    <RegistrationConfirmation key={session?.registrationId} id={session?.registrationId}/>
     <section className="shop-card" aria-labelledby="shop-name">
       <div className="shop-card-identity">
         <span className="badge">{status}</span>
