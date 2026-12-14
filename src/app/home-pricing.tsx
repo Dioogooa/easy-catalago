@@ -26,12 +26,6 @@ function PlanFeatures({ items }: { items: string[] }) {
   </ul>
 }
 
-function PlanActionBorder() {
-  return <svg className="home-plan-action-border" aria-hidden="true" viewBox="0 0 200 48" preserveAspectRatio="none">
-    <rect x="1" y="1" width="198" height="46" rx="10" pathLength="100" vectorEffect="non-scaling-stroke"/>
-  </svg>
-}
-
 export function HomePricing({ signedIn }: { signedIn: boolean }) {
   const [annual, setAnnual] = useState(false)
   const [showFreeInfo, setShowFreeInfo] = useState(false)
@@ -39,8 +33,9 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
   return <section id="preco" className="home-section" aria-labelledby="home-price-title">
     <div className="home-width">
       <header className="home-price-intro">
-        <h2 id="home-price-title" tabIndex={-1}>Preço</h2>
-        <p><span>Publique grátis.</span>{' '}<span>Cresça no seu ritmo.</span></p>
+        <p className="home-kicker">Preço</p>
+        <h2 id="home-price-title" tabIndex={-1}>Comece com <em>30 dias grátis.</em></h2>
+        <p>O período de teste começa na primeira publicação da loja.</p>
         <fieldset className="home-price-switch" aria-label="Período da assinatura Pro">
           <label><input type="radio" name="billing" checked={!annual} onChange={()=>setAnnual(false)}/><span>Mensal</span></label>
           <label><input type="radio" name="billing" checked={annual} onChange={()=>setAnnual(true)}/><span>Anual</span></label>
@@ -56,9 +51,8 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           </p>
           <p className="home-plan-terms"><b>30 dias grátis</b> a partir da primeira publicação.</p>
           <PlanFeatures items={proFeatures}/>
-          <Link className="primary home-plan-action" href={signedIn ? '/admin' : '/cadastro'}>
-            {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight className="home-plan-action-icon" size={17} aria-hidden="true"/>
-            <PlanActionBorder/>
+          <Link className="home-button home-plan-action" href={signedIn ? '/admin' : '/cadastro'}>
+            {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
           </Link>
         </article>
         <article className="home-plan" aria-labelledby="home-free-title">
@@ -71,8 +65,7 @@ export function HomePricing({ signedIn }: { signedIn: boolean }) {
           <PlanFeatures items={freeFeatures}/>
           <button type="button" className="home-plan-free-action" aria-expanded={showFreeInfo}
             aria-controls="home-free-details" onClick={()=>setShowFreeInfo(!showFreeInfo)}>
-            Sobre o plano Free <ChevronDown className="home-plan-action-icon" size={17} aria-hidden="true"/>
-            <PlanActionBorder/>
+            Sobre o plano Free <ChevronDown size={17} aria-hidden="true"/>
           </button>
           <p id="home-free-details" className="home-plan-free-details" hidden={!showFreeInfo}>
             O Free ainda está em preparação. Hoje você pode testar a vitrine por 30 dias após publicar.
