@@ -6,6 +6,46 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL })
 test.afterAll(async () => prisma.$disconnect())
 
+test('confirma o cadastro no formulário quando o navegador recusa o cookie', async ({page, context}) => {
+  const id = randomUUID().slice(0,8)
+  const email = 'sem-cookie-'+id+'@example.com'
+  try {
+    await page.route('**/cadastro', async route => {
+      if (route.request().method() !== 'POST') return route.continue()
+      const response = await route.fetch()
+      const headers = response.headers()
+      delete headers['set-cookie']
+      await context.clearCookies()
+      await route.fulfill({response, headers})
+    })
+    await page.goto('/cadastro')
+    await page.getByLabel('Nome da loja').fill('Ateliê '+id)
+    await page.getByLabel('Seu nome').fill('Lojista Teste')
+    await page.getByLabel('E-mail').fill(email)
+    await page.getByLabel('Senha',{exact:true}).fill('Exemplo@123')
+    await page.getByLabel('Confirmar senha').fill('Exemplo@123')
+    await page.getByRole('button',{name:/Continuar/}).click()
+    await page.getByLabel('CPF').fill('529.982.247-25')
+    await page.getByLabel('CEP').fill('01001-000')
+    await page.getByLabel('Logradouro').fill('Rua Teste')
+    await page.getByLabel('Sem número').check()
+    await page.getByLabel('Bairro').fill('Centro')
+    await page.getByLabel('Cidade').fill('São Paulo')
+    await page.getByLabel('UF').selectOption('SP')
+    await page.getByRole('button',{name:'Criar minha loja'}).click()
+
+    await expect(page.getByRole('heading',{name:'Sua loja foi criada'})).toBeVisible()
+    await expect(page.getByText('A loja está em rascunho.')).toBeVisible()
+    await expect(page).toHaveURL(/\/cadastro$/)
+    const user = await prisma.user.findUniqueOrThrow({where:{email},include:{store:true}})
+    expect(user.store?.publication).toBe('DRAFT')
+    await page.getByRole('link',{name:'Entrar',exact:true}).click()
+    await expect(page).toHaveURL(/\/login$/)
+  } finally {
+    await prisma.user.deleteMany({where:{email}})
+  }
+})
+
 test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, info) => {
   await page.addInitScript(() => {
     for (const name of ['localStorage','sessionStorage']) {
