@@ -366,3 +366,43 @@ test('distinguir as opções selecionadas em alto contraste', async ({page})=>{
     await expect.poll(()=>background(other)).not.toBe(await background(selected))
   }
 })
+
+test('sinalizar a atualização de preço uma vez ao mostrar a comparação', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  const scene = page.locator('.home-link-example')
+  await expect(scene).not.toHaveAttribute('data-link-motion','played')
+
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toHaveAttribute('data-link-motion','played')
+  const beats = await scene.locator('.home-link-price-mark, .home-link-address').evaluateAll(nodes=>
+    nodes.map(node=>{
+      const effect = getComputedStyle(node,'::before')
+      return [effect.animationName, parseFloat(effect.animationDelay)]
+    }),
+  )
+  expect(beats).toEqual([
+    ['home-link-price-highlight',0],
+    ['home-link-price-highlight',0.21],
+    ['home-link-address-highlight',0.48],
+  ])
+
+  const activeAnimations = () => scene.evaluate(element=>element.getAnimations({subtree:true}).length)
+  await expect.poll(activeAnimations).toBe(0)
+  await page.evaluate(()=>scrollTo(0,0))
+  await expect(scene).not.toBeInViewport()
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toBeInViewport()
+  expect(await activeAnimations()).toBe(0)
+})
+
+test('manter a comparação de preços estática com movimento reduzido', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  const scene = page.locator('.home-link-example')
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene.getByRole('figure',{name:'Na vitrine'})).toContainText(/R\$\s*59,90/)
+  await expect(scene.getByText('/atelie-aurora',{exact:true})).toBeInViewport()
+  await expect(scene).not.toHaveAttribute('data-link-motion','played')
+  expect(await scene.evaluate(element=>element.getAnimations({subtree:true}).length)).toBe(0)
+})
