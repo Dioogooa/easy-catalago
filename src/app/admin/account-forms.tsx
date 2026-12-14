@@ -1,9 +1,26 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { ProfileFields } from '../profile-fields'
 import type { Profile } from '@/lib/validations/profile'
 import { resend, updateProfile, changeEmail } from './account'
+import { claimRegistrationFeedback, registrationEmailMessage } from '../registration-feedback'
+
+export function RegistrationConfirmation({id}:{id?:string}) {
+  const [delivery, setDelivery] = useState<ReturnType<typeof claimRegistrationFeedback>>()
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDelivery(claimRegistrationFeedback(id)))
+    return () => cancelAnimationFrame(frame)
+  }, [id])
+
+  return <div role="status" className={delivery ? 'registration-confirmation' : undefined}>
+    {delivery && <>
+      <h2>Sua loja foi criada</h2>
+      <p>{registrationEmailMessage(delivery)}</p>
+      {delivery === 'unavailable' && <a href="#confirmacao">Reenviar confirmação</a>}
+    </>}
+  </div>
+}
 
 export function Verification({active}:{active:boolean}) {
   const [message,action,pending] = useActionState(resend,'')

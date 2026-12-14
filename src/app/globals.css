@@ -40,6 +40,7 @@ body { line-height:1.5; margin:0; font-family:"Segoe UI",system-ui,sans-serif }
 .pitch img { width:94%; max-width:600px; margin:22px auto 0 }
 .access section { display:grid; place-items:center; padding:48px 8% }
 .sheet { width:100%; max-width:460px; min-width:0 }
+.registration-access { display:inline-block; text-decoration:none }
 .platform form { display:grid; gap:17px; margin-top:28px }
 .field { flex:1; min-width:0 }
 .platform label, .platform legend { display:block; font-weight:620; font-size:.91rem; margin-bottom:6px }

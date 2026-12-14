@@ -1,16 +1,20 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { ProfileFields } from '../profile-fields'
 import { registerSchema } from '@/lib/validations/auth.schema'
 import type { RegisterActionState } from '@/modules/auth/actions/register.user'
 import Link from 'next/link'
 import { suggestAddress } from '@/lib/store-address'
 import { enter } from './actions'
+import { prepareRegistrationFeedback, registrationEmailMessage } from '../registration-feedback'
 
 const empty = { storeName: '', name: '', email: '', password: '', confirmPassword: '' }
 
 export default function AccessForm({ register = false }) {
+  const router = useRouter()
+  const submitting = useRef(false)
   const [values, set] = useState(empty)
   const [visible, show] = useState(false)
   const [second,step] = useState(false)
@@ -20,12 +24,40 @@ export default function AccessForm({ register = false }) {
     requestAnimationFrame(() => document.querySelector('h1')?.focus())
   }
   const [result,action,pending] = useActionState(async (previous:RegisterActionState, form:FormData) => {
-    const response = await enter(register,previous,form)
-    errors(undefined)
-    if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) move(false)
-    return response
+    if (previous.status === 'success') return previous
+    try {
+      const response = await enter(register,previous,form)
+      errors(undefined)
+      if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) move(false)
+      if (register && response.status === 'success') {
+        set(empty)
+        requestAnimationFrame(() => document.getElementById('registration-confirmation')?.focus())
+        if (response.registrationId && response.emailDelivery) {
+          try {
+            prepareRegistrationFeedback({ id: response.registrationId, delivery: response.emailDelivery })
+            router.replace('/admin')
+          } catch {
+            // Keep the confirmation and its access link if the transition cannot start.
+          }
+        }
+      }
+      return response
+    } finally {
+      submitting.current = false
+    }
   }, {status:'idle',message:''})
   const state = local ?? result
+  if (register && result.status === 'success' && result.emailDelivery) {
+    const signedIn = result.access === 'signed-in'
+    return <div className="sheet">
+      <h1 id="registration-confirmation" tabIndex={-1}>Sua loja foi criada</h1>
+      <p role="status">{registrationEmailMessage(result.emailDelivery)}</p>
+      {!signedIn && <p>Entre com o e-mail e a senha que você acabou de cadastrar.</p>}
+      <Link className="primary registration-access" href={signedIn ? '/admin' : '/login'}>
+        {signedIn ? 'Acessar minha loja' : 'Entrar'}
+      </Link>
+    </div>
+  }
   function field(name: keyof typeof empty, label: string, hint: string, auto: string) {
     const password = auto.endsWith('password')
     const error = state.fieldErrors?.[name]?.[0]
@@ -50,7 +82,11 @@ export default function AccessForm({ register = false }) {
     <h1 tabIndex={-1}>{second ? 'Dados privados' : register ? 'Crie sua loja' : 'Entre na sua loja'}</h1>
     <p hidden={second}>{register ? 'Seu cadastro cria uma loja em rascunho.' : 'Use o e-mail e a senha da sua conta de lojista.'}</p>
     <form action={action} onSubmit={e=>{
-      if (!register || second) return
+      if (!register || second) {
+        if (submitting.current || pending) e.preventDefault()
+        submitting.current = true
+        return
+      }
       e.preventDefault()
       const valid = registerSchema.safeParse(values)
       if (!valid.success) {
