@@ -116,7 +116,7 @@ pilot('mostra o total alterado, mantém a seleção desatualizada e permite desf
   await page.reload()
   const button = (name:string)=>page.getByRole('button',{name,exact:true})
   const activeRow = page.getByRole('listitem').filter({has:page.getByRole('heading',{name:'Bolsa piloto'})})
-  await button('Visíveis').click()
+  await button('Prontos para exibir').click()
   await activeRow.getByRole('button',{name:'Ocultar',exact:true}).click()
   const list = page.getByRole('region',{name:'Lista de produtos'})
   await expect(list.getByRole('status')).toHaveText('Produto ocultado.')
