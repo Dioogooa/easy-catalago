@@ -19,15 +19,18 @@ export function SettingsFeedback({ busy, pending, result, children, id, refreshB
   const [refreshing, refresh] = useTransition()
   const message = busy ? pending : result?.message
   const tone = busy || !message ? undefined : result?.ok ? 'success' : 'error'
+  const refreshNeeded = !busy && result?.refreshNeeded
 
   return <div className="settings-feedback" data-tone={tone}>
     <div role="status" id={id} className="settings-feedback-message">
       {tone === 'success' && <span className="settings-feedback-check"><Check aria-hidden="true"/></span>}
       {tone === 'error' && <CircleAlert aria-hidden="true"/>}
-      {message && <span>{message}</span>}
+      {message && <div>
+        {message}
+        {refreshNeeded && <p>A atualização da página ficou pendente. Atualize para conferir as alterações.</p>}
+      </div>}
     </div>
-    {!busy && result?.refreshNeeded && <div className="settings-feedback-recovery">
-      <p>A atualização da página ficou pendente. Atualize para conferir as alterações.</p>
+    {refreshNeeded && <div className="settings-feedback-recovery">
       <button ref={refreshButton} type="button" className="outline" disabled={refreshing} onClick={()=>refresh(()=>router.refresh())}>
         {refreshing ? 'Atualizando…' : 'Atualizar página'}
       </button>

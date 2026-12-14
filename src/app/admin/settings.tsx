@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { AppearancePreview } from './appearance-preview'
@@ -81,6 +81,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   const [imageEnabled,setImageEnabled] = useState(showHero)
   const customColors = useRef<HTMLDetailsElement>(null)
   const editor = useRef<HTMLFormElement>(null)
+  const applyControls = useRef<HTMLDivElement>(null)
   const {run,busy,result,clearNotice} = useTask<SettingsResult>(verifySavedSettings)
   const {run:saveFavorite,busy:favoritesBusy,result:favoriteResult} = useTask<SettingsResult>(verifySavedSettings)
   const snapshot = JSON.stringify([theme,image,imageEnabled])
@@ -107,6 +108,14 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
     fill:theme.primaryColor,
     ink:valid ? theme.backgroundColor : contrast(theme.primaryColor,'#ffffff') >= 4.5 ? '#ffffff' : '#000000',
   }
+
+  useEffect(()=>{
+    const controls = applyControls.current
+    if (!result || busy || !controls || !matchMedia('(max-width: 780px)').matches) return
+    const { top } = controls.getBoundingClientRect()
+    if (top >= 0 && top < innerHeight) controls.scrollIntoView({ block:'nearest', behavior:'instant' })
+  },[busy,result])
+
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular ou desktop antes de aplicar.</p>
     <div className="split">
       <section><form id="appearance" ref={editor} onChange={clearNotice} onInvalidCapture={e=>{
@@ -243,7 +252,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               choices={[['clear','Transparente'],['filled','Cor de destaque']]}
               onChange={value=>set({...theme,design:{...theme.design,[key]:value}})}/>)}
         </AppearanceSection>
-        <div className="appearance-save">
+        <div ref={applyControls} className="appearance-save">
           <button className="primary" disabled={busy || !valid || !changed}
             aria-describedby={!valid ? 'appearance-feedback' : undefined}>
             {busy ? 'Aplicando aparência…' : 'Aplicar aparência'}
