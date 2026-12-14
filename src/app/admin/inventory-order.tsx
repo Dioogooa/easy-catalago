@@ -29,13 +29,16 @@ export function InventoryOrder({pieces, busy, category, save, cancel, notice}: O
   )
   const valid = previous.length === pieces.length && previous.every((id,index)=>pieces[index]?.id===id)
 
-  function move(from: number, to: number) {
-    if (busy || from < 0 || to < 0 || to >= ordered.length || from === to) return
+  function move(from: number, to: number, button?:HTMLButtonElement) {
+    if (busy || !valid || from < 0 || to < 0 || to >= ordered.length || from === to) return
     const source = ordered[from]
     const piece = source ? byId.get(source) : undefined
     if (!piece) return
     setOrdered(arrayMove(ordered, from, to))
     setAnnouncement(`${piece.name || piece.reference} movido para a posição ${to + 1}.`)
+    if (button) requestAnimationFrame(()=>{
+      if (document.activeElement===document.body) button.focus()
+    })
   }
 
   function drop({active, over}: DragEndEvent) {
@@ -64,7 +67,7 @@ export function InventoryOrder({pieces, busy, category, save, cancel, notice}: O
           <ol>{ordered.map((id,index)=>{
             const piece = byId.get(id)
             return piece && <OrderRow key={id} piece={piece} busy={busy || !valid} index={index}
-              last={index===ordered.length-1} move={to=>move(index,to)}/>
+              last={index===ordered.length-1} move={(to,button)=>move(index,to,button)}/>
           })}</ol>
         </SortableContext>
       </DndContext>
@@ -73,7 +76,7 @@ export function InventoryOrder({pieces, busy, category, save, cancel, notice}: O
 }
 
 function OrderRow({piece, busy, index, last, move}: {
-  piece: Piece; busy: boolean; index: number; last: boolean; move: (to: number) => void
+  piece: Piece; busy: boolean; index: number; last: boolean; move: (to: number,button:HTMLButtonElement) => void
 }) {
   const {attributes,listeners,setNodeRef,setActivatorNodeRef,transform,transition,isDragging} = useSortable({id:piece.id,disabled:busy})
   const name = piece.name?.trim() || `Peça ${piece.reference}`
@@ -87,11 +90,11 @@ function OrderRow({piece, busy, index, last, move}: {
     <div className="inventory-info"><h2>{name}</h2><span className="inventory-meta">Posição {index+1}</span></div>
     <div className="inventory-actions" role="group" aria-label={`Mover ${name}`}>
       <button type="button" aria-disabled={busy || index===0} aria-label="Mover para o início" title="Mover para o início"
-        onClick={()=>move(0)}><ArrowUpToLine aria-hidden="true"/></button>
+        onClick={event=>move(0,event.currentTarget)}><ArrowUpToLine aria-hidden="true"/></button>
       <button type="button" aria-disabled={busy || index===0} aria-label="Mover para cima" title="Mover para cima"
-        onClick={()=>move(index-1)}><ArrowUp aria-hidden="true"/></button>
+        onClick={event=>move(index-1,event.currentTarget)}><ArrowUp aria-hidden="true"/></button>
       <button type="button" aria-disabled={busy || last} aria-label="Mover para baixo" title="Mover para baixo"
-        onClick={()=>move(index+1)}><ArrowDown aria-hidden="true"/></button>
+        onClick={event=>move(index+1,event.currentTarget)}><ArrowDown aria-hidden="true"/></button>
     </div>
   </li>
 }
