@@ -8,7 +8,10 @@ import { publish, type Result } from './manage'
 export function useTask() {
   const [busy,start] = useTransition()
   const [result,set] = useState<Result>()
+  const running = useRef(false)
   function run(job:()=>Promise<Result>,success?:(r:Result)=>void) {
+    if (running.current) return
+    running.current = true
     set(undefined)
     start(async()=>{
       try {
@@ -17,10 +20,16 @@ export function useTask() {
         if (response.ok) success?.(response)
       } catch {
         set({ok:false,message:'Confira a conexão e tente novamente.'})
+      } finally {
+        running.current = false
       }
     })
   }
-  const notice = <div role="status" className={result?.ok?'saved':'error'}>{busy?'Aguarde…':result?.message}</div>
+  const tone = busy || !result || result.informative ? undefined : result.ok ? 'saved' : 'error'
+  const notice = <div role="status" className={tone}>
+    {busy ? 'Aguarde…' : result?.message}
+    {!busy && result?.refreshNeeded && ' Atualize a página para conferir a lista.'}
+  </div>
   return {run,busy,notice,clearNotice:()=>set(undefined)}
 }
 
