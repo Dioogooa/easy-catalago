@@ -23,6 +23,10 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByLabel('E-mail').fill(email)
     await page.getByLabel('Senha',{exact:true}).fill(password)
   }
+  const leaveShop = async () => {
+    if (narrow) await page.getByRole('button',{name:'Menu do painel'}).click()
+    await page.getByRole('button',{name:'Sair'}).click()
+  }
   try {
     await page.goto('/admin')
     await expect(page).toHaveURL(/login$/)
@@ -78,13 +82,13 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
       email:otherEmail, name:'Outro lojista', passwordHash:created.passwordHash,
       store:{create:{name:'Outra loja',slug:'outra-'+id}},
     }})
-    await page.getByRole('button',{name:'Sair'}).click()
+    await leaveShop()
     await page.getByLabel('E-mail').fill(otherEmail)
     await page.getByLabel('Senha',{exact:true}).fill(password)
     await page.getByRole('button',{name:'Entrar'}).click()
     await expect(page.getByRole('heading',{name:'Outra loja',exact:true})).toBeVisible()
     await expect(confirmation).toHaveCount(0)
-    await page.getByRole('button',{name:'Sair'}).click()
+    await leaveShop()
     await login()
     await page.getByRole('button',{name:'Entrar'}).click()
     const slug = page.getByLabel('Endereço da loja')
