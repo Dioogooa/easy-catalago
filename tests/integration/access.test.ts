@@ -7,6 +7,7 @@ import { open } from '@/modules/auth/services/profile'
 import { registerUserAction } from '@/modules/auth/actions/register.user'
 import { enter } from '@/app/(auth)/actions'
 import { CredentialsSignin } from 'next-auth'
+import { isRegistrationOwner } from '@/modules/auth/services/registration-session'
 import { updateProfile } from '@/app/admin/account'
 import { profile } from '../profile'
 
@@ -47,7 +48,7 @@ it('rejeita CPF inválido e exige número ou indicação explícita',()=>{
 it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',async()=>{
   const {email,data} = form()
   mocks.send.mockRejectedValueOnce(new Error())
-  expect(await create(data)).toEqual({status:'success',message:'Loja criada.',emailDelivery:'unavailable'})
+  expect(await create(data)).toMatchObject({status:'success',message:'Loja criada.',emailDelivery:'unavailable'})
   expect((await create(data)).status).toBe('error')
   const {id} = await prisma.user.findUniqueOrThrow({where:{email}})
   expect(await prisma.store.count({where:{ownerId:id}})).toBe(1)
@@ -71,7 +72,12 @@ it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',asy
 
 it('confirma a loja quando o e-mail foi aceito e o login automático foi recusado', async () => {
   const {email,data} = form()
-  mocks.signIn.mockRejectedValueOnce(new CredentialsSignin())
+  let allowedOwners: boolean[] = []
+  mocks.signIn.mockImplementationOnce(async () => {
+    const owner = await prisma.user.findUniqueOrThrow({where:{email}})
+    allowedOwners = [isRegistrationOwner(owner.id), isRegistrationOwner('outra-conta')]
+    throw new CredentialsSignin()
+  })
   const result = await enter(true, {status:'idle',message:''}, data)
 
   expect(result).toEqual({
@@ -79,6 +85,7 @@ it('confirma a loja quando o e-mail foi aceito e o login automático foi recusad
   })
   expect(await prisma.store.count({where:{owner:{email}}})).toBe(1)
   expect(mocks.send).toHaveBeenCalledTimes(1)
+  expect(allowedOwners).toEqual([true,false])
 })
 
 it('usa o e-mail efetivamente cadastrado para entrar quando o campo se repete', async () => {

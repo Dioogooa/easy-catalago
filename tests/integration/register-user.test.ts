@@ -5,6 +5,8 @@ import { compare } from "bcryptjs";
 import { prisma } from "@/lib/db/prisma";
 import { registerUser } from "@/modules/auth/services/register.user"
 import { registerUserAction } from "@/modules/auth/actions/register.user"
+
+vi.mock("@/auth", () => ({signIn: vi.fn()}))
 const testEmails = [
     "cadastro@teste.com",
     "duplicado@teste.com",
@@ -78,7 +80,7 @@ describe("registerUser - Integração", () => {
             form.set(key, String(value))
         }
         const result = await registerUserAction({status:"idle",message:""}, form)
-        expect(result).toEqual({status:"success",message:"Loja criada.",emailDelivery:"unavailable"})
+        expect(result).toMatchObject({status:"success",message:"Loja criada.",emailDelivery:"unavailable"})
         const user = await prisma.user.findUniqueOrThrow({where:{email},include:{store:true}})
         expect(user.store?.publication).toBe("DRAFT")
         expect(await prisma.accountLink.count({where:{userId:user.id,expiresAt:{gt:new Date()}}})).toBe(0)

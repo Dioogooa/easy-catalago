@@ -4,6 +4,9 @@ import { registerSchema } from '@/lib/validations/auth.schema'
 import { readProfile } from '@/lib/validations/profile'
 import { registerUser } from '../services/register.user'
 import { issue } from '../services/links'
+import { randomUUID } from 'node:crypto'
+import { signIn } from '@/auth'
+import { registrationSession } from '../services/registration-session'
 
 export type RegisterActionState = {
   status: 'idle' | 'success' | 'error'
@@ -36,5 +39,20 @@ export async function registerUserAction(
 
   const {user} = result.data
   const delivery = await issue(user.id,'VERIFY',user.email,0).catch(() => 'failed')
-  return {status:'success',message:'Loja criada.',emailDelivery:delivery === 'sent' ? 'sent' : 'unavailable'}
+  const created: RegisterActionState = {
+    status:'success',message:'Loja criada.',emailDelivery:delivery === 'sent' ? 'sent' : 'unavailable',
+  }
+
+  try {
+    const registration = { ownerId: user.id, id: randomUUID(), expiresAt: Date.now() + 120_000, attached: false }
+    const destination: string = await registrationSession.run(registration, () => signIn('credentials', {
+      email: user.email, password: fields.data.password, redirectTo: '/admin', redirect: false,
+    }))
+    if (new URL(destination).pathname === '/admin') {
+      return { ...created, access: 'signed-in', registrationId: registration.attached ? registration.id : undefined }
+    }
+  } catch {
+    // The store transaction is already committed. The merchant can sign in manually.
+  }
+  return { ...created, access: 'sign-in-required' }
 }
