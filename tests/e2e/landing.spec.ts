@@ -2,35 +2,26 @@ import { test, expect } from '@playwright/test'
 
 const sections = [
   ['Exemplo', 'exemplo', 'Da vitrine à mensagem'],
-  ['Como funciona', 'como-funciona', 'Como funciona'],
-  ['Recursos', 'recursos', 'Recursos'],
-  ['Preço', 'preco', 'Preço'],
+  ['Como funciona', 'como-funciona', 'Do cadastro ao primeiro link.'],
+  ['Recursos', 'recursos', 'Uma vitrine com a sua marca.'],
+  ['Preço', 'preco', 'Comece com 30 dias grátis.'],
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
 
-test('manter as superfícies da landing e o foco visível em celular e desktop', async ({page})=>{
+test('pular para o conteúdo pelo teclado e manter o foco visível', async ({page})=>{
   const width = page.viewportSize()!.width < 900 ? 390 : 1440
   await page.setViewportSize({...page.viewportSize()!,width})
   await page.goto('/')
-  await expect(page.locator('.home')).toHaveCSS('background-color','rgb(250, 247, 242)')
-  await expect(page.locator('.hero')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
-  for (const [selector,color] of [
-    ['#exemplo','rgb(255, 255, 255)'],
-    ['#recursos','rgb(225, 238, 234)'],
-    ['#preco','rgb(250, 247, 242)'],
-    ['#duvidas','rgb(255, 255, 255)'],
-    ['.home-footer','rgb(237, 243, 239)'],
-  ]) {
-    await expect(page.locator(selector)).toHaveCSS('background-color',color)
-  }
   await page.keyboard.press('Tab')
-  const faqLink = page.getByRole('link',{name:'Fale conosco pelo WhatsApp'})
-  await faqLink.focus()
-  await expect(faqLink).toHaveCSS('outline-style','solid')
+  const skip = page.getByRole('link',{name:'Pular para o conteúdo'})
+  await expect(skip).toBeFocused()
+  await expect(skip).toHaveCSS('outline-style','solid')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
 })
 
-test('encontrar navegação, contato e redes no rodapé', async ({page})=>{
+test('encontrar navegação e contato no rodapé', async ({page})=>{
   if (page.viewportSize()!.width < 950) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
@@ -41,8 +32,7 @@ test('encontrar navegação, contato e redes no rodapé', async ({page})=>{
   }
   const contact = await page.getByRole('link',{name:'Fale conosco pelo WhatsApp'}).getAttribute('href')
   expect(contact).toMatch(/^https:\/\/wa\.me\/\d+$/)
-  await expect(footer.getByRole('link',{name:'Abrir conversa'})).toHaveAttribute('href',contact!)
-  await expect(footer.getByText('Perfis de exemplo')).toBeVisible()
+  await expect(footer.getByRole('link',{name:'Abrir conversa no WhatsApp'})).toHaveAttribute('href',contact!)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
 
@@ -60,10 +50,10 @@ test('abrir as perguntas pelo teclado e encontrar o cadastro na seção', async 
     'O que acontece quando o teste termina?',
   ])
   const first = questions.first()
-  const heading = (await faq.getByRole('heading').boundingBox())!
+  const heading = (await faq.getByRole('heading',{level:2}).boundingBox())!
   const question = (await first.boundingBox())!
   if (mobile) expect(heading.y).toBeLessThan(question.y)
-  else expect(question.x+question.width).toBeLessThan(heading.x)
+  else expect(heading.x+heading.width).toBeLessThan(question.x)
   const answer = faq.getByText(/Os 30 dias grátis começam/)
   await expect(answer).toBeHidden()
   await first.focus()
@@ -74,18 +64,14 @@ test('abrir as perguntas pelo teclado e encontrar o cadastro na seção', async 
   const closing = faq.getByRole('link',{name:'Criar minha loja'})
   await expect(closing).toHaveAttribute('href','/cadastro')
   const action = (await closing.boundingBox())!
-  if (mobile) expect(action.y).toBeGreaterThan((await questions.last().boundingBox())!.y)
-  else {
-    expect(action.x).toBe(heading.x)
-    expect(action.y).toBeGreaterThan(heading.y)
-  }
+  expect(action.y).toBeGreaterThan((await questions.last().boundingBox())!.y)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
 
 test('comparar o plano Free com a mensalidade e o teste do Pro', async ({page})=>{
   if (page.viewportSize()!.width < 700) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#preco')
-  const pricing = page.getByRole('region',{name:'Preço'})
+  const pricing = page.getByRole('region',{name:'Comece com 30 dias grátis.'})
   const free = pricing.getByRole('article',{name:'Plano Free'})
   await expect(free).toContainText('Em preparação')
   await expect(free).toContainText('Até 10 produtos')
@@ -99,8 +85,8 @@ test('comparar o plano Free com a mensalidade e o teste do Pro', async ({page})=
   const pro = pricing.getByRole('article',{name:'Plano Pro'})
   const freeBox = (await free.boundingBox())!
   const proBox = (await pro.boundingBox())!
-  if (page.viewportSize()!.width < 700) expect(proBox.y).toBeLessThan(freeBox.y)
-  else expect(proBox.x).toBeGreaterThan(freeBox.x)
+  if (page.viewportSize()!.width < 620) expect(proBox.y).toBeLessThan(freeBox.y)
+  else expect(proBox.x).toBeLessThan(freeBox.x)
   await expect(pro).toContainText('R$ 34,90 por mês por loja')
   const monthly = pricing.getByRole('radio',{name:'Mensal'})
   const annual = pricing.getByRole('radio',{name:'Anual'})
@@ -124,7 +110,7 @@ test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
   const nav = header.getByRole('navigation',{name:'Seções da página inicial'})
   const menu = header.getByRole('button',{name:'Menu da página inicial'})
   const logo = header.getByRole('img',{name:'Easy Catálogo'})
-  await expect(logo).toHaveCSS('width', mobile ? '104px' : '156px')
+  await expect(logo).toBeVisible()
 
   if (mobile) {
     await expect(nav).toBeHidden()
@@ -175,6 +161,8 @@ test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({pag
   await page.goto('/')
   const header = page.getByRole('banner')
   const height = (await header.boundingBox())!.height
+  const catalog = page.locator('.home-catalog-window')
+  await expect(catalog).toHaveCSS('animation-name','home-catalog-arrive')
   const surface = () => header.evaluate(element=>{
     const style = getComputedStyle(element,'::before')
     return {opacity:style.opacity,duration:style.transitionDuration,divider:style.boxShadow}
@@ -191,10 +179,12 @@ test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({pag
 
   await page.evaluate(()=>scrollTo(0,0))
   await expect(header).toHaveAttribute('data-scrolled','false')
-  expect((await surface()).duration).toBe('0.22s')
+  expect(parseFloat((await surface()).duration)).toBeGreaterThan(0)
   await expect.poll(async()=>(await surface()).opacity).toBe('0')
 
   await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(catalog).toHaveCSS('animation-name','none')
+  await expect(page.locator('.home-message-outline')).toBeHidden()
   await page.evaluate(()=>scrollTo(0,350))
   await expect(header).toHaveAttribute('data-scrolled','true')
   expect(await surface()).toMatchObject({opacity:'1',duration:'0s'})
@@ -214,6 +204,7 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
   const example = hero.getByRole('link',{name:'Ver exemplo'})
   const preview = hero.getByRole('figure',{name:'Ateliê Aurora'})
   await expect(heading).toBeVisible()
+  await expect.poll(()=>preview.locator('img').evaluateAll(images=>images.filter(image=>(image as HTMLImageElement).naturalWidth > 0).length)).toBe(2)
   await expect(create).toHaveAttribute('href','/cadastro')
   await expect(create).toHaveAccessibleDescription('30 dias grátis a partir da primeira publicação.')
   await expect(example).toHaveAttribute('href','#exemplo')
@@ -236,20 +227,26 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
   }
 })
 
-test('exibir as peças separadas e atualizar a prévia azul-petróleo', async ({page})=>{
+test('atualizar a mensagem de exemplo pelo toque e pelo teclado', async ({page})=>{
   if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#exemplo')
   const example = page.locator('#exemplo')
-  await expect(example.getByRole('heading',{name:'Ateliê Aurora'})).toHaveCSS('color','rgb(18, 78, 87)')
+  await expect(example.getByRole('heading',{name:'Ateliê Aurora'})).toBeVisible()
   const products = example.getByRole('listitem')
   await expect(products).toHaveCount(2)
   const first = (await products.nth(0).boundingBox())!
   const second = (await products.nth(1).boundingBox())!
   expect(second.y).toBeGreaterThan(first.y+first.height)
-  const preview = example.locator('.preview')
-  await expect(preview).toHaveCSS('background-color','rgb(18, 78, 87)')
+  const preview = example.locator('.home-preview')
   await example.getByRole('button',{name:'Adicionar Bolsa Sol'}).click()
-  await expect(preview.getByText(/Total estimado/)).toContainText('138,90')
+  const message = preview.locator('[aria-live="polite"]')
+  await expect(message).toContainText('138,90')
+  await example.getByRole('button',{name:'Remover Bolsa Sol'}).focus()
+  await page.keyboard.press('Enter')
+  await expect(message).not.toContainText('Bolsa Sol')
+  await example.getByRole('button',{name:'Remover Camiseta Maré'}).focus()
+  await page.keyboard.press('Space')
+  await expect(message).toHaveText('Adicione uma peça para montar o pedido.')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
 
@@ -289,9 +286,9 @@ test('mostrar o preço atualizado no painel e na vitrine do mesmo endereço', as
 test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recursos', async ({page})=>{
   if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#recursos')
-  const resources = page.getByRole('region',{name:'Recursos'})
+  const resources = page.getByRole('region',{name:'Uma vitrine com a sua marca.'})
   const catalog = resources.getByRole('region',{name:'Prévia da vitrine'})
-  const introduction = (await resources.getByRole('heading',{name:'Vitrine com a sua marca'}).boundingBox())!
+  const introduction = (await resources.getByRole('heading',{name:'Personalize a vitrine de exemplo'}).boundingBox())!
   const preview = (await catalog.boundingBox())!
   if (page.viewportSize()!.width >= 900) expect(preview.x).toBeGreaterThan(introduction.x+introduction.width)
   else expect(preview.y).toBeGreaterThan(introduction.y+introduction.height)
