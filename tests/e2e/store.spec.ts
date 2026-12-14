@@ -7,10 +7,16 @@ const prisma = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL }
 test.afterAll(async () => prisma.$disconnect())
 
 test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, info) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage','sessionStorage']) {
+      Object.defineProperty(window,name,{get(){throw new DOMException('Armazenamento indisponível','SecurityError')}})
+    }
+  })
   const id = randomUUID().slice(0,8)
   const narrow = (page.viewportSize()?.width ?? 1280) <= 780
   const mobileNav = page.getByRole('navigation',{name:'Navegação principal do painel'})
   let email = id + '@example.com'
+  const otherEmail = 'outra-'+email
   let password = 'Exemplo@123'
   const name = 'Ateliê Aurora '+id
   const login = async () => {
@@ -52,7 +58,35 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await create.click()
     await expect(page.getByText('Confira os dígitos do CPF.')).toBeVisible()
     await page.getByLabel('CPF').fill('529.982.247-25')
-    await create.click()
+    await create.evaluate((button:HTMLButtonElement) => {
+      button.click()
+      button.click()
+    })
+    const confirmation = page.getByRole('heading',{name:'Sua loja foi criada'})
+    await expect(page).toHaveURL(/\/admin$/)
+    await expect(confirmation).toBeVisible()
+    await expect(page.getByRole('status').filter({hasText:'Enviamos um link para confirmar seu e-mail.'})).toBeVisible()
+    await page.goBack()
+    await expect(confirmation).toHaveCount(0)
+    await page.goForward()
+    await expect(page).toHaveURL(/\/admin$/)
+    await expect(confirmation).toHaveCount(0)
+    await page.reload()
+    await expect(confirmation).toHaveCount(0)
+    const created = await prisma.user.findUniqueOrThrow({where:{email}})
+    await prisma.user.create({data:{
+      email:otherEmail, name:'Outro lojista', passwordHash:created.passwordHash,
+      store:{create:{name:'Outra loja',slug:'outra-'+id}},
+    }})
+    await page.getByRole('button',{name:'Sair'}).click()
+    await page.getByLabel('E-mail').fill(otherEmail)
+    await page.getByLabel('Senha',{exact:true}).fill(password)
+    await page.getByRole('button',{name:'Entrar'}).click()
+    await expect(page.getByRole('heading',{name:'Outra loja',exact:true})).toBeVisible()
+    await expect(confirmation).toHaveCount(0)
+    await page.getByRole('button',{name:'Sair'}).click()
+    await login()
+    await page.getByRole('button',{name:'Entrar'}).click()
     const slug = page.getByLabel('Endereço da loja')
     await expect(slug).toHaveValue('atelie-aurora-'+id)
     const identity = page.getByRole('region',{name,exact:true})
@@ -703,6 +737,6 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(identity.getByText('Suspensa',{exact:true})).toBeVisible()
     await expect(checklist.getByRole('button',{name:'Republicar vitrine'})).toHaveCount(0)
   } finally {
-    await prisma.user.deleteMany({where:{email:{in:[id+'@example.com','novo-'+id+'@example.com']}}})
+    await prisma.user.deleteMany({where:{email:{in:[id+'@example.com','novo-'+id+'@example.com',otherEmail]}}})
   }
 })
