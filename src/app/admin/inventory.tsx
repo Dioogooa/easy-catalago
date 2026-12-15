@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -135,6 +135,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   const [ordering,setOrdering] = useState(false)
   const modeHeading = useRef<HTMLHeadingElement>(null)
   const orderTrigger = useRef<HTMLButtonElement>(null)
+  const pendingOrderFocus = useRef(false)
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [visibility, setVisibility] = useState(initialVisibility)
@@ -175,6 +176,14 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   const [batchNotice,setBatchNotice] = useState(false)
   const undoFocus = useRef<HTMLDivElement>(null)
   const {busy,run,notice,clearNotice} = useTask()
+
+  useLayoutEffect(()=>{
+    if (busy || !pendingOrderFocus.current) return
+    pendingOrderFocus.current = false
+    if (ordering) modeHeading.current?.focus()
+    else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
+    else panel.current?.querySelector<HTMLElement>('#inventory-heading')?.focus()
+  },[busy,ordering,panel])
 
   function clearSaved() {
     setSaved(undefined)
@@ -257,12 +266,8 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   }
 
   function toggleOrdering(open: boolean) {
+    pendingOrderFocus.current = true
     setOrdering(open)
-    requestAnimationFrame(()=>{
-      if (open) modeHeading.current?.focus()
-      else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
-      else document.getElementById('inventory-heading')?.focus()
-    })
   }
 
   if (ordering) return <main ref={panel}>

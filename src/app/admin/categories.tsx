@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
 import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
@@ -20,6 +20,16 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const {busy,run,notice,clearNotice} = useTask()
   const current = items.find(item=>item.id===editing)
   const panel = usePanelEntry(current ? ordering ? 'order' : 'editor' : 'list')
+  const pendingFocus = useRef<'heading'|'order-trigger'>(undefined)
+
+  useLayoutEffect(()=>{
+    if (busy || !pendingFocus.current) return
+    const trigger = pendingFocus.current==='order-trigger'
+      ? panel.current?.querySelector<HTMLButtonElement>('#category-order') : undefined
+    pendingFocus.current = undefined
+    if (trigger && !trigger.disabled) trigger.focus()
+    else panel.current?.querySelector<HTMLElement>('#categories-heading')?.focus()
+  },[busy,editing,ordering,panel])
 
   function open(key?: string) {
     clearNotice()
@@ -28,7 +38,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     setOrdering(false)
     setEditing(key)
     setCategoryName(items.find(item=>item.id===key)?.name ?? '')
-    requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
+    pendingFocus.current = 'heading'
   }
 
   if (current) {
@@ -39,12 +49,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
     )
     const finishOrder = ()=>{
+      pendingFocus.current = 'order-trigger'
       setOrdering(false)
-      requestAnimationFrame(()=>{
-        const trigger = document.querySelector<HTMLButtonElement>('#category-order')
-        if (trigger && !trigger.disabled) trigger.focus()
-        else document.getElementById('categories-heading')?.focus()
-      })
     }
 
     if (ordering) return <main ref={panel}>
@@ -75,8 +81,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           <button id="category-order" type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
             clearNotice()
             setNoticeAt('members')
+            pendingFocus.current = 'heading'
             setOrdering(true)
-            requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
           }}><ListOrdered aria-hidden="true"/> Organizar produtos</button>
         </div>
         {candidates.length>0 && <form onSubmit={event=>{
