@@ -56,6 +56,8 @@ test('mantém a navegação do painel utilizável enquanto a seção carrega', a
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.addInitScript(() => Object.defineProperty(document, 'startViewTransition', { value: undefined }))
     await page.goto('/login')
+    await page.getByRole('button', {name:'Mostrar senha', exact:true}).press('Enter')
+    await page.getByRole('button', {name:'Ocultar senha', exact:true}).press('Enter')
     await page.getByLabel('E-mail').fill(email)
     await page.getByLabel('Senha', {exact:true}).fill(password)
     await page.getByRole('button', {name:'Entrar'}).click()
@@ -132,6 +134,10 @@ test('mantém a navegação do painel utilizável enquanto a seção carrega', a
     await info.attach('tempos-de-navegacao', { body: JSON.stringify({coldComAtrasoMs:coldMs, revisitaMs:Number(revisitMs)}), contentType:'application/json' })
 
     await page.goto('/admin/produtos')
+    const hiddenFilter = page.getByRole('button', {name:'Ocultos', exact:true})
+    await hiddenFilter.press('Enter')
+    await expect(hiddenFilter).toHaveAttribute('aria-pressed', 'true')
+    await expect(status).toBeEmpty()
     const releaseInterrupted = await holdCategoryResponse(page)
     try {
       if (narrow) {
