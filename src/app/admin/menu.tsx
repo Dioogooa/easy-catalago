@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Store, Package, Tags, Palette, MessageCircle, ChartNoAxesColumn, UserRound, Settings, Menu as MenuIcon, X } from 'lucide-react'
 import { SectionLinkStatus } from './section-link-status'
 
@@ -31,6 +31,13 @@ export function Menu() {
   const open = menu.path === path && menu.open
   const menuId = useId()
   const toggle = useRef<HTMLButtonElement>(null)
+  const menuNav = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    if (!open && menuNav.current?.contains(document.activeElement) && toggle.current?.getClientRects().length) {
+      toggle.current.focus()
+    }
+  }, [open])
 
   function setOpen(open: boolean) {
     setMenu({ path, open })
@@ -48,14 +55,13 @@ export function Menu() {
       aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(!open)} onKeyDown={closeOnEscape}>
       {open ? <X aria-hidden="true"/> : <MenuIcon aria-hidden="true"/>}
     </button>
-    <nav id={menuId} aria-label="Painel" className="panel-desktop-nav" data-open={open} onKeyDown={closeOnEscape}>
+    <nav ref={menuNav} id={menuId} aria-label="Painel" className="panel-desktop-nav" data-open={open} onKeyDown={closeOnEscape}>
       {links.map(([route,label,Icon])=>{
         const href = '/admin'+route
         const showStatus = changesInventorySection(path, href)
         return <Link key={route} href={href} className={showStatus?'relative':undefined}
           aria-label={showStatus?label:undefined} aria-current={path===href?'page':undefined}
-          onClick={showStatus?undefined:()=>setOpen(false)}
-          onNavigate={showStatus && open?()=>toggle.current?.focus():undefined}>
+          onClick={showStatus?undefined:()=>setOpen(false)}>
           <Icon aria-hidden="true"/>{label}{showStatus && <SectionLinkStatus/>}
         </Link>
       })}
