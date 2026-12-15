@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { useActionState, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ProfileFields } from '../profile-fields'
 import { registerSchema } from '@/lib/validations/auth.schema'
@@ -16,14 +16,15 @@ export default function AccessForm({ register = false }) {
   const router = useRouter()
   const submitting = useRef(false)
   const confirmation = useRef<HTMLHeadingElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const accessFields = useRef<HTMLDivElement>(null)
+  const profileFields = useRef<HTMLFieldSetElement>(null)
+  const previousStep = useRef(false)
   const [values, set] = useState(empty)
   const [visible, show] = useState(false)
   const [second,step] = useState(false)
+  const [profileErrors, setProfileErrors] = useState<RegisterActionState['fieldErrors']>()
   const [local,errors] = useState<RegisterActionState>()
-  function move(next:boolean) {
-    step(next)
-    requestAnimationFrame(() => document.querySelector('h1')?.focus())
-  }
   const [result,action,pending] = useActionState(async (previous:RegisterActionState, form:FormData) => {
     if (previous.status === 'success') return previous
     try {
@@ -34,7 +35,12 @@ export default function AccessForm({ register = false }) {
         }))
         : await enter(false,previous,form)
       errors(undefined)
-      if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) move(false)
+      if (register) {
+        setProfileErrors(Object.fromEntries(
+          Object.entries(response.fieldErrors ?? {}).filter(([name]) => !(name in empty)),
+        ))
+      }
+      if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) step(false)
       if (register && response.status === 'success') {
         if (response.registrationId && response.emailDelivery) {
           try {
@@ -58,6 +64,28 @@ export default function AccessForm({ register = false }) {
   useEffect(() => {
     if (result.status === 'success') confirmation.current?.focus()
   }, [result.status])
+  useLayoutEffect(() => {
+    if (previousStep.current === second) return
+    previousStep.current = second
+    heading.current?.focus()
+
+    const fields = second ? profileFields.current : accessFields.current
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!fields || preference.matches) return
+
+    const animation = fields.animate(
+      [{ transform: second ? 'translateX(6px)' : 'translateX(-6px)' }, { transform: 'translateX(0)' }],
+      { duration: 120, easing: 'ease-out' },
+    )
+    function cancelIfReduced(event: MediaQueryListEvent) {
+      if (event.matches) animation.cancel()
+    }
+    preference.addEventListener('change', cancelIfReduced)
+    return () => {
+      preference.removeEventListener('change', cancelIfReduced)
+      animation.cancel()
+    }
+  }, [second])
   const state = local ?? result
   if (register && result.status === 'success' && result.emailDelivery) {
     const signedIn = result.access === 'signed-in'
@@ -92,7 +120,7 @@ export default function AccessForm({ register = false }) {
   }
   return <div className="sheet">
     {register && <small className="step">Etapa {second ? 2 : 1} de 2 · {second ? 'Titular' : 'Loja e acesso'}</small>}
-    <h1 tabIndex={-1}>{second ? 'Dados privados' : register ? 'Crie sua loja' : 'Entre na sua loja'}</h1>
+    <h1 ref={heading} tabIndex={-1}>{second ? 'Dados privados' : register ? 'Crie sua loja' : 'Entre na sua loja'}</h1>
     <p hidden={second}>{register ? 'Seu cadastro cria uma loja em rascunho.' : 'Use o e-mail e a senha da sua conta de lojista.'}</p>
     <form action={action} onSubmit={e=>{
       if (!register || second) {
@@ -107,9 +135,9 @@ export default function AccessForm({ register = false }) {
         return
       }
       errors({status:'idle',message:''})
-      move(true)
+      step(true)
     }}>
-      <div className="fields" hidden={second}>
+      <div ref={accessFields} className="fields" hidden={second}>
       {register && <>
         <div>{field('storeName','Nome da loja','Ex. Ateliê Aurora','organization')}
           <small>Link sugerido <strong>/{values.storeName ? suggestAddress(values.storeName) : 'sua-loja'}</strong> · Ajustável no painel</small></div>
@@ -123,10 +151,15 @@ export default function AccessForm({ register = false }) {
       {register && <small id="rules">Use 8 a 64 caracteres com maiúscula, minúscula, número e símbolo.</small>}</div>
       {!register && <Link href="/recuperar-senha">Esqueci minha senha</Link>}
       </div>
-      {register && <fieldset hidden={!second} disabled={!second}><ProfileFields errors={state.fieldErrors}/></fieldset>}
+      {register && <fieldset ref={profileFields} hidden={!second} disabled={!second} onChange={event => {
+        const target = event.target
+        if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
+        const name = target.name === 'noNumber' ? 'number' : target.name
+        if (profileErrors?.[name]) setProfileErrors({ ...profileErrors, [name]: undefined })
+      }}><ProfileFields errors={profileErrors}/></fieldset>}
       {state.message && <p role="alert" className="error">{state.message}</p>}
       <button className="primary" disabled={pending}>{pending ? 'Aguarde…' : register ? second ? 'Criar minha loja' : 'Continuar' : 'Entrar'} <span aria-hidden="true">→</span></button>
-      {second && <button type="button" disabled={pending} onClick={()=>move(false)}>← Voltar à loja e acesso</button>}
+      {second && <button type="button" disabled={pending} onClick={()=>step(false)}>← Voltar à loja e acesso</button>}
     </form>
     <p className="switch">{register ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'} <Link href={register ? '/login' : '/cadastro'}>{register ? 'Entrar' : 'Criar minha loja'}</Link></p>
   </div>
