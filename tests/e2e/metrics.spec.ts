@@ -188,7 +188,6 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     const note = 'Azul & branco + café? #2'
     await dialog.getByLabel(/Observação/).fill(note)
     await prisma.product.update({ where: { id: piece.id }, data: { price: 10.5 } })
-    await prisma.storeSettings.update({ where: { storeId: store.id }, data: { whatsappNumber: '5521999999999' } })
     const delayed = '**/' + slug
     let finishCheck!: () => void
     const holdCheck = new Promise<void>(resolve => { finishCheck = resolve })
@@ -209,8 +208,11 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     }
     await expect(dialog.getByText(/A loja atualizou/)).toBeVisible()
     await page.unroute(delayed)
-    await expect(dialog.getByText(/5521999999999/)).toBeVisible()
     await expect(text).toContainText('21,00')
+    expect(await clicks()).toBe(0)
+    await prisma.storeSettings.update({ where: { storeId: store.id }, data: { whatsappNumber: '5521999999999' } })
+    await proceed.click()
+    await expect(dialog.getByText(/5521999999999/)).toBeVisible()
     expect(await clicks()).toBe(0)
     await prisma.product.update({ where: { id: other.id }, data: { status: 'INACTIVE' } })
     await proceed.click()
@@ -220,6 +222,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await context.grantPermissions(['clipboard-read','clipboard-write'])
     await dialog.getByRole('button', { name: 'Copiar mensagem' }).click()
     await expect(dialog.getByText('Mensagem copiada.')).toBeVisible()
+    await expect(dialog.getByText(/A loja atualizou/)).toBeVisible()
     expect(await clicks()).toBe(0)
     const longNote = 'á'.repeat(600)
     await dialog.getByLabel(/Observação/).fill(longNote)
@@ -232,6 +235,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     })
     await dialog.getByRole('button', { name: 'Copiada' }).click()
     await expect(dialog.getByText(/Selecione e copie a mensagem/)).toBeVisible()
+    await expect(dialog.getByText(/A loja atualizou/)).toBeVisible()
     await expect(text).toContainText(longNote)
     expect(await clicks()).toBe(0)
     await page.screenshot({ path: info.outputPath('revisao.png'), scale: 'css' })
@@ -239,6 +243,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     expect(requests).toHaveLength(0)
     await dialog.getByRole('button', { name: 'Abrir conversa para colar' }).click()
     await expect.poll(() => requests.length).toBe(1)
+    await expect(dialog.getByText(/A loja atualizou/)).toHaveCount(0)
     expect(requests[0]!.pathname).toBe('/5521999999999')
     expect(requests[0]!.search).toBe('')
     expect(await clicks()).toBe(1)

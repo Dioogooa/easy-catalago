@@ -67,10 +67,10 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   }, [slug, session])
 
   useEffect(() => {
-    if (notice && !busy && !changed && dialog.current?.open) {
+    if (notice && !busy && dialog.current?.open) {
       dialog.current.scrollTo(0, dialog.current.scrollHeight)
     }
-  }, [notice, busy, changed])
+  }, [notice, busy])
 
   const rows = entries.map(entry => ({ ...entry, piece: pieces.find(p => p.id === entry.id) }))
   const unavailable = rows.some(row => !row.piece)
@@ -143,7 +143,6 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
 
   async function proceed(open: boolean) {
     if (!beginCheck()) return
-    setChanged(false)
     report('Conferindo o pedido…')
     try {
       const selection = entries.map(e => ({ ...e, version: versions[e.id] ?? '' }))
@@ -157,6 +156,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
       } else if (result.status !== 'ok') {
         report('Pedido indisponível. Sua seleção foi mantida. Tente novamente mais tarde.')
       } else if (open) {
+        setChanged(false)
         report('Se a conversa não abrir, copie a mensagem e use o número acima.')
         location.assign(long ? 'https://wa.me/' + contact.whatsappNumber : link)
       } else {
@@ -264,7 +264,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
           </button>
         </>}
       </>}
-      <div className="order-notice" role="status">{changed ? '' : notice}</div>
+      <div className="order-notice" role="status">{notice}</div>
     </dialog>
   </div>
 }
