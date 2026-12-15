@@ -23,6 +23,7 @@ export default function AccessForm({ register = false }) {
   const [values, set] = useState(empty)
   const [visible, show] = useState(false)
   const [second,step] = useState(false)
+  const [profileErrors, setProfileErrors] = useState<RegisterActionState['fieldErrors']>()
   const [local,errors] = useState<RegisterActionState>()
   const [result,action,pending] = useActionState(async (previous:RegisterActionState, form:FormData) => {
     if (previous.status === 'success') return previous
@@ -34,6 +35,11 @@ export default function AccessForm({ register = false }) {
         }))
         : await enter(false,previous,form)
       errors(undefined)
+      if (register) {
+        setProfileErrors(Object.fromEntries(
+          Object.entries(response.fieldErrors ?? {}).filter(([name]) => !(name in empty)),
+        ))
+      }
       if (register && Object.keys(response.fieldErrors ?? {}).some(key => key in empty)) step(false)
       if (register && response.status === 'success') {
         if (response.registrationId && response.emailDelivery) {
@@ -145,7 +151,12 @@ export default function AccessForm({ register = false }) {
       {register && <small id="rules">Use 8 a 64 caracteres com maiúscula, minúscula, número e símbolo.</small>}</div>
       {!register && <Link href="/recuperar-senha">Esqueci minha senha</Link>}
       </div>
-      {register && <fieldset ref={profileFields} hidden={!second} disabled={!second}><ProfileFields errors={state.fieldErrors}/></fieldset>}
+      {register && <fieldset ref={profileFields} hidden={!second} disabled={!second} onChange={event => {
+        const target = event.target
+        if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
+        const name = target.name === 'noNumber' ? 'number' : target.name
+        if (profileErrors?.[name]) setProfileErrors({ ...profileErrors, [name]: undefined })
+      }}><ProfileFields errors={profileErrors}/></fieldset>}
       {state.message && <p role="alert" className="error">{state.message}</p>}
       <button className="primary" disabled={pending}>{pending ? 'Aguarde…' : register ? second ? 'Criar minha loja' : 'Continuar' : 'Entrar'} <span aria-hidden="true">→</span></button>
       {second && <button type="button" disabled={pending} onClick={()=>step(false)}>← Voltar à loja e acesso</button>}
