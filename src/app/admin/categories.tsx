@@ -1,21 +1,35 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
 import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
 import { InventoryOrder } from './inventory-order'
 import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
+import { usePanelEntry } from './panel-entry'
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
+  const [categoryName,setCategoryName] = useState('')
+  const [newCategoryName,setNewCategoryName] = useState('')
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
   const [noticeAt,setNoticeAt] = useState('create')
   const {busy,run,notice,clearNotice} = useTask()
   const current = items.find(item=>item.id===editing)
+  const panel = usePanelEntry(current ? ordering ? 'order' : 'editor' : 'list')
+  const pendingFocus = useRef<'heading'|'order-trigger'>(undefined)
+
+  useLayoutEffect(()=>{
+    if (busy || !pendingFocus.current) return
+    const trigger = pendingFocus.current==='order-trigger'
+      ? panel.current?.querySelector<HTMLButtonElement>('#category-order') : undefined
+    pendingFocus.current = undefined
+    if (trigger && !trigger.disabled) trigger.focus()
+    else panel.current?.querySelector<HTMLElement>('#categories-heading')?.focus()
+  },[busy,editing,ordering,panel])
 
   function open(key?: string) {
     clearNotice()
@@ -23,7 +37,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     setSelectedProduct('')
     setOrdering(false)
     setEditing(key)
-    requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
+    setCategoryName(items.find(item=>item.id===key)?.name ?? '')
+    pendingFocus.current = 'heading'
   }
 
   if (current) {
@@ -34,21 +49,17 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
     )
     const finishOrder = ()=>{
+      pendingFocus.current = 'order-trigger'
       setOrdering(false)
-      requestAnimationFrame(()=>{
-        const trigger = document.querySelector<HTMLButtonElement>('#category-order')
-        if (trigger && !trigger.disabled) trigger.focus()
-        else document.getElementById('categories-heading')?.focus()
-      })
     }
 
-    if (ordering) return <main>
+    if (ordering) return <main ref={panel}>
       <h1 id="categories-heading" tabIndex={-1}>Organizar produtos da categoria</h1>
       <InventoryOrder pieces={members} busy={busy} category notice={notice} cancel={()=>{clearNotice();finishOrder()}}
         save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered,current.id),finishOrder)}/>
     </main>
 
-    return <main>
+    return <main ref={panel}>
       <button type="button" className="category-back" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Voltar para categorias</button>
       <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
       <section>
@@ -58,7 +69,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           setNoticeAt('rename')
           run(()=>renameCategory(current.id,name))
         }}>
-          <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
+          <label>Nome da categoria<input name="name" value={categoryName} required maxLength={120}
+            onChange={event=>setCategoryName(event.currentTarget.value)}/></label>
           <button className="primary" disabled={busy}>Salvar categoria</button>
         </form>
         {noticeAt==='rename' && notice}
@@ -69,8 +81,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           <button id="category-order" type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
             clearNotice()
             setNoticeAt('members')
+            pendingFocus.current = 'heading'
             setOrdering(true)
-            requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
           }}><ListOrdered aria-hidden="true"/> Organizar produtos</button>
         </div>
         {candidates.length>0 && <form onSubmit={event=>{
@@ -138,16 +150,17 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     </main>
   }
 
-  return <main>
+  return <main ref={panel}>
     <h1 id="categories-heading" tabIndex={-1}>Categorias</h1>
     <section aria-label="Criar categoria">
       <form onSubmit={event=>{
         event.preventDefault()
-        const form = event.currentTarget
         setNoticeAt('create')
-        run(()=>category(new FormData(form)),()=>form.reset())
+        const data = new FormData(event.currentTarget)
+        run(()=>category(data),()=>setNewCategoryName(''))
       }}>
-        <label>Nome da categoria<input name="name" required maxLength={120} placeholder="Ex. Acessórios"/></label>
+        <label>Nome da categoria<input name="name" value={newCategoryName} required maxLength={120}
+          placeholder="Ex. Acessórios" onChange={event=>setNewCategoryName(event.currentTarget.value)}/></label>
         <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Criar categoria</button>
       </form>
       {noticeAt==='create' && notice}

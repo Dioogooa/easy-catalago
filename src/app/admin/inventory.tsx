@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -10,6 +10,7 @@ import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { organize, product, reserve, saveProductOrder, updateSelectedProducts, type ProductSave } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
+import { usePanelEntry } from './panel-entry'
 
 type Options = {categories:Category[];contact:Contact}
 type ProductError = Extract<Awaited<ReturnType<typeof product>>, {ok:false}>
@@ -134,6 +135,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   const [ordering,setOrdering] = useState(false)
   const modeHeading = useRef<HTMLHeadingElement>(null)
   const orderTrigger = useRef<HTMLButtonElement>(null)
+  const pendingOrderFocus = useRef(false)
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [visibility, setVisibility] = useState(initialVisibility)
@@ -148,6 +150,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
   })
   const [current,set] = useState<Piece>()
+  const panel = usePanelEntry(ordering ? 'order' : current ? 'editor' : 'list')
   const shouldFocusHeading = useRef(false)
   const focusHeading = useCallback((heading:HTMLHeadingElement|null)=>{
     if (!heading || !shouldFocusHeading.current) return
@@ -156,6 +159,13 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   },[])
   const [saved,setSaved] = useState<ProductSave>()
   const [highlight,setHighlight] = useState<string>()
+  useEffect(()=>{
+    if (!highlight) return
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    const clearHighlight = ()=>setHighlight(undefined)
+    motion.addEventListener('change',clearHighlight)
+    return ()=>motion.removeEventListener('change',clearHighlight)
+  },[highlight])
   const [unrefreshed,setUnrefreshed] = useState<{id:string;pieces:Piece[]}>()
   const staleProduct = unrefreshed?.pieces===pieces ? unrefreshed.id : undefined
   const [refreshing,startRefresh] = useTransition()
@@ -166,6 +176,14 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   const [batchNotice,setBatchNotice] = useState(false)
   const undoFocus = useRef<HTMLDivElement>(null)
   const {busy,run,notice,clearNotice} = useTask()
+
+  useLayoutEffect(()=>{
+    if (busy || !pendingOrderFocus.current) return
+    pendingOrderFocus.current = false
+    if (ordering) modeHeading.current?.focus()
+    else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
+    else panel.current?.querySelector<HTMLElement>('#inventory-heading')?.focus()
+  },[busy,ordering,panel])
 
   function clearSaved() {
     setSaved(undefined)
@@ -248,21 +266,17 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   }
 
   function toggleOrdering(open: boolean) {
+    pendingOrderFocus.current = true
     setOrdering(open)
-    requestAnimationFrame(()=>{
-      if (open) modeHeading.current?.focus()
-      else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
-      else document.getElementById('inventory-heading')?.focus()
-    })
   }
 
-  if (ordering) return <main>
+  if (ordering) return <main ref={panel}>
     <h1 ref={modeHeading} tabIndex={-1}>Organizar vitrine</h1>
     <InventoryOrder pieces={pieces} busy={busy} notice={notice} cancel={()=>{clearNotice();toggleOrdering(false)}}
       save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
   </main>
 
-  return <main>
+  return <main ref={panel}>
     {!current && <div className="heading"><h1 id="inventory-heading" ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
@@ -300,7 +314,8 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
     {current ? <ProductForm initial={current} contact={contact} categories={categories} headingRef={focusHeading} close={result=>{
       setSaved(result)
       if (result?.listNeedsRefresh) setUnrefreshed({id:result.id,pieces})
-      setHighlight(result?.listNeedsRefresh ? undefined : result?.id)
+      setHighlight(result && !result.listNeedsRefresh &&
+        window.matchMedia('(prefers-reduced-motion: no-preference)').matches ? result.id : undefined)
       focus()
     }}/> : <>
     <div className="inventory-controls">
@@ -396,7 +411,9 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
           const edit = ()=>focus(p)
           const editDisabled = busy || staleProduct===p.id
           return <li key={p.id} className="inventory-row" data-selection={!!selection}
-            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? ()=>setHighlight(undefined) : undefined}>
+            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? event=>{
+              if (event.animationName==='product-row-saved') setHighlight(undefined)
+            } : undefined}>
             {selection && <label className="inventory-checkbox">
               <input type="checkbox" checked={selection.has(p.id)} disabled={busy}
                 aria-label={`Selecionar ${name}`} onChange={event=>markProducts([p.id],event.currentTarget.checked)}/>
