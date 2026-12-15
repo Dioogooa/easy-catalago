@@ -10,6 +10,7 @@ import type { Theme, Category, Piece } from '@/lib/catalog'
 import { buildWhatsAppMessage, buildWhatsAppUrl, orderItem, itemLabel, currency, summary } from '@/lib/whatsapp'
 import { Shopfront } from './shopfront'
 import { activity, checkOrder, contactNumber } from './order-actions'
+import { syncDialogInteractivity } from './dialog-motion'
 import './order.css'
 
 type Props = {
@@ -182,7 +183,8 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
       </div>
     </div>}
     </div>
-    <dialog ref={dialog} className="dialog-motion" aria-labelledby="review" onCancel={e => { if (busy) e.preventDefault() }}>
+    <dialog ref={dialog} className="dialog-motion" aria-labelledby="review" onBeforeToggle={syncDialogInteractivity}
+      onCancel={e => { if (busy) e.preventDefault() }}>
       <header><h2 id="review">Revise seu pedido</h2>
         <button disabled={busy} aria-label="Voltar à vitrine" onClick={() => dialog.current?.close()}><X/></button>
       </header>

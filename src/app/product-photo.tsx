@@ -6,6 +6,7 @@ import { Expand, X } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import type { Piece } from '@/lib/catalog'
 import { itemLabel, currency } from '@/lib/whatsapp'
+import { syncDialogInteractivity } from './dialog-motion'
 import './gallery.css'
 
 export function ProductPhoto({ piece, children, onReviewOrder }: {
@@ -33,7 +34,7 @@ export function ProductPhoto({ piece, children, onReviewOrder }: {
       <Image unoptimized alt="" src={piece.image!} width={480} height={480}/>
       <span><Expand size={15}/> {images.length > 1 && images.length}</span>
     </button>
-    <dialog ref={dialog} className="gallery dialog-motion" aria-label={label}>
+    <dialog ref={dialog} className="gallery dialog-motion" aria-label={label} onBeforeToggle={syncDialogInteractivity}>
       <header>
         <button type="button" aria-label="Fechar detalhes" onClick={() => dialog.current?.close()}><X/></button>
       </header>

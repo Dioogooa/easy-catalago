@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react'
+import { syncDialogInteractivity } from '../dialog-motion'
 import './appearance-preview.css'
 
 const previewModes = [
@@ -99,6 +100,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
       </div>
     </section>
     <dialog ref={dialog} className="appearance-preview-dialog dialog-motion" aria-labelledby="expanded-preview-title"
+      onBeforeToggle={syncDialogInteractivity}
       onClose={event=>void finishClosing(event.currentTarget)}>
       <div className="preview-toolbar">
         <h2 id="expanded-preview-title">Prévia da vitrine</h2>
