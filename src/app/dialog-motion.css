@@ -11,6 +11,7 @@
   .dialog-motion:not([open]), .dialog-motion:not([open])::backdrop {
     pointer-events:none;
   }
+  .dialog-motion:not([open]) { interactivity:inert }
   .dialog-motion[open] { opacity:1; transform:none }
   .dialog-motion[open]::backdrop { opacity:1 }
 
