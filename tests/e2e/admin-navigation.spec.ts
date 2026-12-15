@@ -137,7 +137,7 @@ test('mantém a navegação do painel utilizável enquanto a seção carrega', a
     const hiddenFilter = page.getByRole('button', {name:'Ocultos', exact:true})
     await hiddenFilter.press('Enter')
     await expect(hiddenFilter).toHaveAttribute('aria-pressed', 'true')
-    await expect(status).toBeEmpty()
+    await expect(categories.locator('[role="status"]')).toHaveAttribute('data-visible', 'false')
     const releaseInterrupted = await holdCategoryResponse(page)
     try {
       if (narrow) {
