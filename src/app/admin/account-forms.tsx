@@ -50,7 +50,8 @@ const emailMessages = {
   failed:'Não conseguimos enviar o link. Tente novamente em um minuto.',
   wait:'Aguarde um minuto entre envios.',
   invalid:'Atualize o painel e confira o estado da confirmação.',
-  'invalid-input':'Confira a senha atual e use um e-mail disponível.',
+  'invalid-input':'Confira a senha atual e o formato do novo e-mail.',
+  'unavailable-email':'Escolha outro e-mail.',
   'pending-confirmation':'Troca pendente. Abra o link na nova caixa de entrada ou no spam em até 24 horas.',
 }
 
@@ -66,13 +67,18 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
   const [target,setTarget] = useState('')
   const [password,setPassword] = useState('')
   const [profile,save,saving] = useActionState(updateProfile,{status:'idle'})
-  const [emailFeedback,change,sending] = useActionState(async (old:ChangeEmailFeedback,form:FormData) => {
-    const result = await changeEmail(old,form)
+  const [emailState,change,sending] = useActionState<{status:ChangeEmailFeedback},FormData>(async (old,form) => {
+    const result = await changeEmail(old.status,form)
     if (result === 'pending-confirmation') setPassword('')
-    if (result === 'invalid-input') currentPassword.current?.focus()
-    return result
-  },'idle')
+    return {status:result}
+  },{status:'idle'})
+  const emailFeedback = emailState.status
+  const newEmail = useRef<HTMLInputElement>(null)
   const currentPassword = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (emailState.status === 'invalid-input') currentPassword.current?.focus()
+    if (emailState.status === 'unavailable-email') newEmail.current?.focus()
+  }, [emailState])
   const profileForm = useRef<HTMLFormElement>(null)
   useEffect(() => {
     if (profile.status === 'invalid-input') {
@@ -98,13 +104,14 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
       <p>Seu acesso continua em <strong>{email}</strong> até você confirmar o novo e-mail. Depois, entre novamente.</p>
       <form action={change}>
         <div><label htmlFor="email">Novo e-mail</label>
-          <input id="email" type="email" name="email" required value={target} onChange={e=>setTarget(e.target.value)}
-            aria-describedby={emailFeedback === 'invalid-input' ? 'email-feedback' : undefined}/></div>
+          <input ref={newEmail} id="email" type="email" name="email" required value={target} onChange={e=>setTarget(e.target.value)}
+            aria-invalid={emailFeedback === 'unavailable-email'}
+            aria-describedby={emailFeedback === 'unavailable-email' ? 'email-feedback' : undefined}/></div>
         <div><label htmlFor="current">Senha atual</label>
           <input ref={currentPassword} id="current" name="password" type="password" required autoComplete="current-password"
             value={password} onChange={e=>setPassword(e.target.value)}
             aria-describedby={emailFeedback === 'invalid-input' ? 'email-feedback' : undefined}/></div>
-        <p id="email-feedback" role="status" className={emailFeedback === 'failed' || emailFeedback === 'invalid-input' ? 'error' : undefined}>
+        <p id="email-feedback" role="status" className={emailFeedback === 'failed' || emailFeedback === 'invalid-input' || emailFeedback === 'unavailable-email' ? 'error' : undefined}>
           {emailMessages[emailFeedback]}
         </p>
         <button disabled={sending} className="primary">{sending?'Enviando…':'Enviar confirmação ao novo e-mail'}</button>

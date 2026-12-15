@@ -18,7 +18,7 @@ async function current() {
 
 type Delivery = Awaited<ReturnType<typeof issue>>
 export type EmailFeedback = 'idle' | Delivery
-export type ChangeEmailFeedback = Exclude<EmailFeedback,'sent'> | 'pending-confirmation' | 'invalid-input'
+export type ChangeEmailFeedback = Exclude<EmailFeedback,'sent'> | 'pending-confirmation' | 'invalid-input' | 'unavailable-email'
 
 export async function resend(): Promise<EmailFeedback> {
   const user = await current()
@@ -34,7 +34,7 @@ export async function changeEmail(_old:ChangeEmailFeedback,form:FormData): Promi
     return 'invalid-input'
   }
   const target = input.data.email
-  if (await prisma.user.findUnique({where:{email:target},select:{id:true}})) return 'invalid-input'
+  if (await prisma.user.findUnique({where:{email:target},select:{id:true}})) return 'unavailable-email'
   const delivery = await issue(user.id,'CHANGE',target,user.sessionVersion)
   return delivery === 'sent' ? 'pending-confirmation' : delivery
 }
