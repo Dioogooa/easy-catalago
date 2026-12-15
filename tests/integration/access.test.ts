@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { randomUUID } from 'node:crypto'
+import { compare } from 'bcryptjs'
 import { prisma } from '@/lib/db/prisma'
 import { profileSchema } from '@/lib/validations/profile'
 import { issue, consume } from '@/modules/auth/services/links'
@@ -8,10 +9,11 @@ import { registerUserAction } from '@/modules/auth/actions/register.user'
 import { enter, hasRegistrationSession } from '@/app/(auth)/actions'
 import { CredentialsSignin } from 'next-auth'
 import { isRegistrationOwner } from '@/modules/auth/services/registration-session'
-import { updateProfile } from '@/app/admin/account'
+import { changeEmail, updateProfile } from '@/app/admin/account'
+import { confirm, recover } from '@/app/(auth)/links'
 import { profile } from '../profile'
 
-const mocks = vi.hoisted(()=>({ auth:vi.fn(), send:vi.fn(), signIn:vi.fn() }))
+const mocks = vi.hoisted(()=>({ auth:vi.fn(), send:vi.fn(), signIn:vi.fn(), after:vi.fn() }))
 vi.mock('@/auth',()=>({auth:mocks.auth, signIn:mocks.signIn}))
 vi.mock('next-auth',()=>{
   class AuthError extends Error {}
@@ -19,6 +21,7 @@ vi.mock('next-auth',()=>{
   return {AuthError,CredentialsSignin}
 })
 vi.mock('next/cache',()=>({revalidatePath:vi.fn()}))
+vi.mock('next/server',()=>({after:mocks.after}))
 vi.mock('@/modules/auth/services/mail',()=>({sendLink:mocks.send}))
 
 const emails:string[] = []
@@ -54,7 +57,7 @@ it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',asy
   expect(await prisma.store.count({where:{ownerId:id}})).toBe(1)
   const request = ()=>issue(id,'VERIFY',email,0)
   const token = ()=>mocks.send.mock.lastCall![2] as string
-  expect(await consume(token())).toBe(false)
+  expect(await consume(token())).toBeNull()
   expect(await request()).toBe('wait')
   const expire = ()=>prisma.accountLink.updateMany({where:{userId:id},
     data:{createdAt:new Date(0),expiresAt:new Date(1)}})
@@ -62,12 +65,12 @@ it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',asy
   expect((await Promise.all([request(),request()])).sort()).toEqual(['sent','wait'])
   const old = token()
   await expire()
-  expect(await consume(old)).toBe(false)
+  expect(await consume(old)).toBeNull()
   expect(await request()).toBe('sent')
-  expect(await consume(old)).toBe(false)
-  expect(await consume(token(),'Senha@123')).toBe(false)
+  expect(await consume(old)).toBeNull()
+  expect(await consume(token(),'Senha@123')).toBeNull()
   expect((await prisma.accountLink.findFirstOrThrow({where:{userId:id}})).digest).not.toBe(token())
-  expect((await Promise.all([consume(token()),consume(token())])).sort()).toEqual([false,true])
+  expect((await Promise.all([consume(token()),consume(token())])).sort()).toEqual(['VERIFY',null])
 },15000)
 
 it('confirma a loja quando o e-mail foi aceito e o login automático foi recusado', async () => {
@@ -123,7 +126,77 @@ it('ignora ID de outro lojista e protege o conteúdo cifrado',async()=>{
   mocks.auth.mockResolvedValue({user:{id:self.id}})
   a.data.set('userId',other.id)
   a.data.set('city','Recife')
-  await updateProfile({message:''},a.data)
+  a.data.set('cpf','11111111111')
+  expect(await updateProfile({status:'idle'},a.data)).toMatchObject({status:'invalid-input',errors:{cpf:expect.any(Array)}})
+  expect(open((await get(a.email)).profile).city).toBe(profile.city)
+  a.data.set('cpf',profile.cpf)
+  expect(await updateProfile({status:'idle'},a.data)).toEqual({status:'saved'})
   expect(open((await get(a.email)).profile).city).toBe('Recife')
   expect(open((await get(b.email)).profile).city).toBe(profile.city)
+},15000)
+
+it('responde igualmente à recuperação com conta, sem conta e com falha de entrega', async () => {
+  const {email,data} = form()
+  await create(data)
+  mocks.send.mockClear()
+  const unknown = form()
+  const request = async (input:FormData) => {
+    const result = await recover({status:'idle'},input)
+    await mocks.after.mock.lastCall![0]()
+    return result
+  }
+  expect(await request(unknown.data)).toEqual({status:'recovery-requested'})
+  expect(mocks.send).not.toHaveBeenCalled()
+  mocks.send.mockRejectedValueOnce(new Error())
+  expect(await request(data)).toEqual({status:'recovery-requested'})
+  expect(mocks.send).toHaveBeenCalledWith(email,'RESET',expect.any(String))
+  await prisma.accountLink.updateMany({where:{kind:'RESET',target:email},data:{createdAt:new Date(0)}})
+  expect(await request(data)).toEqual({status:'recovery-requested'})
+  expect(mocks.send).toHaveBeenCalledTimes(2)
+},15000)
+
+it('distingue confirmação, falha, espera, expiração e reuso na troca de e-mail', async () => {
+  const {email,data} = form()
+  const target = form()
+  await create(data)
+  const user = await prisma.user.findUniqueOrThrow({where:{email}})
+  mocks.auth.mockResolvedValue({user:{id:user.id}})
+  const token = new FormData()
+  token.set('token',mocks.send.mock.lastCall![2])
+  expect(await confirm(false,token)).toEqual({status:'email-verified'})
+  const request = () => changeEmail('idle',target.data)
+  mocks.send.mockRejectedValueOnce(new Error())
+  expect(await request()).toBe('failed')
+  expect(await request()).toBe('wait')
+  const expire = () => prisma.accountLink.updateMany({where:{userId:user.id,kind:'CHANGE'},
+    data:{createdAt:new Date(0),expiresAt:new Date(1)}})
+  await expire()
+  expect(await request()).toBe('pending-confirmation')
+  token.set('token',mocks.send.mock.lastCall![2])
+  await expire()
+  expect(await confirm(false,token)).toEqual({status:'invalid-link'})
+  expect(await request()).toBe('pending-confirmation')
+  expect(await prisma.user.findUnique({where:{email:target.email}})).toBeNull()
+  token.set('token',mocks.send.mock.lastCall![2])
+  expect(await confirm(false,token)).toEqual({status:'email-changed'})
+  expect(await confirm(false,token)).toEqual({status:'invalid-link'})
+  expect(await prisma.user.findUnique({where:{id:user.id}})).toMatchObject({email:target.email,sessionVersion:1})
+},15000)
+
+it('preserva o link após senha inválida e revoga sessões ao redefinir', async () => {
+  const {email,data} = form()
+  await create(data)
+  const user = await prisma.user.findUniqueOrThrow({where:{email}})
+  expect(await issue(user.id,'RESET',email,user.sessionVersion)).toBe('sent')
+  data.set('token',mocks.send.mock.lastCall![2])
+  data.set('password','curta')
+  expect(await confirm(true,data)).toMatchObject({status:'invalid-input',field:'password'})
+  data.set('password','Segunda@123')
+  expect(await confirm(true,data)).toMatchObject({status:'invalid-input',field:'confirmPassword'})
+  data.set('confirmPassword','Segunda@123')
+  expect(await confirm(true,data)).toEqual({status:'password-reset'})
+  expect(await confirm(true,data)).toEqual({status:'invalid-link'})
+  const updated = await prisma.user.findUniqueOrThrow({where:{id:user.id}})
+  expect(updated.sessionVersion).toBe(user.sessionVersion+1)
+  expect(await compare('Segunda@123',updated.passwordHash!)).toBe(true)
 },15000)

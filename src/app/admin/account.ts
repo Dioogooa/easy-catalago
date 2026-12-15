@@ -16,39 +16,39 @@ async function current() {
   return prisma.user.findUniqueOrThrow({where:{id}})
 }
 
-const messages = {
-  sent:'Confira a caixa de entrada e o spam. O link vale por 24 horas.',
-  failed:'Não conseguimos enviar o link. Tente novamente em um minuto.',
-  wait:'Aguarde um minuto entre envios.',
-  invalid:'Atualize o painel e confira seu e-mail.',
-}
+type Delivery = Awaited<ReturnType<typeof issue>>
+export type EmailFeedback = 'idle' | Delivery
+export type ChangeEmailFeedback = Exclude<EmailFeedback,'sent'> | 'pending-confirmation' | 'invalid-input' | 'unavailable-email'
 
-export async function resend() {
+export async function resend(): Promise<EmailFeedback> {
   const user = await current()
   const result = await issue(user.id,'VERIFY',user.email,user.sessionVersion)
   revalidatePath('/admin')
-  return messages[result]
+  return result
 }
 
-export async function changeEmail(_old:string,form:FormData) {
+export async function changeEmail(_old:ChangeEmailFeedback,form:FormData): Promise<ChangeEmailFeedback> {
   const user = await current()
   const input = loginSchema.safeParse(Object.fromEntries(form))
   if (!input.success || !user.passwordHash || !await compare(input.data.password,user.passwordHash)) {
-    return 'Confira a senha atual e o novo e-mail.'
+    return 'invalid-input'
   }
   const target = input.data.email
-  if (await prisma.user.findUnique({where:{email:target},select:{id:true}})) return 'Escolha outro e-mail.'
-  return messages[await issue(user.id,'CHANGE',target,user.sessionVersion)]
+  if (await prisma.user.findUnique({where:{email:target},select:{id:true}})) return 'unavailable-email'
+  const delivery = await issue(user.id,'CHANGE',target,user.sessionVersion)
+  return delivery === 'sent' ? 'pending-confirmation' : delivery
 }
 
-export type ProfileFeedback = {message:string;errors?:Record<string,string[]|undefined>}
+export type ProfileFeedback =
+  | {status:'idle' | 'saved' | 'failed'; errors?:never}
+  | {status:'invalid-input'; errors:Record<string,string[]|undefined>}
 
 export async function updateProfile(_old:ProfileFeedback,form:FormData):Promise<ProfileFeedback> {
   const user = await current()
   const profile = readProfile(form)
   const name = fullName.safeParse(form.get('name'))
   if (!profile.success || !name.success) return {
-    message:'Confira os campos destacados.',
+    status:'invalid-input',
     errors:{...profile.error?.flatten().fieldErrors,name:name.error?.issues.map(i=>i.message)},
   }
   try {
@@ -58,8 +58,8 @@ export async function updateProfile(_old:ProfileFeedback,form:FormData):Promise<
       data:{name:name.data,profile:{upsert:{create:data,update:data}}},
     })
   } catch {
-    return {message:'Não conseguimos salvar. Tente novamente.'}
+    return {status:'failed'}
   }
   revalidatePath('/admin/perfil')
-  return {message:'Perfil atualizado.'}
+  return {status:'saved'}
 }
