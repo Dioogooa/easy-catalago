@@ -525,7 +525,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
         await page.keyboard.press('Escape')
         await expect(button('Ver prévia')).toBeFocused()
         await page.setViewportSize(viewport)
-        await button('Celular').click()
+        await page.locator('.preview-inline').getByRole('button',{name:'Celular'}).click()
       }
     })
     await page.getByRole('radio',{name:'Lista'}).check()
