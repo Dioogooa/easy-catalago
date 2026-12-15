@@ -1,0 +1,31 @@
+@media (prefers-reduced-motion:no-preference) {
+  .dialog-motion {
+    opacity:0;
+    transform:translateY(8px) scale(.98);
+    transition:opacity 160ms ease-out, transform 160ms ease-out;
+  }
+  .dialog-motion::backdrop {
+    opacity:0;
+    transition:opacity 160ms ease-out;
+  }
+  .dialog-motion:not([open]), .dialog-motion:not([open])::backdrop {
+    pointer-events:none;
+  }
+  .dialog-motion[open] { opacity:1; transform:none }
+  .dialog-motion[open]::backdrop { opacity:1 }
+
+  @starting-style {
+    .dialog-motion[open] { opacity:0; transform:translateY(8px) scale(.98) }
+    .dialog-motion[open]::backdrop { opacity:0 }
+  }
+
+  @supports (overlay:auto) and (transition-behavior:allow-discrete) {
+    .dialog-motion:not([data-handoff]) {
+      transition:opacity 160ms ease-out, transform 160ms ease-out,
+        display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+    .dialog-motion:not([data-handoff])::backdrop {
+      transition:opacity 160ms ease-out, display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+  }
+}

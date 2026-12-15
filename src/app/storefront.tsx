@@ -154,8 +154,11 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     } finally { setBusy(false) }
   }
 
-  function openReview() {
-    dialog.current?.showModal()
+  function openReview(trigger: HTMLButtonElement) {
+    const modal = dialog.current
+    if (!modal || modal.open) return
+    trigger.focus({ preventScroll:true })
+    modal.showModal()
   }
 
   return <div className="orders" style={{ background: theme.backgroundColor }}>
@@ -175,11 +178,11 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
         <button className="clear-cart order-motion" aria-label="Limpar carrinho" disabled={busy} onClick={clearCart}>
           <Trash2 aria-hidden="true"/> Limpar
         </button>
-        <button className="send order-motion" onClick={openReview}><FaWhatsapp/> Ver pedido</button>
+        <button className="send order-motion" onClick={event => openReview(event.currentTarget)}><FaWhatsapp/> Ver pedido</button>
       </div>
     </div>}
     </div>
-    <dialog ref={dialog} aria-labelledby="review" onCancel={e => { if (busy) e.preventDefault() }}>
+    <dialog ref={dialog} className="dialog-motion" aria-labelledby="review" onCancel={e => { if (busy) e.preventDefault() }}>
       <header><h2 id="review">Revise seu pedido</h2>
         <button disabled={busy} aria-label="Voltar à vitrine" onClick={() => dialog.current?.close()}><X/></button>
       </header>

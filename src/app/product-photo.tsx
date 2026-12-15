@@ -11,21 +11,26 @@ import './gallery.css'
 export function ProductPhoto({ piece, children, onReviewOrder }: {
   piece: Piece
   children?: React.ReactNode
-  onReviewOrder?: () => void
+  onReviewOrder?: (trigger: HTMLButtonElement) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const [photo, select] = useState<string>()
   const images = [piece.image!, ...piece.gallery ?? []]
   const label = itemLabel(piece)
   return <>
-    <button className="cover" aria-label={'Ver detalhes de ' + label} type="button" onClick={() => {
+    <button ref={trigger} className="cover" aria-label={'Ver detalhes de ' + label} type="button" onClick={event => {
+      const modal = dialog.current
+      if (!modal || modal.open) return
       select(piece.image!)
-      dialog.current?.showModal()
+      delete modal.dataset.handoff
+      event.currentTarget.focus({ preventScroll:true })
+      modal.showModal()
     }}>
       <Image unoptimized alt="" src={piece.image!} width={480} height={480}/>
       <span><Expand size={15}/> {images.length > 1 && images.length}</span>
     </button>
-    <dialog ref={dialog} className="gallery" aria-label={label} onClose={() => select(undefined)}>
+    <dialog ref={dialog} className="gallery dialog-motion" aria-label={label}>
       <header>
         <button type="button" aria-label="Fechar detalhes" onClick={() => dialog.current?.close()}><X/></button>
       </header>
@@ -45,8 +50,11 @@ export function ProductPhoto({ piece, children, onReviewOrder }: {
         </div>
         {onReviewOrder && <div className="gallery-actions">
           <button className="send order-motion" type="button" onClick={() => {
-            dialog.current?.close()
-            onReviewOrder()
+            const modal = dialog.current
+            if (!modal?.open || !trigger.current) return
+            modal.dataset.handoff = ''
+            modal.close()
+            onReviewOrder(trigger.current)
           }}><FaWhatsapp aria-hidden="true"/> Ver pedido</button>
         </div>}
       </div>}
