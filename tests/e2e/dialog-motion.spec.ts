@@ -42,6 +42,7 @@ test('interromper a entrada e passar da galeria para o pedido mantendo o foco', 
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(initialScroll)
     await trigger.press('Enter')
     await expect(gallery.getByRole('button', { name: 'Fechar detalhes' })).toBeFocused()
+    await expect(gallery).toHaveCSS('opacity', '1')
     const scrollGallery = (await page.viewportSize()!.width) <= 620 ? gallery : gallery.locator('.gallery-details')
     expect(await scrollGallery.evaluate(el => {
       el.scrollTop = 120
@@ -54,6 +55,9 @@ test('interromper a entrada e passar da galeria para o pedido mantendo o foco', 
       const { left, top, width, height } = button.getBoundingClientRect()
       return button.contains(document.elementFromPoint(left + width / 2, top + height / 2))
     })).toBe(true)
+    if (!await gallery.evaluate(() => CSS.supports('overlay', 'auto'))) {
+      await expect(gallery).toHaveCSS('display', 'none')
+    }
 
     await trigger.click()
     await expect.poll(() => scrollGallery.evaluate(el => el.scrollTop)).toBe(0)

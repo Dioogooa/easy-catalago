@@ -519,6 +519,12 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
         await expect(expandedPreview.getByRole('button',{name:'Voltar à edição'})).toBeFocused()
         await page.keyboard.press('Escape')
         await expect(expand).toBeFocused()
+        const viewport = page.viewportSize()!
+        await expand.press('Enter')
+        await page.setViewportSize({ width:390, height:viewport.height })
+        await page.keyboard.press('Escape')
+        await expect(button('Ver prévia')).toBeFocused()
+        await page.setViewportSize(viewport)
         await button('Celular').click()
       }
     })
