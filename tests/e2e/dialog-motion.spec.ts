@@ -88,8 +88,16 @@ test('interromper galeria, pedido e prévia mantendo o foco', async ({ page }) =
 
     await page.emulateMedia({ reducedMotion:'no-preference' })
     await page.goto('/login')
+    const passwordInput = page.getByLabel('Senha', { exact:true })
+    await expect(async () => {
+      if (await passwordInput.getAttribute('type') === 'password') {
+        await page.getByRole('button', { name:'Mostrar senha' }).click()
+      }
+      await expect(passwordInput).toHaveAttribute('type', 'text', { timeout:1000 })
+    }).toPass()
     await page.getByLabel('E-mail').fill(owner.email)
-    await page.getByLabel('Senha', { exact:true }).fill(password)
+    await passwordInput.fill(password)
+    await page.getByRole('button', { name:'Ocultar senha' }).click()
     await page.getByRole('button', { name:'Entrar' }).click()
     await expect(page).toHaveURL(/\/admin$/)
     await page.goto('/admin/aparencia')
