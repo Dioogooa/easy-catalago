@@ -32,6 +32,8 @@ function loadCart(key: string) {
 }
 
 const subscribe = () => () => {}
+type ContactOrigin = 'header' | 'floating'
+
 export function Storefront(props: Props) {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
   if (!hydrated) return <div><Shopfront {...props} {...props.initial}/></div>
@@ -46,8 +48,12 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   const [observation, comment] = useState('')
   const [changed, setChanged] = useState(false)
   const [notice, report] = useState('')
+  const [contactNotice, reportContact] = useState<{ origin: ContactOrigin; text: string }>()
+  const [announcement, announce] = useState('')
+  const cartEdited = useRef(false)
   const [copied, markCopied] = useState(false)
   const [busy, setBusy] = useState(false)
+  const checking = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const { contact, pieces, versions } = snapshot
 
@@ -70,6 +76,14 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
   const unavailable = rows.some(row => !row.piece)
   const lines = rows.flatMap(({ piece, quantity }) => piece ? [orderItem(piece, quantity)] : [])
   const units = rows.reduce((sum, row) => sum + row.quantity, 0)
+  const count = units === 1 ? '1 item' : units + ' itens'
+  useEffect(() => {
+    if (!cartEdited.current) return
+    const timer = window.setTimeout(() => {
+      announce(units ? count + ' no pedido.' : 'Pedido vazio.')
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [count, units])
   const message = buildWhatsAppMessage({
     phoneNumber: contact.whatsappNumber, greeting: contact.whatsappGreeting,
     closing: contact.whatsappClosing, items: lines, observation,
@@ -83,26 +97,31 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
       void activity(slug, session, item.id).catch(() => {})
     }
     const entry = { id: item.id, reference: item.reference, quantity }
+    cartEdited.current = true
     setEntries(!quantity ? entries.filter(e => e.id !== item.id) :
       previous ? entries.map(e => e.id === item.id ? entry : e) : [...entries, entry])
     report('')
     markCopied(false)
   }
 
-  function counter(piece: Piece) {
+  function counter(piece: Piece, inGallery = false) {
     const quantity = entries.find(e => e.id === piece.id)?.quantity ?? 0
     const label = itemLabel(piece)
-    if (!quantity) return <button className="add" disabled={entries.length >= 200}
-      aria-label={'Adicionar ' + label} onClick={() => update(piece, 1)}><Plus/> Adicionar</button>
-    return <div className="stepper">
-      <button disabled={busy} aria-label={'Diminuir ' + label} onClick={() => update(piece, quantity-1)}><Minus/></button>
-      <output>{quantity}</output>
-      <button disabled={busy || quantity >= 999} aria-label={'Adicionar ' + label}
-        onClick={() => update(piece, quantity+1)}><Plus/></button>
-    </div>
+    return <>
+      {inGallery && <div className="order-announcement" role="status" aria-atomic="true">{announcement}</div>}
+      {!quantity ? <button className="add" disabled={busy || entries.length >= 200}
+        aria-label={'Adicionar ' + label} onClick={() => update(piece, 1)}><Plus/> Adicionar</button>
+      : <div className="stepper">
+        <button disabled={busy} aria-label={'Diminuir ' + label} onClick={() => update(piece, quantity-1)}><Minus/></button>
+        <span>{quantity}</span>
+        <button disabled={busy || quantity >= 999} aria-label={'Adicionar ' + label}
+          onClick={() => update(piece, quantity+1)}><Plus/></button>
+      </div>}
+    </>
   }
 
   function clearCart() {
+    cartEdited.current = true
     setEntries([])
     comment('')
     report('')
@@ -110,9 +129,21 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     markCopied(false)
   }
 
-  async function proceed(open: boolean) {
-    setChanged(false)
+  function beginCheck() {
+    if (checking.current) return false
+    checking.current = true
     setBusy(true)
+    return true
+  }
+
+  function endCheck() {
+    checking.current = false
+    setBusy(false)
+  }
+
+  async function proceed(open: boolean) {
+    if (!beginCheck()) return
+    setChanged(false)
     report('Conferindo o pedido…')
     try {
       const selection = entries.map(e => ({ ...e, version: versions[e.id] ?? '' }))
@@ -122,7 +153,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
         dialog.current?.scrollTo(0, 0)
         refresh(result.snapshot)
         markCopied(false)
-        report('A loja atualizou o pedido. Confira as peças, os preços e o número antes de continuar.')
+        report('')
       } else if (result.status !== 'ok') {
         report('Pedido indisponível. Sua seleção foi mantida. Tente novamente mais tarde.')
       } else if (open) {
@@ -134,25 +165,27 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
           markCopied(true)
           report('Mensagem copiada.')
         } catch {
+          markCopied(false)
           report('Selecione e copie a mensagem acima. Depois cole na conversa.')
         }
       }
     } catch {
       report('Confira sua conexão e tente novamente.')
     } finally {
-      setBusy(false)
+      endCheck()
     }
   }
 
-  async function openContact() {
-    setBusy(true)
+  async function openContact(origin: ContactOrigin) {
+    if (!beginCheck()) return
+    reportContact(undefined)
     try {
       const number = await contactNumber(slug)
       if (number === contact.whatsappNumber) location.assign('https://wa.me/'+number)
-      else alert('Contato alterado ou indisponível. Atualize a vitrine.')
+      else reportContact({ origin, text: 'Contato alterado ou indisponível. Atualize a vitrine.' })
     } catch {
-      alert('Confira a conexão e tente novamente.')
-    } finally { setBusy(false) }
+      reportContact({ origin, text: 'Confira a conexão e tente novamente.' })
+    } finally { endCheck() }
   }
 
   function openReview(trigger: HTMLButtonElement) {
@@ -162,18 +195,28 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     modal.showModal()
   }
 
+  function contactStatus(origin: ContactOrigin) {
+    return <div className="contact-notice" role="status" aria-atomic="true">
+      {contactNotice?.origin === origin ? contactNotice.text : ''}
+    </div>
+  }
+
   return <div className="orders" style={{ background: theme.backgroundColor }}>
+    <div className="order-announcement" role="status" aria-atomic="true">{announcement}</div>
     <Shopfront name={name} theme={theme} pieces={pieces} categories={categories}
       contact={contact} controls={counter} onReviewOrder={units > 0 ? openReview : undefined} contactAction={
-        <button className="contact-button order-motion" disabled={busy} onClick={openContact}>
+        <div className="contact-action"><button className="contact-button order-motion" disabled={busy} onClick={() => openContact('header')}>
           <FaWhatsapp aria-hidden="true"/> Falar com a loja
-        </button>
+        </button>{contactStatus('header')}</div>
       }/>
     <div className="order-actions">
-      {units === 0 && <button className="chat order-motion" aria-label="Falar com a loja no WhatsApp" disabled={busy}
-        onClick={openContact}><FaWhatsapp aria-hidden="true"/></button>}
+      {units === 0 && <div className="floating-contact">
+        <button className="chat order-motion" aria-label="Falar com a loja no WhatsApp" disabled={busy}
+          onClick={() => openContact('floating')}><FaWhatsapp aria-hidden="true"/></button>
+        {contactStatus('floating')}
+      </div>}
     {units > 0 && <div className="order-bar">
-      <div><b><ShoppingBag/> {units} {units === 1 ? 'item' : 'itens'}</b>
+      <div><b><ShoppingBag aria-hidden="true"/> {count}</b>
         <small>{unavailable ? 'Revise a seleção' : summary(lines)}</small></div>
       <div className="order-buttons">
         <button className="clear-cart order-motion" aria-label="Limpar carrinho" disabled={busy} onClick={clearCart}>
@@ -184,11 +227,13 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
     </div>}
     </div>
     <dialog ref={dialog} className="dialog-motion" aria-labelledby="review" onBeforeToggle={syncDialogInteractivity}
-      onCancel={e => { if (busy) e.preventDefault() }}>
+      onCancel={e => { if (checking.current) e.preventDefault() }}>
       <header><h2 id="review">Revise seu pedido</h2>
         <button disabled={busy} aria-label="Voltar à vitrine" onClick={() => dialog.current?.close()}><X/></button>
       </header>
-      {changed && <div role="status">{notice}</div>}
+      <div className="order-announcement" role="status" aria-atomic="true">{announcement}</div>
+      <div className="order-notice" role="status">{changed ?
+        'A loja atualizou o pedido. Confira as peças, os preços e o número antes de continuar.' : ''}</div>
       {!entries.length ? <p>Seu pedido está vazio. Volte à vitrine para escolher uma peça.</p> : <>
         <p>{name} · +{contact.whatsappNumber}</p>
         {rows.map(row => <div className="order-row" key={row.id}>
@@ -204,6 +249,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
           <textarea maxLength={600} disabled={busy} value={observation} onChange={e => {
             comment(e.target.value)
             markCopied(false)
+            report('')
           }}/>
         </label>
         {!unavailable && <>
@@ -218,7 +264,7 @@ function Order({ storeId, slug, initial, theme, categories, name }: Props) {
           </button>
         </>}
       </>}
-      {!changed && <div role="status">{notice}</div>}
+      <div className="order-notice" role="status">{changed ? '' : notice}</div>
     </dialog>
   </div>
 }
