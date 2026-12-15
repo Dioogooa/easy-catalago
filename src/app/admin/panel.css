@@ -577,6 +577,10 @@
 .product-save-indicator { display:none }
 
 @media(prefers-reduced-motion:no-preference) {
+  [data-panel-entry=list] { animation:panel-list-in 140ms ease-out }
+  [data-panel-entry=editor] { animation:panel-editor-in 140ms ease-out }
+  @keyframes panel-list-in { from { opacity:.88 } }
+  @keyframes panel-editor-in { from { opacity:.88 } }
   .product-save-check { animation:product-check-in 160ms cubic-bezier(.22,1,.36,1) }
   @keyframes product-check-in {
     from { opacity:.4; transform:scale(.94) }

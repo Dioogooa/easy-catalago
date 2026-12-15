@@ -148,6 +148,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
   })
   const [current,set] = useState<Piece>()
+  const [returningToList,setReturningToList] = useState(false)
   const shouldFocusHeading = useRef(false)
   const focusHeading = useCallback((heading:HTMLHeadingElement|null)=>{
     if (!heading || !shouldFocusHeading.current) return
@@ -204,6 +205,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
       clearNotice()
     }
     shouldFocusHeading.current = true
+    if (!piece) setReturningToList(true)
     set(piece)
   }
   const selectedIds = selection ? [...selection] : []
@@ -249,6 +251,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
 
   function toggleOrdering(open: boolean) {
     setOrdering(open)
+    if (!open) setReturningToList(true)
     requestAnimationFrame(()=>{
       if (open) modeHeading.current?.focus()
       else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
@@ -262,7 +265,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
       save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
   </main>
 
-  return <main>
+  return <main data-panel-entry={current ? 'editor' : returningToList ? 'list' : undefined}>
     {!current && <div className="heading"><h1 id="inventory-heading" ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
@@ -300,7 +303,8 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
     {current ? <ProductForm initial={current} contact={contact} categories={categories} headingRef={focusHeading} close={result=>{
       setSaved(result)
       if (result?.listNeedsRefresh) setUnrefreshed({id:result.id,pieces})
-      setHighlight(result?.listNeedsRefresh ? undefined : result?.id)
+      setHighlight(result && !result.listNeedsRefresh &&
+        window.matchMedia('(prefers-reduced-motion: no-preference)').matches ? result.id : undefined)
       focus()
     }}/> : <>
     <div className="inventory-controls">
@@ -396,7 +400,9 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
           const edit = ()=>focus(p)
           const editDisabled = busy || staleProduct===p.id
           return <li key={p.id} className="inventory-row" data-selection={!!selection}
-            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? ()=>setHighlight(undefined) : undefined}>
+            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? event=>{
+              if (event.animationName==='product-row-saved') setHighlight(undefined)
+            } : undefined}>
             {selection && <label className="inventory-checkbox">
               <input type="checkbox" checked={selection.has(p.id)} disabled={busy}
                 aria-label={`Selecionar ${name}`} onChange={event=>markProducts([p.id],event.currentTarget.checked)}/>

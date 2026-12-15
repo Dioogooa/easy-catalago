@@ -10,6 +10,9 @@ import { category, organize, renameCategory, saveProductOrder, updateSelectedPro
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
+  const [returningToList,setReturningToList] = useState(false)
+  const [categoryName,setCategoryName] = useState('')
+  const [newCategoryName,setNewCategoryName] = useState('')
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
@@ -23,6 +26,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     setSelectedProduct('')
     setOrdering(false)
     setEditing(key)
+    setCategoryName(items.find(item=>item.id===key)?.name ?? '')
+    if (!key) setReturningToList(true)
     requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
   }
 
@@ -48,7 +53,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered,current.id),finishOrder)}/>
     </main>
 
-    return <main>
+    return <main data-panel-entry="editor">
       <button type="button" className="category-back" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Voltar para categorias</button>
       <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
       <section>
@@ -58,7 +63,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           setNoticeAt('rename')
           run(()=>renameCategory(current.id,name))
         }}>
-          <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
+          <label>Nome da categoria<input name="name" value={categoryName} required maxLength={120}
+            onChange={event=>setCategoryName(event.currentTarget.value)}/></label>
           <button className="primary" disabled={busy}>Salvar categoria</button>
         </form>
         {noticeAt==='rename' && notice}
@@ -138,16 +144,17 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     </main>
   }
 
-  return <main>
+  return <main data-panel-entry={returningToList ? 'list' : undefined}>
     <h1 id="categories-heading" tabIndex={-1}>Categorias</h1>
     <section aria-label="Criar categoria">
       <form onSubmit={event=>{
         event.preventDefault()
-        const form = event.currentTarget
         setNoticeAt('create')
-        run(()=>category(new FormData(form)),()=>form.reset())
+        const data = new FormData(event.currentTarget)
+        run(()=>category(data),()=>setNewCategoryName(''))
       }}>
-        <label>Nome da categoria<input name="name" required maxLength={120} placeholder="Ex. Acessórios"/></label>
+        <label>Nome da categoria<input name="name" value={newCategoryName} required maxLength={120}
+          placeholder="Ex. Acessórios" onChange={event=>setNewCategoryName(event.currentTarget.value)}/></label>
         <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Criar categoria</button>
       </form>
       {noticeAt==='create' && notice}
