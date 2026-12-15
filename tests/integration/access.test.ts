@@ -54,7 +54,7 @@ it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',asy
   expect(await prisma.store.count({where:{ownerId:id}})).toBe(1)
   const request = ()=>issue(id,'VERIFY',email,0)
   const token = ()=>mocks.send.mock.lastCall![2] as string
-  expect(await consume(token())).toBe(false)
+  expect(await consume(token())).toBeNull()
   expect(await request()).toBe('wait')
   const expire = ()=>prisma.accountLink.updateMany({where:{userId:id},
     data:{createdAt:new Date(0),expiresAt:new Date(1)}})
@@ -62,12 +62,12 @@ it('recupera falha sem duplicar loja e limita reenvio e consumo concorrente',asy
   expect((await Promise.all([request(),request()])).sort()).toEqual(['sent','wait'])
   const old = token()
   await expire()
-  expect(await consume(old)).toBe(false)
+  expect(await consume(old)).toBeNull()
   expect(await request()).toBe('sent')
-  expect(await consume(old)).toBe(false)
-  expect(await consume(token(),'Senha@123')).toBe(false)
+  expect(await consume(old)).toBeNull()
+  expect(await consume(token(),'Senha@123')).toBeNull()
   expect((await prisma.accountLink.findFirstOrThrow({where:{userId:id}})).digest).not.toBe(token())
-  expect((await Promise.all([consume(token()),consume(token())])).sort()).toEqual([false,true])
+  expect((await Promise.all([consume(token()),consume(token())])).sort()).toEqual(['VERIFY',null])
 },15000)
 
 it('confirma a loja quando o e-mail foi aceito e o login automático foi recusado', async () => {
@@ -123,7 +123,7 @@ it('ignora ID de outro lojista e protege o conteúdo cifrado',async()=>{
   mocks.auth.mockResolvedValue({user:{id:self.id}})
   a.data.set('userId',other.id)
   a.data.set('city','Recife')
-  await updateProfile({message:''},a.data)
+  await updateProfile({status:'idle'},a.data)
   expect(open((await get(a.email)).profile).city).toBe('Recife')
   expect(open((await get(b.email)).profile).city).toBe(profile.city)
 },15000)

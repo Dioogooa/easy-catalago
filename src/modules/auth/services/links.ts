@@ -41,18 +41,18 @@ export async function issue(userId: string, kind: LinkKind, target: string, vers
   }
 }
 
-export async function consume(token: string, password?: string) {
-  if (!/^[a-f0-9]{64}$/.test(token)) return false
+export async function consume(token: string, password?: string): Promise<LinkKind | null> {
+  if (!/^[a-f0-9]{64}$/.test(token)) return null
   const where = {digest:digestOf(token)}
   try {
     const link = await prisma.accountLink.findUnique({where})
-    if (!link || link.expiresAt <= new Date() || (link.kind === 'RESET') !== !!password) return false
+    if (!link || link.expiresAt <= new Date() || (link.kind === 'RESET') !== !!password) return null
     const passwordHash = password ? await hash(password,12) : undefined
     return await prisma.$transaction(async tx => {
       const user = await lock(tx,link.userId)
-      if (link.kind !== 'CHANGE' && user.email !== link.target) return false
+      if (link.kind !== 'CHANGE' && user.email !== link.target) return null
       const removed = await tx.accountLink.deleteMany({where:{...where,expiresAt:{gt:new Date()}}})
-      if (!removed.count) return false
+      if (!removed.count) return null
       const revoke = link.kind !== 'VERIFY'
       if (revoke) await tx.accountLink.deleteMany({where:{userId:user.id}})
       await tx.user.update({
@@ -62,9 +62,9 @@ export async function consume(token: string, password?: string) {
           ...(revoke ? {sessionVersion:{increment:1}} : {}),
         },
       })
-      return true
+      return link.kind
     })
   } catch {
-    return false
+    return null
   }
 }

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { ProfileFields } from '../profile-fields'
 import type { Profile } from '@/lib/validations/profile'
-import { resend, updateProfile, changeEmail } from './account'
+import { resend, updateProfile, changeEmail, type ChangeEmailFeedback, type EmailFeedback } from './account'
 import { claimRegistrationFeedback, registrationEmailMessage } from '../registration-feedback'
 
 export function RegistrationConfirmation({id}:{id?:string}) {
@@ -34,21 +34,38 @@ export function RegistrationConfirmation({id}:{id?:string}) {
 }
 
 export function Verification({active}:{active:boolean}) {
-  const [message,action,pending] = useActionState(resend,'')
+  const [delivery,action,pending] = useActionState(resend,'idle' as EmailFeedback)
   return <section>
     <h2>Confirme seu e-mail</h2>
     <p>Você pode preparar o rascunho enquanto aguarda.</p>
-    <p role="status">{message || (active ? 'Confira o link na caixa de entrada ou no spam.' :
+    <p role="status">{emailMessages[delivery] || (active ? 'Confira o link na caixa de entrada ou no spam.' :
       'Nenhum link ativo. Se o envio falhou ou o link venceu, peça outro.')}</p>
     <form action={action}><button disabled={pending} className="text-button">{pending?'Enviando…':'Reenviar confirmação'}</button></form>
   </section>
 }
 
+const emailMessages = {
+  idle:'',
+  sent:'Confira a caixa de entrada e o spam. O link vale por 24 horas.',
+  failed:'Não conseguimos enviar o link. Tente novamente em um minuto.',
+  wait:'Aguarde um minuto entre envios.',
+  invalid:'Atualize o painel e confira o estado da confirmação.',
+  'invalid-input':'Confira a senha atual e use um e-mail disponível.',
+  'pending-confirmation':'Troca pendente. Abra o link na nova caixa de entrada ou no spam em até 24 horas.',
+}
+
+const profileMessages = {
+  idle:'',
+  saved:'Perfil atualizado.',
+  failed:'Não conseguimos salvar. Tente novamente.',
+  'invalid-input':'Confira os campos destacados.',
+}
+
 export function AccountForms({initial,name,email}:{initial:Profile;name:string;email:string}) {
   const [owner,setOwner] = useState(name)
   const [target,setTarget] = useState('')
-  const [profile,save,saving] = useActionState(updateProfile,{message:''})
-  const [message,change,sending] = useActionState(changeEmail,'')
+  const [profile,save,saving] = useActionState(updateProfile,{status:'idle'})
+  const [emailFeedback,change,sending] = useActionState(changeEmail,'idle' as ChangeEmailFeedback)
   return <>
     <section><h2>Dados do titular</h2>
       <form action={save}>
@@ -57,7 +74,9 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
             onChange={e=>setOwner(e.target.value)} aria-invalid={!!profile.errors?.name}/>
           {profile.errors?.name && <small className="error">{profile.errors.name[0]}</small>}</div>
         <ProfileFields initial={initial} errors={profile.errors}/>
-        <p role="status">{profile.message}</p>
+        <p role="status" className={profile.status === 'failed' || profile.status === 'invalid-input' ? 'error' : undefined}>
+          {profileMessages[profile.status]}
+        </p>
         <button disabled={saving} className="primary">{saving?'Salvando…':'Salvar perfil'}</button>
       </form>
     </section>
@@ -68,7 +87,9 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
           <input id="email" type="email" name="email" required value={target} onChange={e=>setTarget(e.target.value)}/></div>
         <div><label htmlFor="current">Senha atual</label>
           <input id="current" name="password" type="password" required autoComplete="current-password"/></div>
-        <p role="status">{message}</p>
+        <p role="status" className={emailFeedback === 'failed' || emailFeedback === 'invalid-input' ? 'error' : undefined}>
+          {emailMessages[emailFeedback]}
+        </p>
         <button disabled={sending} className="primary">{sending?'Enviando…':'Enviar confirmação ao novo e-mail'}</button>
       </form>
     </section>
