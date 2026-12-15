@@ -68,7 +68,7 @@ pilot('troca de modo com teclado e realça uma vez em uma lista longa', async ({
   await expect(list.getByRole('listitem')).toHaveCount(1)
   await row.press('Enter')
   await expect(editorHeading).toBeFocused()
-  await expect(page.locator('.panel main')).toHaveCSS('animation-name','panel-editor-in')
+  await expect(animations).toContainText('panel-editor-in')
   await page.screenshot({path:info.outputPath('entrada-editor.png'),scale:'css'})
   await page.getByLabel('Descrição',{exact:true}).fill('Descrição revisada')
   await page.getByRole('button',{name:'Salvar produto'}).press('Enter')
@@ -92,6 +92,8 @@ pilot('troca de modo com teclado e realça uma vez em uma lista longa', async ({
   await expect(page.getByLabel('Descrição',{exact:true})).toHaveValue('Descrição revisada')
   await back.press('Enter')
   await expect(listHeading).toBeFocused()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await expect(page.locator('.panel main')).toHaveCSS('animation-name','none')
   await expect(animations).toHaveText(animationLog!)
 })
 

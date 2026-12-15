@@ -7,10 +7,10 @@ import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
 import { InventoryOrder } from './inventory-order'
 import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
+import { usePanelEntry } from './panel-entry'
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
-  const [returningToList,setReturningToList] = useState(false)
   const [categoryName,setCategoryName] = useState('')
   const [newCategoryName,setNewCategoryName] = useState('')
   const [productQuery,setProductQuery] = useState('')
@@ -19,6 +19,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const [noticeAt,setNoticeAt] = useState('create')
   const {busy,run,notice,clearNotice} = useTask()
   const current = items.find(item=>item.id===editing)
+  const panel = usePanelEntry(current ? ordering ? 'order' : 'editor' : 'list')
 
   function open(key?: string) {
     clearNotice()
@@ -27,7 +28,6 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     setOrdering(false)
     setEditing(key)
     setCategoryName(items.find(item=>item.id===key)?.name ?? '')
-    if (!key) setReturningToList(true)
     requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
   }
 
@@ -47,13 +47,13 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       })
     }
 
-    if (ordering) return <main>
+    if (ordering) return <main ref={panel}>
       <h1 id="categories-heading" tabIndex={-1}>Organizar produtos da categoria</h1>
       <InventoryOrder pieces={members} busy={busy} category notice={notice} cancel={()=>{clearNotice();finishOrder()}}
         save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered,current.id),finishOrder)}/>
     </main>
 
-    return <main data-panel-entry="editor">
+    return <main ref={panel}>
       <button type="button" className="category-back" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Voltar para categorias</button>
       <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
       <section>
@@ -144,7 +144,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     </main>
   }
 
-  return <main data-panel-entry={returningToList ? 'list' : undefined}>
+  return <main ref={panel}>
     <h1 id="categories-heading" tabIndex={-1}>Categorias</h1>
     <section aria-label="Criar categoria">
       <form onSubmit={event=>{

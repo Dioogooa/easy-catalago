@@ -10,6 +10,7 @@ import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { organize, product, reserve, saveProductOrder, updateSelectedProducts, type ProductSave } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
+import { usePanelEntry } from './panel-entry'
 
 type Options = {categories:Category[];contact:Contact}
 type ProductError = Extract<Awaited<ReturnType<typeof product>>, {ok:false}>
@@ -148,7 +149,7 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
   })
   const [current,set] = useState<Piece>()
-  const [returningToList,setReturningToList] = useState(false)
+  const panel = usePanelEntry(ordering ? 'order' : current ? 'editor' : 'list')
   const shouldFocusHeading = useRef(false)
   const focusHeading = useCallback((heading:HTMLHeadingElement|null)=>{
     if (!heading || !shouldFocusHeading.current) return
@@ -205,7 +206,6 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
       clearNotice()
     }
     shouldFocusHeading.current = true
-    if (!piece) setReturningToList(true)
     set(piece)
   }
   const selectedIds = selection ? [...selection] : []
@@ -251,7 +251,6 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
 
   function toggleOrdering(open: boolean) {
     setOrdering(open)
-    if (!open) setReturningToList(true)
     requestAnimationFrame(()=>{
       if (open) modeHeading.current?.focus()
       else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
@@ -259,13 +258,13 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
     })
   }
 
-  if (ordering) return <main>
+  if (ordering) return <main ref={panel}>
     <h1 ref={modeHeading} tabIndex={-1}>Organizar vitrine</h1>
     <InventoryOrder pieces={pieces} busy={busy} notice={notice} cancel={()=>{clearNotice();toggleOrdering(false)}}
       save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
   </main>
 
-  return <main data-panel-entry={current ? 'editor' : returningToList ? 'list' : undefined}>
+  return <main ref={panel}>
     {!current && <div className="heading"><h1 id="inventory-heading" ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
