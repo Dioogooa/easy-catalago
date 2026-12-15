@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { ProfileFields } from '../profile-fields'
 import type { Profile } from '@/lib/validations/profile'
 import { resend, updateProfile, changeEmail, type ChangeEmailFeedback, type EmailFeedback } from './account'
@@ -64,15 +64,29 @@ const profileMessages = {
 export function AccountForms({initial,name,email}:{initial:Profile;name:string;email:string}) {
   const [owner,setOwner] = useState(name)
   const [target,setTarget] = useState('')
+  const [password,setPassword] = useState('')
   const [profile,save,saving] = useActionState(updateProfile,{status:'idle'})
-  const [emailFeedback,change,sending] = useActionState(changeEmail,'idle' as ChangeEmailFeedback)
+  const [emailFeedback,change,sending] = useActionState(async (old:ChangeEmailFeedback,form:FormData) => {
+    const result = await changeEmail(old,form)
+    if (result === 'pending-confirmation') setPassword('')
+    if (result === 'invalid-input') currentPassword.current?.focus()
+    return result
+  },'idle')
+  const currentPassword = useRef<HTMLInputElement>(null)
+  const profileForm = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (profile.status === 'invalid-input') {
+      profileForm.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')?.focus()
+    }
+  }, [profile])
   return <>
     <section><h2>Dados do titular</h2>
-      <form action={save}>
+      <form action={save} ref={profileForm}>
         <div><label htmlFor="name">Seu nome completo</label>
           <input id="name" name="name" required autoComplete="name" value={owner}
-            onChange={e=>setOwner(e.target.value)} aria-invalid={!!profile.errors?.name}/>
-          {profile.errors?.name && <small className="error">{profile.errors.name[0]}</small>}</div>
+            onChange={e=>setOwner(e.target.value)} aria-invalid={!!profile.errors?.name}
+            aria-describedby={profile.errors?.name ? 'profile-name-error' : undefined}/>
+          {profile.errors?.name && <small id="profile-name-error" className="error">{profile.errors.name[0]}</small>}</div>
         <ProfileFields initial={initial} errors={profile.errors}/>
         <p role="status" className={profile.status === 'failed' || profile.status === 'invalid-input' ? 'error' : undefined}>
           {profileMessages[profile.status]}
@@ -84,10 +98,13 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
       <p>Seu acesso continua em <strong>{email}</strong> até você confirmar o novo e-mail. Depois, entre novamente.</p>
       <form action={change}>
         <div><label htmlFor="email">Novo e-mail</label>
-          <input id="email" type="email" name="email" required value={target} onChange={e=>setTarget(e.target.value)}/></div>
+          <input id="email" type="email" name="email" required value={target} onChange={e=>setTarget(e.target.value)}
+            aria-describedby={emailFeedback === 'invalid-input' ? 'email-feedback' : undefined}/></div>
         <div><label htmlFor="current">Senha atual</label>
-          <input id="current" name="password" type="password" required autoComplete="current-password"/></div>
-        <p role="status" className={emailFeedback === 'failed' || emailFeedback === 'invalid-input' ? 'error' : undefined}>
+          <input ref={currentPassword} id="current" name="password" type="password" required autoComplete="current-password"
+            value={password} onChange={e=>setPassword(e.target.value)}
+            aria-describedby={emailFeedback === 'invalid-input' ? 'email-feedback' : undefined}/></div>
+        <p id="email-feedback" role="status" className={emailFeedback === 'failed' || emailFeedback === 'invalid-input' ? 'error' : undefined}>
           {emailMessages[emailFeedback]}
         </p>
         <button disabled={sending} className="primary">{sending?'Enviando…':'Enviar confirmação ao novo e-mail'}</button>

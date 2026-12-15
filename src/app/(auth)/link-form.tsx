@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { recover, confirm, type Outcome } from './links'
 
@@ -15,6 +15,8 @@ const messages = {
 
 export function LinkForm({mode}:{mode:'request'|'reset'|'confirm'}) {
   const [values,set] = useState<Record<string,string>>({})
+  const nextLink = useRef<HTMLAnchorElement>(null)
+  const fields = useRef<Record<string,HTMLInputElement | null>>({})
   const [state,action,pending] = useActionState(async (old:Outcome,form:FormData)=>{
     if (mode==='request') return recover(old,form)
     form.set('token',location.hash.slice(1))
@@ -28,11 +30,16 @@ export function LinkForm({mode}:{mode:'request'|'reset'|'confirm'}) {
   const completed = state.status === 'email-verified' || state.status === 'email-changed' || state.status === 'password-reset'
   const message = state.status === 'invalid-input' ? state.message : messages[state.status]
   const error = state.status === 'invalid-input' || state.status === 'invalid-link'
+  useEffect(() => {
+    if (completed) nextLink.current?.focus()
+    else if (state.status === 'invalid-input') fields.current[state.field]?.focus()
+  }, [completed, state])
   const title = {request:'Recuperar senha',reset:'Definir nova senha',confirm:'Confirmar e-mail'}[mode]
   function field(name:string,label:string) {
     const email = name==='email'
     return <div><label htmlFor={name}>{label}</label>
       <input id={name} name={name} required type={email?'email':'password'}
+        ref={input => { fields.current[name] = input }}
         aria-invalid={state.status === 'invalid-input' && state.field === name}
         aria-describedby={state.status === 'invalid-input' && state.field === name ? 'link-feedback' : undefined}
         autoComplete={email?'email':'new-password'} value={values[name]??''}
@@ -53,6 +60,6 @@ export function LinkForm({mode}:{mode:'request'|'reset'|'confirm'}) {
     {state.status === 'invalid-link' && <p className="switch">
       <Link href={mode==='reset'?'/recuperar-senha':'/admin'}>{mode==='reset'?'Pedir novo link':'Reenviar pelo painel'}</Link>
     </p>}
-    <p className="switch"><Link href={state.status === 'email-verified'?'/admin':'/login'}>{state.status === 'email-verified'?'Acessar minha loja':completed?'Entrar novamente':'Voltar para entrar'}</Link></p>
+    <p className="switch"><Link ref={nextLink} href={state.status === 'email-verified'?'/admin':'/login'}>{state.status === 'email-verified'?'Acessar minha loja':completed?'Entrar novamente':'Voltar para entrar'}</Link></p>
   </div>
 }

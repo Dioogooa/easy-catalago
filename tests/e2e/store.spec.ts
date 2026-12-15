@@ -183,7 +183,9 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByRole('button',{name:'Confirmar e-mail'}).click()
     await expect(page.getByText(/E-mail alterado/)).toBeVisible()
     email = next
-    await page.getByRole('link',{name:'Entrar novamente'}).click()
+    const signInAgain = page.getByRole('link',{name:'Entrar novamente'})
+    await expect(signInAgain).toBeFocused()
+    await signInAgain.click()
     await expect(page).toHaveURL(/login$/)
     await page.getByRole('link',{name:/Esqueci/}).click()
     await expect(page.getByRole('heading',{name:'Recuperar senha'})).toBeVisible()
@@ -202,6 +204,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByLabel('Confirmar senha').fill('curta')
     await page.getByRole('button',{name:'Definir nova senha'}).click()
     await expect(page.getByLabel('Nova senha')).toHaveAttribute('aria-invalid','true')
+    await expect(page.getByLabel('Nova senha')).toBeFocused()
     await page.getByLabel('Nova senha').fill(password)
     await page.getByLabel('Confirmar senha').fill(password)
     await page.getByRole('button',{name:'Definir nova senha'}).click()
