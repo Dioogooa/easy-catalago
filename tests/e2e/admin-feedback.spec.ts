@@ -36,6 +36,65 @@ const photo = async () => ({
   name: 'foto.png', mimeType: 'image/png', buffer: await sharp('public/demo.svg').png().toBuffer(),
 })
 
+pilot('troca de modo com teclado e realça uma vez em uma lista longa', async ({ page, storeId }, info) => {
+  await prisma.product.createMany({data:Array.from({length:48},(_,position)=>({
+    storeId,position,name:`Peça de teste ${position + 1}`,imageKey:'demo.svg',
+  }))})
+  await page.reload()
+  await page.evaluate(()=>{
+    const animations = document.createElement('output')
+    animations.id = 'recorded-animations'
+    animations.hidden = true
+    document.body.append(animations)
+    document.addEventListener('animationstart',event=>{
+      if (event.animationName.startsWith('panel-') || event.animationName==='product-row-saved') {
+        animations.append(event.animationName + ' ')
+      }
+    })
+  })
+  const animations = page.locator('#recorded-animations')
+  const list = page.getByRole('region',{name:'Lista de produtos'})
+  const search = page.getByRole('searchbox',{name:'Buscar por nome ou referência'})
+  const row = list.getByRole('button',{name:'Peça de teste 48',exact:true})
+  const listHeading = page.getByRole('heading',{name:'Produtos',exact:true})
+  const editorHeading = page.getByRole('heading',{name:'Editar produto',exact:true})
+  const back = page.getByRole('button',{name:'Produtos',exact:true})
+  await expect(list.getByRole('listitem')).toHaveCount(48)
+  await row.press('Enter')
+  await expect(editorHeading).toBeFocused()
+  await back.press('Enter')
+  await expect(listHeading).toBeFocused()
+  await search.fill('Peça de teste 48')
+  await expect(list.getByRole('listitem')).toHaveCount(1)
+  await row.press('Enter')
+  await expect(editorHeading).toBeFocused()
+  await expect(page.locator('.panel main')).toHaveCSS('animation-name','panel-editor-in')
+  await page.screenshot({path:info.outputPath('entrada-editor.png'),scale:'css'})
+  await page.getByLabel('Descrição',{exact:true}).fill('Descrição revisada')
+  await page.getByRole('button',{name:'Salvar produto'}).press('Enter')
+  await expect(listHeading).toBeFocused()
+  await expect(search).toHaveValue('Peça de teste 48')
+  await expect(list.getByRole('listitem')).toHaveCount(1)
+  await expect(animations).toContainText('product-row-saved')
+  const animationLog = await animations.textContent()
+  expect(animationLog?.match(/product-row-saved/g)).toHaveLength(1)
+  await search.fill('sem resultado')
+  await expect(list.getByRole('listitem')).toHaveCount(0)
+  await search.fill('Peça de teste 48')
+  await expect(row).toBeVisible()
+  await expect(search).toBeFocused()
+  await expect(list.getByRole('listitem')).toHaveAttribute('data-recently-saved','false')
+  await expect(animations).toHaveText(animationLog!)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await row.press('Enter')
+  await expect(editorHeading).toBeFocused()
+  await expect(page.locator('.panel main')).toHaveCSS('animation-name','none')
+  await expect(page.getByLabel('Descrição',{exact:true})).toHaveValue('Descrição revisada')
+  await back.press('Enter')
+  await expect(listHeading).toBeFocused()
+  await expect(animations).toHaveText(animationLog!)
+})
+
 pilot('confirma categorias perto da ação e preserva os produtos ao excluir', async ({ page, storeId }) => {
   const piece = await prisma.product.create({ data:{storeId,name:'Bolsa piloto',imageKey:'demo.svg'} })
   await page.goto('/admin/categorias')
