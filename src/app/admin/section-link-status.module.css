@@ -1,0 +1,28 @@
+.status {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.status[data-visible='true']::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status[data-visible='true']::after {
+    animation: spin 750ms linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn) }
+}

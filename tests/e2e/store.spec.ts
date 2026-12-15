@@ -426,7 +426,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await button('Produtos').click()
     await row.getByRole('button',{name:`Peça ${reference}`,exact:true}).press('Enter')
     await expect(page.getByRole('heading',{name:'Editar produto'})).toBeFocused()
-    await page.getByLabel('Categoria').selectOption({label:'Novidades'})
+    await page.getByRole('combobox', {name:/^Categoria/}).selectOption({label:'Novidades'})
     await page.getByLabel('Descrição',{exact:true}).fill('Peça especial')
     await page.getByLabel('Incluir descrição').check()
     await expect(page.locator('.bubble')).toContainText('Peça especial')

@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Store, Package, Tags, Palette, MessageCircle, ChartNoAxesColumn, UserRound, Settings, Menu as MenuIcon, X } from 'lucide-react'
+import { SectionLinkStatus } from './section-link-status'
 
 const links = [
   ['', 'Minha loja', Store],['/produtos','Produtos',Package],['/categorias','Categorias',Tags],
@@ -18,11 +19,29 @@ const mobileLinks = [
   ['/ajustes', 'Ajustes', Settings, ['/whatsapp','/perfil']],
 ] as const
 
+function changesInventorySection(path: string, href: string) {
+  return (path === '/admin/produtos' && href === '/admin/categorias') ||
+    (path === '/admin/categorias' && href === '/admin/produtos')
+}
+
 export function Menu() {
   const path = usePathname()
-  const [open,setOpen] = useState(false)
+  const [menu,setMenu] = useState({ path, open:false })
+  if (menu.path !== path) setMenu({ path, open:false })
+  const open = menu.path === path && menu.open
   const menuId = useId()
   const toggle = useRef<HTMLButtonElement>(null)
+  const menuNav = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    if (!open && menuNav.current?.contains(document.activeElement) && toggle.current?.getClientRects().length) {
+      toggle.current.focus({ preventScroll:true })
+    }
+  }, [open])
+
+  function setOpen(open: boolean) {
+    setMenu({ path, open })
+  }
 
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
     if (!open || event.key !== 'Escape') return
@@ -36,9 +55,16 @@ export function Menu() {
       aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(!open)} onKeyDown={closeOnEscape}>
       {open ? <X aria-hidden="true"/> : <MenuIcon aria-hidden="true"/>}
     </button>
-    <nav id={menuId} aria-label="Painel" className="panel-desktop-nav" data-open={open} onKeyDown={closeOnEscape}>
-      {links.map(([route,label,Icon])=><Link key={route} href={'/admin'+route} onClick={()=>setOpen(false)}
-        aria-current={path==='/admin'+route?'page':undefined}><Icon aria-hidden="true"/>{label}</Link>)}
+    <nav ref={menuNav} id={menuId} aria-label="Painel" className="panel-desktop-nav" data-open={open} onKeyDown={closeOnEscape}>
+      {links.map(([route,label,Icon])=>{
+        const href = '/admin'+route
+        const showStatus = changesInventorySection(path, href)
+        return <Link key={route} href={href} className={showStatus?'relative':undefined}
+          aria-label={showStatus?label:undefined} aria-current={path===href?'page':undefined}
+          onClick={showStatus?undefined:()=>setOpen(false)}>
+          <Icon aria-hidden="true"/>{label}{showStatus && <SectionLinkStatus/>}
+        </Link>
+      })}
       <Link className="panel-menu-settings" href="/admin/ajustes" onClick={()=>setOpen(false)}
         aria-current={path==='/admin/ajustes'?'page':undefined}><Settings aria-hidden="true"/>Ajustes</Link>
     </nav>
@@ -46,7 +72,11 @@ export function Menu() {
       {mobileLinks.map(([route,label,Icon,related])=>{
         const href = '/admin'+route
         const current = path === href ? 'page' : related.some(item=>path==='/admin'+item) ? 'location' : undefined
-        return <Link key={route} href={href} aria-current={current} onClick={()=>setOpen(false)}><Icon aria-hidden="true"/>{label}</Link>
+        const showStatus = changesInventorySection(path, href)
+        return <Link key={route} href={href} className={showStatus?'relative':undefined}
+          aria-label={showStatus?label:undefined} aria-current={current} onClick={()=>setOpen(false)}>
+          <Icon aria-hidden="true"/>{label}{showStatus && <SectionLinkStatus/>}
+        </Link>
       })}
     </nav>
   </>
