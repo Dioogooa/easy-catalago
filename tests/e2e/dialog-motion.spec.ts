@@ -1,14 +1,17 @@
 import { test, expect } from '@playwright/test'
 import { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
+import { hash } from 'bcryptjs'
 
 const prisma = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL })
 test.afterAll(() => prisma.$disconnect())
 
-test('interromper a entrada e passar da galeria para o pedido mantendo o foco', async ({ page }) => {
+test('interromper galeria, pedido e prévia mantendo o foco', async ({ page }) => {
   const slug = 'dialogos-' + randomUUID()
+  const password = 'Exemplo@123'
   const owner = await prisma.user.create({ data: {
-    name: 'Lojista Teste', email: slug + '@example.com', passwordHash: 'unused', emailVerified: new Date(),
+    name: 'Lojista Teste', email: slug + '@example.com',
+    passwordHash: await hash(password, 10), emailVerified: new Date(),
     store: { create: {
       slug, name: 'Loja de teste', firstPublishedAt: new Date(),
       settings: { create: { whatsappNumber: '5511999999999' } },
@@ -82,6 +85,27 @@ test('interromper a entrada e passar da galeria para o pedido mantendo o foco', 
     await page.keyboard.press('Escape')
     await expect(gallery).toHaveCSS('display', 'none')
     await expect(trigger).toBeFocused()
+
+    await page.emulateMedia({ reducedMotion:'no-preference' })
+    await page.goto('/login')
+    await page.getByLabel('E-mail').fill(owner.email)
+    await page.getByLabel('Senha', { exact:true }).fill(password)
+    await page.getByRole('button', { name:'Entrar' }).click()
+    await expect(page).toHaveURL(/\/admin$/)
+    await page.goto('/admin/aparencia')
+    const expand = page.getByRole('button', { name:'Expandir prévia' })
+    const mobilePreview = page.getByRole('button', { name:'Ver prévia', exact:true })
+    const preview = page.locator('.appearance-preview-dialog')
+    const closePreview = preview.getByRole('button', { name:'Voltar à edição' })
+    const openPreview = viewport.width > 780 ? expand : mobilePreview
+    await openPreview.click()
+    await expect(closePreview).toBeFocused()
+    await expect(preview).toHaveCSS('opacity', '1')
+    await page.setViewportSize({ width:viewport.width > 780 ? 390 : 900, height:viewport.height })
+    await page.keyboard.press('Escape')
+    await expect(preview).not.toHaveAttribute('open')
+    await expect(viewport.width > 780 ? mobilePreview : expand).toBeFocused()
+    await expect(preview).toHaveCSS('display', 'none')
   } finally {
     await prisma.user.delete({ where: { id:owner.id } })
   }
