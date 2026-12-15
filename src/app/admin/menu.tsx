@@ -35,7 +35,7 @@ export function Menu() {
 
   useLayoutEffect(() => {
     if (!open && menuNav.current?.contains(document.activeElement) && toggle.current?.getClientRects().length) {
-      toggle.current.focus()
+      toggle.current.focus({ preventScroll:true })
     }
   }, [open])
 
