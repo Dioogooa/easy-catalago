@@ -158,6 +158,13 @@ export function Inventory({pieces,categories,contact,initialVisibility,publicSho
   },[])
   const [saved,setSaved] = useState<ProductSave>()
   const [highlight,setHighlight] = useState<string>()
+  useEffect(()=>{
+    if (!highlight) return
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    const clearHighlight = ()=>setHighlight(undefined)
+    motion.addEventListener('change',clearHighlight)
+    return ()=>motion.removeEventListener('change',clearHighlight)
+  },[highlight])
   const [unrefreshed,setUnrefreshed] = useState<{id:string;pieces:Piece[]}>()
   const staleProduct = unrefreshed?.pieces===pieces ? unrefreshed.id : undefined
   const [refreshing,startRefresh] = useTransition()
