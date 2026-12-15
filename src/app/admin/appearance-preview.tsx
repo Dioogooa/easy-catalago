@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react'
-import { syncDialogInteractivity } from '../dialog-motion'
+import { dialogExitFinished, syncDialogInteractivity } from '../dialog-motion'
 import './appearance-preview.css'
 
 const previewModes = [
@@ -73,8 +73,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
         .find(button => button?.getClientRects().length)
       visibleTrigger?.focus({preventScroll:true})
     }
-    await Promise.allSettled(modal.getAnimations().map(animation => animation.finished))
-    if (!modal.open && getComputedStyle(modal).display === 'none') setExpanded(false)
+    if (await dialogExitFinished(modal)) setExpanded(false)
   }
 
   return <>
