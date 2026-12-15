@@ -50,12 +50,16 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
   const [mode,setMode] = useState<PreviewMode>('mobile')
   const [expanded,setExpanded] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const desktopTrigger = useRef<HTMLButtonElement>(null)
+  const mobileTrigger = useRef<HTMLButtonElement>(null)
+  const origin = useRef<HTMLButtonElement>(null)
   const sampleNotice = hasSample && <small>Peça ilustrativa até você adicionar um produto.</small>
 
   function expand(trigger: HTMLButtonElement, initialMode = mode) {
     const modal = dialog.current
     if (!modal || modal.open) return
     setMode(initialMode)
+    origin.current = trigger
     trigger.focus({preventScroll:true})
     modal.showModal()
     setExpanded(true)
@@ -63,6 +67,11 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
 
   async function finishClosing(modal: HTMLDialogElement) {
     if (modal.open) return
+    if (!origin.current?.getClientRects().length) {
+      const visibleTrigger = [desktopTrigger.current, mobileTrigger.current]
+        .find(button => button?.getClientRects().length)
+      visibleTrigger?.focus({preventScroll:true})
+    }
     await Promise.allSettled(modal.getAnimations().map(animation => animation.finished))
     if (!modal.open && getComputedStyle(modal).display === 'none') setExpanded(false)
   }
@@ -72,7 +81,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
       <div className="preview-inline">
         <div className="preview-toolbar">
           <h2>Prévia da vitrine</h2>
-          <button type="button" className="outline preview-button" onClick={event=>expand(event.currentTarget)}>
+          <button ref={desktopTrigger} type="button" className="outline preview-button" onClick={event=>expand(event.currentTarget)}>
             <Maximize2 aria-hidden="true"/> Expandir prévia
           </button>
         </div>
@@ -82,7 +91,8 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
       </div>
       {notice}
       <div className="preview-actions">
-        <button type="button" className="outline preview-button preview-open-mobile" onClick={event=>expand(event.currentTarget,'mobile')}>
+        <button ref={mobileTrigger} type="button" className="outline preview-button preview-open-mobile"
+          onClick={event=>expand(event.currentTarget,'mobile')}>
           Ver prévia
         </button>
         <button form="appearance" className="primary wide" disabled={disabled}>Aplicar aparência</button>
