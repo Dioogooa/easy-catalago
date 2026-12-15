@@ -14,6 +14,7 @@ export function ProductPhoto({ piece, children, onReviewOrder }: {
   onReviewOrder?: (trigger: HTMLButtonElement) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const details = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [photo, select] = useState<string>()
   const images = [piece.image!, ...piece.gallery ?? []]
@@ -26,6 +27,8 @@ export function ProductPhoto({ piece, children, onReviewOrder }: {
       delete modal.dataset.handoff
       event.currentTarget.focus({ preventScroll:true })
       modal.showModal()
+      modal.scrollTop = 0
+      if (details.current) details.current.scrollTop = 0
     }}>
       <Image unoptimized alt="" src={piece.image!} width={480} height={480}/>
       <span><Expand size={15}/> {images.length > 1 && images.length}</span>
@@ -42,7 +45,7 @@ export function ProductPhoto({ piece, children, onReviewOrder }: {
             <Image unoptimized src={src} alt="" width={64} height={64}/>
           </button>)}
         </div>}
-        <div className="gallery-details">
+        <div ref={details} className="gallery-details">
           <h2>{piece.name || 'Ref. ' + piece.reference}</h2>
           <b>{piece.price === null ? 'Preço a consultar' : currency(Number(piece.price))}</b>
           {piece.description && <p>{piece.description}</p>}
