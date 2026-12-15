@@ -127,9 +127,31 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await expect(namedCard.getByRole('button', { name: /Ver detalhes/ })).toBeFocused()
     await namedCard.getByRole('button', { name: /Diminuir Maré/ }).click()
     const floatingChat = page.locator('.order-actions .chat')
+    const requests: URL[] = []
+    await page.route('https://wa.me/**', route => {
+      requests.push(new URL(route.request().url()))
+      return route.fulfill({ status: 204 })
+    })
     await expect(floatingChat).toBeVisible()
     const emptyPosition = await floatingChat.boundingBox()
+    const headerContact = page.getByRole('button', { name: 'Falar com a loja', exact: true })
+    await prisma.storeSettings.update({ where: { storeId: store.id }, data: { whatsappNumber: '5531999999999' } })
+    await floatingChat.click()
+    await expect(page.locator('.floating-contact [role=status]')).toHaveText(/Atualize a vitrine/)
+    await expect(page.locator('.contact-action [role=status]')).toBeEmpty()
     await add.click()
+    await expect(page.locator('.order-bar')).toContainText('1 item')
+    expect(requests).toHaveLength(0)
+    await add.dblclick()
+    await expect(page.locator('.order-bar')).toContainText('3 itens')
+    await expect(page.locator('.orders > .order-announcement')).toHaveText('3 itens no pedido.')
+    const decrease = page.locator('.front').getByRole('button', { name: /Diminuir Produto/ })
+    await decrease.dblclick()
+    await headerContact.click()
+    await expect(page.locator('.contact-action [role=status]')).toHaveText(/Atualize a vitrine/)
+    await expect(page.locator('.order-bar')).toContainText('1 item')
+    expect(await clicks()).toBe(0)
+    await prisma.storeSettings.update({ where: { storeId: store.id }, data: { whatsappNumber: '5511999999999' } })
     await expect(floatingChat).toHaveCount(0)
     await page.locator('.front').getByRole('button', { name: /Diminuir Produto/ }).click()
     await expect(floatingChat).toBeVisible()
@@ -167,8 +189,27 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await dialog.getByLabel(/Observação/).fill(note)
     await prisma.product.update({ where: { id: piece.id }, data: { price: 10.5 } })
     await prisma.storeSettings.update({ where: { storeId: store.id }, data: { whatsappNumber: '5521999999999' } })
-    await proceed.click()
+    const delayed = '**/' + slug
+    let finishCheck!: () => void
+    const holdCheck = new Promise<void>(resolve => { finishCheck = resolve })
+    await page.route(delayed, async route => {
+      if (route.request().headers()['next-action'] && route.request().postData()?.includes(piece.reference)) {
+        await holdCheck
+      }
+      await route.continue()
+    })
+    try {
+      await proceed.click()
+      await expect(dialog.getByText('Conferindo o pedido…')).toBeVisible()
+      await expect(proceed).toBeDisabled()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeVisible()
+    } finally {
+      finishCheck()
+    }
     await expect(dialog.getByText(/A loja atualizou/)).toBeVisible()
+    await page.unroute(delayed)
+    await expect(dialog.getByText(/5521999999999/)).toBeVisible()
     await expect(text).toContainText('21,00')
     expect(await clicks()).toBe(0)
     await prisma.product.update({ where: { id: other.id }, data: { status: 'INACTIVE' } })
@@ -180,13 +221,29 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await dialog.getByRole('button', { name: 'Copiar mensagem' }).click()
     await expect(dialog.getByText('Mensagem copiada.')).toBeVisible()
     expect(await clicks()).toBe(0)
+    const longNote = 'á'.repeat(600)
+    await dialog.getByLabel(/Observação/).fill(longNote)
+    await expect(dialog.getByText(/Pedido longo/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Copiar mensagem' }).click()
+    await expect(dialog.getByText('Mensagem copiada.')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(longNote)
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    })
+    await dialog.getByRole('button', { name: 'Copiada' }).click()
+    await expect(dialog.getByText(/Selecione e copie a mensagem/)).toBeVisible()
+    await expect(text).toContainText(longNote)
+    expect(await clicks()).toBe(0)
     await page.screenshot({ path: info.outputPath('revisao.png'), scale: 'css' })
 
-    const requests: URL[] = []
-    await page.route('https://wa.me/**', route => {
-      requests.push(new URL(route.request().url()))
-      return route.fulfill({ status: 204 })
-    })
+    expect(requests).toHaveLength(0)
+    await dialog.getByRole('button', { name: 'Abrir conversa para colar' }).click()
+    await expect.poll(() => requests.length).toBe(1)
+    expect(requests[0]!.pathname).toBe('/5521999999999')
+    expect(requests[0]!.search).toBe('')
+    expect(await clicks()).toBe(1)
+    requests.length = 0
+    await dialog.getByLabel(/Observação/).fill(note)
     for (let i = 1; i <= 2; i++) {
       await proceed.click()
       await expect.poll(() => requests.length).toBe(i)
