@@ -8,6 +8,7 @@ import { amount, normalizeSearch, type Piece, type Contact, type Category } from
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { organize, product, reserve, saveProductOrder, updateSelectedProducts } from './manage'
 import { InventoryOrder } from './inventory-order'
+import { SectionLinkStatus } from './section-link-status'
 import { Upload, uploadData, useTask } from './controls'
 
 type Options = {categories:Category[];contact:Contact}
@@ -166,7 +167,9 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     close={ok=>{done(ok);focus()}}/>
   return <main>
     <div className="heading"><h1>Produtos</h1><div className="bar">
-      <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
+      <Link href="/admin/categorias" className="outline relative" aria-label="Categorias">
+        <Tags aria-hidden="true"/> Categorias<SectionLinkStatus/>
+      </Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
         done(false)
         toggleOrdering(true)
