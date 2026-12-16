@@ -532,32 +532,6 @@
   margin:0;
   padding:0;
 }
-.product-save-confirmation[data-visible=true],
-.product-save-problem[data-visible=true] {
-  margin:12px 0;
-  padding:12px 14px;
-  border:1px solid;
-  border-radius:10px;
-  overflow-wrap:anywhere;
-}
-.product-save-confirmation[data-visible=true] {
-  background:#e8f3ea;
-  color:#145339;
-  border-color:#236847;
-}
-.product-save-problem[data-visible=true] {
-  background:#fff2ed;
-  color:#842b25;
-  border-color:#a65349;
-}
-.product-save-status,.product-save-error {
-  display:flex;
-  align-items:flex-start;
-  gap:8px;
-  font-weight:650;
-}
-.product-save-check,.product-save-error > svg { flex:none }
-.product-save-problem { scroll-margin-block-end:100px }
 .product-save-followup {
   display:flex;
   flex-wrap:wrap;
@@ -565,23 +539,11 @@
   gap:8px 12px;
   margin-top:8px;
 }
-.product-save-followup button,.product-save-problem a { min-height:44px }
-.product-save-problem a {
-  display:inline-flex;
-  align-items:center;
-  margin-inline-start:28px;
-  color:inherit;
-  text-decoration:underline;
-  text-underline-offset:3px;
-}
+.product-save-followup button { min-height:44px }
 .panel .product-submit[aria-disabled=true] { cursor:wait }
 .product-save-indicator { display:none }
 
 @media(prefers-reduced-motion:no-preference) {
-  .product-save-check { animation:product-check-in 160ms cubic-bezier(.22,1,.36,1) }
-  @keyframes product-check-in {
-    from { opacity:.4; transform:scale(.94) }
-  }
   .product-save-indicator {
     display:inline-block;
     margin-inline-end:8px;

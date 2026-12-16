@@ -27,6 +27,7 @@
     "bcryptjs": "^3.0.3",
     "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.87.0",
+    "motion": "^15.0.3",
     "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "nodemailer": "^8.0.11",
