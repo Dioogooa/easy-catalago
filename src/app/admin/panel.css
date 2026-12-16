@@ -454,14 +454,13 @@
 .inventory-order-row { grid-template-columns:44px 60px minmax(0,1fr) auto }
 .inventory-grip { width:44px; height:44px; color:var(--petrol); touch-action:none; cursor:grab; border-radius:8px }
 .inventory-grip:hover { background:#edf5f3 }
-.inventory-order-row[data-dragging=true] { position:relative; z-index:1; background:#edf5f3 }
-.inventory-order-row[data-dragging=true] .inventory-grip { cursor:grabbing }
+.inventory-sort-item + .inventory-sort-item .inventory-order-row { border-top:1px solid #dee5e3 }
+.inventory-sort-item[data-dragging=true] { position:relative; z-index:1 }
+.inventory-sort-item[data-dragging=true] .inventory-order-row { background:#edf5f3 }
+.inventory-sort-item[data-dragging=true] .inventory-grip { cursor:grabbing }
 @media(max-width:960px) {
   .inventory-order-row { grid-template-columns:44px 60px minmax(0,1fr) }
   .inventory-order-row .inventory-thumb { grid-row:auto }
-}
-@media(prefers-reduced-motion:reduce) {
-  .inventory-order-row { transition:none !important }
 }
 .panel .inventory-batch {
   display:grid; gap:12px; margin-top:8px; padding:12px;

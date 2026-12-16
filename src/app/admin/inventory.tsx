@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransitio
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useReducedMotion } from 'motion/react'
+import { usePanelReducedMotion } from './panel-motion-preference'
 import { useAnimate } from 'motion/react-mini'
 import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, normalizeSearch, type Piece, type Contact, type Category } from '@/lib/catalog'
@@ -156,7 +156,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   const [current,set] = useState<Piece>()
   const editing = !!current
   const previousView = useRef(editing)
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = usePanelReducedMotion()
   const [view,animateView] = useAnimate<HTMLDivElement>()
 
   useLayoutEffect(()=>{
