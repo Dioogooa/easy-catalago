@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
 import { Trash2 } from 'lucide-react'
 import { AnimatePresence, LazyMotion, domAnimation } from 'motion/react'
-import { MotionDialogSurface } from './motion-dialog-surface'
+import { MotionDialogSurface } from '../motion-dialog-surface'
 import './delete-confirmation.css'
 
 export type DeleteConfirmationContent = {

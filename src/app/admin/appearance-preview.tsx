@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react'
 import { AnimatePresence, LazyMotion, domAnimation } from 'motion/react'
-import { MotionDialogSurface } from './motion-dialog-surface'
+import { MotionDialogSurface } from '../motion-dialog-surface'
 import './appearance-preview.css'
 
 const previewModes = [
