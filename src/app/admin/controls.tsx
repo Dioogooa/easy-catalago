@@ -26,7 +26,11 @@ export function useTask<Response extends Result = Result>(transportFailure = 'Co
       }
     })
   }
-  const notice = <div role="status" className={result?.ok?'saved':'error'}>{busy?'Aguarde…':result?.message}</div>
+  const tone = busy || !result || result.informative ? undefined : result.ok ? 'saved' : 'error'
+  const notice = <div role="status" className={tone}>
+    {busy ? 'Aguarde…' : result?.message}
+    {!busy && result?.refreshNeeded && ' Atualize a página para conferir a lista.'}
+  </div>
   return {run,busy,notice,result,clearNotice:()=>set(undefined)}
 }
 

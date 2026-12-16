@@ -125,7 +125,8 @@ function ProductForm({initial,categories,contact,close,headingRef}:Options & {
 const visibilityFilters = ['Todos', 'Ativos', 'Visíveis', 'Ocultos'] as const
 type Visibility = typeof visibilityFilters[number]
 
-export function Inventory({pieces,categories,contact,initialVisibility}:Options & {pieces:Piece[];initialVisibility:Visibility}) {
+export function Inventory({pieces,categories,contact,initialVisibility,publicShowcase}:
+  Options & {pieces:Piece[];initialVisibility:Visibility;publicShowcase:boolean}) {
   const [selection,setSelection] = useState<Set<string>>()
   const [batchCategory,setBatchCategory] = useState('')
   const selectTrigger = useRef<HTMLButtonElement>(null)
@@ -161,8 +162,9 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   const savedPiece = saved && pieces.find(piece=>piece.id===saved.id)
   const savedVisible = !!saved && matchingPieces.some(piece=>piece.id===saved.id)
   const router = useRouter()
-  const [lastHidden, setLastHidden] = useState<string>()
-  const undoFocus = useRef<HTMLParagraphElement>(null)
+  const [lastHidden, setLastHidden] = useState<{id:string;message:string}>()
+  const [batchNotice,setBatchNotice] = useState(false)
+  const undoFocus = useRef<HTMLDivElement>(null)
   const {busy,run,notice,clearNotice} = useTask()
 
   function clearSaved() {
@@ -172,16 +174,25 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
 
   function changeVisibility(piece: Piece) {
     clearSaved()
+    setBatchNotice(false)
     const hide = piece.status === 'ACTIVE'
-    run(()=>organize('product', piece.id, hide ? 'hide' : 'show'), ()=>{
-      setLastHidden(hide ? piece.id : undefined)
-      if (hide) requestAnimationFrame(()=>undoFocus.current?.focus())
+    run(()=>organize('product', piece.id, hide ? 'hide' : 'show'), result=>{
+      if (hide && result.changed) {
+        setLastHidden({id:piece.id,message:result.message})
+        requestAnimationFrame(()=>undoFocus.current?.focus())
+      } else {
+        setLastHidden(undefined)
+        requestAnimationFrame(()=>{
+          if (document.activeElement===document.body) searchInput.current?.focus()
+        })
+      }
     })
   }
 
   function undoHide() {
     if (!lastHidden) return
-    run(()=>organize('product', lastHidden, 'restore'), ()=>{
+    setBatchNotice(false)
+    run(()=>organize('product', lastHidden.id, 'restore'), ()=>{
       setLastHidden(undefined)
       requestAnimationFrame(()=>searchInput.current?.focus())
     })
@@ -195,7 +206,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     shouldFocusHeading.current = true
     set(piece)
   }
-  const selectedIds = selection ? pieces.filter(piece=>selection.has(piece.id)).map(piece=>piece.id) : []
+  const selectedIds = selection ? [...selection] : []
   const selectedInResults = selection ? matchingPieces.filter(piece=>selection.has(piece.id)).length : 0
   const allResultsSelected = matchingPieces.length>0 && selectedInResults===matchingPieces.length
 
@@ -203,6 +214,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     setSelection(selection ? undefined : new Set())
     setBatchCategory('')
     clearSaved()
+    if (!lastHidden || batchNotice) clearNotice()
     requestAnimationFrame(()=>selection ? selectTrigger.current?.focus() : selectResults.current?.focus())
   }
 
@@ -226,6 +238,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
       ? {action, ids:selectedIds, categoryId:batchCategory==='none' ? null : batchCategory}
       : {action, ids:selectedIds}
     clearSaved()
+    setBatchNotice(true)
     run(()=>updateSelectedProducts(input),()=>{
       setLastHidden(undefined)
       setSelection(new Set())
@@ -236,27 +249,33 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
 
   function toggleOrdering(open: boolean) {
     setOrdering(open)
-    requestAnimationFrame(()=>open ? modeHeading.current?.focus() : orderTrigger.current?.focus())
+    requestAnimationFrame(()=>{
+      if (open) modeHeading.current?.focus()
+      else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
+      else document.getElementById('inventory-heading')?.focus()
+    })
   }
 
   if (ordering) return <main>
     <h1 ref={modeHeading} tabIndex={-1}>Organizar vitrine</h1>
-    {notice}
-    <InventoryOrder pieces={pieces} busy={busy} cancel={()=>toggleOrdering(false)}
+    <InventoryOrder pieces={pieces} busy={busy} notice={notice} cancel={()=>{clearNotice();toggleOrdering(false)}}
       save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
   </main>
 
   return <main>
-    {!current && <div className="heading"><h1 ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
+    {!current && <div className="heading"><h1 id="inventory-heading" ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
         clearSaved()
+        clearNotice()
+        setBatchNotice(false)
         toggleOrdering(true)
       }}><ListOrdered aria-hidden="true"/> Organizar vitrine</button>
       <button ref={selectTrigger} className="outline" type="button" disabled={busy || (!pieces.length && !selection)}
         aria-pressed={!!selection} onClick={toggleSelection}>{selection ? 'Encerrar seleção' : 'Selecionar'}</button>
       <button className="primary" disabled={busy || !!selection} onClick={()=>{
         clearSaved()
+        setBatchNotice(false)
         run(reserve,r=>focus({id:'',reference:r.reference!,name:null,description:null,price:null,
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
       }}><Plus aria-hidden="true"/> Novo produto</button>
@@ -284,11 +303,6 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
       setHighlight(result?.listNeedsRefresh ? undefined : result?.id)
       focus()
     }}/> : <>
-    {lastHidden && <div className="inventory-undo">
-      <p ref={undoFocus} tabIndex={-1} role="status">Peça ocultada</p>
-      <button className="text-button" disabled={busy} onClick={undoHide}>Desfazer</button>
-    </div>}
-    {!saved && notice}
     <div className="inventory-controls">
       <div className="inventory-search">
         <label htmlFor="inventory-search">Buscar por nome ou referência</label>
@@ -303,9 +317,11 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
         </div>
       </div>
       <div className="inventory-filter-group">
-        <div className="inventory-filters" role="group" aria-label="Visibilidade na vitrine">
+        <div className="inventory-filters" role="group" aria-label="Exibição dos produtos">
           {visibilityFilters.map(filter => <button key={filter} type="button"
-            aria-pressed={visibility === filter} onClick={()=>{setHighlight(undefined);setVisibility(filter)}}>{filter}</button>)}
+            aria-pressed={visibility === filter} onClick={()=>{setHighlight(undefined);setVisibility(filter)}}>
+            {filter==='Visíveis' && !publicShowcase ? 'Prontos para exibir' : filter}
+          </button>)}
         </div>
         <select className="inventory-category-filter" aria-label="Filtrar por categoria"
           value={activeCategory} data-filtered={!!activeCategory} disabled={!categories.length}
@@ -356,8 +372,14 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
             onClick={()=>applyBatch('category')}>Alterar categoria</button>
         </div>
       </div>}
+      {batchNotice && notice}
     </div>}
     <section aria-label="Lista de produtos" className="inventory-list">
+      {!saved && (!batchNotice || lastHidden) && <div ref={undoFocus} tabIndex={lastHidden ? -1 : undefined}
+        className={lastHidden ? 'inventory-undo' : undefined}>
+        {batchNotice ? <span>{lastHidden?.message}</span> : notice}
+        {lastHidden && <button className="text-button" disabled={busy} onClick={undoHide}>Desfazer</button>}
+      </div>}
       {!pieces.length ? <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
         <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div> :
         !matchingPieces.length ? <div className="empty"><h2>Nenhum produto encontrado</h2>
@@ -366,7 +388,8 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           const active = p.status==='ACTIVE'
           const name = p.name?.trim() || `Peça ${p.reference}`
           const visibilityAction = active ? 'Ocultar' : 'Exibir na vitrine'
-          const status = active ? p.image ? 'Visível' : 'Ativo' : 'Oculto'
+          const visible = active && !!p.image && publicShowcase
+          const status = active ? visible ? 'Visível' : 'Ativo' : 'Oculto'
           const StatusIcon = active ? p.image ? Eye : ImageOff : EyeOff
           const thumbnail = p.image ? <Image src={p.image} alt="" unoptimized width={60} height={60}/>
             : <ImageOff aria-hidden="true"/>

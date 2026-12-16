@@ -52,7 +52,8 @@
 .panel .primary { color:white }
 .panel .outline { background:white; color:var(--petrol); padding:10px 14px; border:1px solid #879699; border-radius:10px }
 .panel .outline:hover,.panel .outline[aria-pressed=true] { background:#edf6f4; border-color:var(--petrol) }
-.panel button:disabled { cursor:not-allowed; opacity:.54 }
+.panel button:disabled,
+.panel :is(.category-actions,.inventory-order-row) button[aria-disabled=true] { cursor:not-allowed; opacity:.54 }
 .panel .shop-card { margin-top:20px; background:var(--petrol); color:white; border:0; border-radius:18px }
 .shop-card .badge { margin:0 0 10px; background:#ffd4bd }
 .shop-card {
@@ -507,7 +508,7 @@
 .category-actions .category-delete:hover { background:#fcece8 }
 @media(prefers-reduced-motion:no-preference) {
   :is(.category-actions button,.category-back) { transition:transform 150ms ease-out }
-  :is(.category-actions button,.category-back):active:not(:disabled) { transform:translateY(2px) scale(.96) }
+  :is(.category-actions button,.category-back):active:not(:disabled,[aria-disabled=true]) { transform:translateY(2px) scale(.96) }
 }
 @media(max-width:960px) {
   .inventory-row.category-row { grid-template-columns:60px minmax(0,1fr) }
