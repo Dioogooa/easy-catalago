@@ -4,39 +4,35 @@ import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags, Check, CircleAlert } from 'lucide-react'
+import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, normalizeSearch, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { organize, product, reserve, saveProductOrder, updateSelectedProducts, type ProductSave } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
+import { ProductSaveNotifications, type ProductSaveToast } from './product-save-toast'
 
 type Options = {categories:Category[];contact:Contact}
 type ProductError = Extract<Awaited<ReturnType<typeof product>>, {ok:false}>
 type EditorError = ProductError | {uncertain:true}
 
-function ProductForm({initial,categories,contact,close,headingRef}:Options & {
+function ProductForm({initial,categories,contact,close,report,clearToast,headingRef}:Options & {
   initial:Piece;close:(saved?:ProductSave)=>void;headingRef:RefCallback<HTMLHeadingElement>
+  report:(feedback:Omit<ProductSaveToast,'id'>)=>void;clearToast:()=>void
 }) {
   const [p,set] = useState(initial)
   const [busy,start] = useTransition()
   const [error,setError] = useState<EditorError>()
   const submitting = useRef(false)
-  const problem = useRef<HTMLDivElement>(null)
   const saveButton = useRef<HTMLButtonElement>(null)
   const price = amount.safeParse(p.price??'')
   const rejected = error && 'field' in error ? error : undefined
-  const uncertain = error && 'uncertain' in error
   const priceError = !price.success ? 'Exemplo de preço válido · 29,90' : rejected?.field==='price' ? rejected.message : undefined
   const pendingLabel = initial.id ? 'Salvando alterações…' : 'Cadastrando produto…'
-  const errorMessage = uncertain
-    ? `Não foi possível confirmar se o produto foi salvo. Confira a Ref. ${p.reference} na lista antes de tentar novamente.`
-    : error && 'message' in error ? error.message : undefined
 
   useEffect(()=>{
     if (!error || busy) return
     if (document.activeElement===document.body) saveButton.current?.focus({preventScroll:true})
-    problem.current?.scrollIntoView({block:'nearest'})
   },[error,busy])
 
   function submit(event:FormEvent<HTMLFormElement>) {
@@ -45,18 +41,24 @@ function ProductForm({initial,categories,contact,close,headingRef}:Options & {
     const data = uploadData(event.currentTarget)
     submitting.current = true
     setError(undefined)
+    clearToast()
     start(async()=>{
       let result: Awaited<ReturnType<typeof product>>
       try {
         result = await product(data)
       } catch {
         setError({uncertain:true})
+        report({tone:'warning',title:'Confira a gravação',
+          detail:`Não foi possível confirmar se o produto foi salvo. Confira a Ref. ${p.reference} na lista antes de tentar novamente.`})
         return
       } finally {
         submitting.current = false
       }
       if (result.ok) close(result)
-      else setError(result)
+      else {
+        setError(result)
+        report({tone:'error',title:'Não foi possível salvar',detail:result.message})
+      }
     })
   }
 
@@ -66,7 +68,10 @@ function ProductForm({initial,categories,contact,close,headingRef}:Options & {
     <p>Só a foto é obrigatória. A referência identifica a peça no pedido.</p>
     <div className="split">
       <section><form id="piece" onSubmit={submit} onChange={event=>{
-        if (event.target instanceof HTMLInputElement && rejected?.field === event.target.name) setError(undefined)
+        if (event.target instanceof HTMLInputElement && rejected?.field === event.target.name) {
+          setError(undefined)
+          clearToast()
+        }
       }}>
         <fieldset className="product-fields" disabled={busy} aria-label="Dados do produto">
           <input type="hidden" name="reference" value={p.reference}/>
@@ -107,12 +112,6 @@ function ProductForm({initial,categories,contact,close,headingRef}:Options & {
       <section className="sticky"><h2>Prévia do pedido</h2><p>WhatsApp · 1 unidade</p>
         <div className="bubble">{preview(contact,orderItem({...p,price:price.data??null}))}</div>
         <div role="status" className="inventory-sr-only">{busy ? pendingLabel : ''}</div>
-        <div ref={problem} className="product-save-problem" data-visible={!!errorMessage}>
-          <div role="alert" className="product-save-error">
-            {errorMessage && <><CircleAlert aria-hidden="true"/><span>{errorMessage}</span></>}
-          </div>
-          {uncertain && <a href="/admin/produtos" target="_blank" rel="noopener">Conferir lista (nova aba)</a>}
-        </div>
         <button ref={saveButton} type="submit" form="piece" className="primary wide product-submit" aria-disabled={busy}>
           {busy && <span className="product-save-indicator" aria-hidden="true"/>}
           {busy ? pendingLabel : 'Salvar produto'}
@@ -148,18 +147,29 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   })
   const [current,set] = useState<Piece>()
   const shouldFocusHeading = useRef(false)
+  const headingTarget = useRef<HTMLHeadingElement>(null)
   const focusHeading = useCallback((heading:HTMLHeadingElement|null)=>{
+    headingTarget.current = heading
     if (!heading || !shouldFocusHeading.current) return
     shouldFocusHeading.current = false
     heading.focus()
   },[])
   const [saved,setSaved] = useState<ProductSave>()
+  const [toast,setToast] = useState<ProductSaveToast>()
+  const toastId = useRef(0)
+  const dismissToast = useCallback((id:number,restoreFocus?:boolean)=>{
+    if (restoreFocus) headingTarget.current?.focus({preventScroll:true})
+    setToast(currentToast=>currentToast?.id===id ? undefined : currentToast)
+  },[setToast])
+
+  function showToast(feedback:Omit<ProductSaveToast,'id'>) {
+    setToast({...feedback,id:++toastId.current})
+  }
   const [highlight,setHighlight] = useState<string>()
   const [unrefreshed,setUnrefreshed] = useState<{id:string;pieces:Piece[]}>()
   const staleProduct = unrefreshed?.pieces===pieces ? unrefreshed.id : undefined
   const [refreshing,startRefresh] = useTransition()
   const savedPiece = saved && pieces.find(piece=>piece.id===saved.id)
-  const savedVisible = !!saved && matchingPieces.some(piece=>piece.id===saved.id)
   const router = useRouter()
   const [lastHidden, setLastHidden] = useState<string>()
   const undoFocus = useRef<HTMLParagraphElement>(null)
@@ -168,6 +178,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   function clearSaved() {
     setSaved(undefined)
     setHighlight(undefined)
+    setToast(undefined)
   }
 
   function changeVisibility(piece: Piece) {
@@ -261,25 +272,24 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
       }}><Plus aria-hidden="true"/> Novo produto</button>
     </div></div>}
-    <div className="product-save-confirmation" data-visible={!current && (!!saved || !!staleProduct)}>
-      <div role="status" className="product-save-status">
-        {saved && <>
-          <span className="product-save-check"><Check aria-hidden="true"/></span>
-          <span>{saved.operation==='created' ? 'Produto cadastrado' : 'Alterações do produto salvas'} · Ref. {saved.reference}</span>
-        </>}
-      </div>
-      {!current && staleProduct && <div className="product-save-followup">
-        <p>Atualize a lista para abrir o produto salvo.</p>
-        <button type="button" className="outline" disabled={refreshing}
-          onClick={()=>startRefresh(()=>router.refresh())}>{refreshing ? 'Atualizando lista…' : 'Atualizar lista'}</button>
-      </div>}
-      {savedPiece && !savedVisible && !staleProduct && <div className="product-save-followup">
-        <p>O produto está fora dos filtros atuais.</p>
-        <button type="button" className="outline" onClick={()=>focus(savedPiece)}>Ver produto</button>
-      </div>}
-    </div>
-    {current ? <ProductForm initial={current} contact={contact} categories={categories} headingRef={focusHeading} close={result=>{
+    <ProductSaveNotifications toast={toast} dismiss={dismissToast}
+      persistent={toast?.tone!=='success' || !!staleProduct}
+      action={toast?.tone==='warning' ? {label:'Conferir lista (nova aba)',href:'/admin/produtos'}
+        : toast?.tone==='success' && staleProduct ? {label:refreshing ? 'Atualizando lista…' : 'Atualizar lista',
+          disabled:refreshing,run:()=>startRefresh(()=>router.refresh())}
+        : toast?.tone==='success' && savedPiece ? {label:'Ver produto',run:()=>focus(savedPiece)}
+        : undefined}/>
+    {!current && staleProduct && !toast && <div className="product-save-followup">
+      <p>Atualize a lista para abrir o produto salvo.</p>
+      <button type="button" className="outline" disabled={refreshing}
+        onClick={()=>startRefresh(()=>router.refresh())}>{refreshing ? 'Atualizando lista…' : 'Atualizar lista'}</button>
+    </div>}
+    {current ? <ProductForm initial={current} contact={contact} categories={categories} headingRef={focusHeading}
+      report={showToast} clearToast={()=>setToast(undefined)} close={result=>{
       setSaved(result)
+      if (result) showToast({tone:'success',title:result.operation==='created' ? 'Produto cadastrado' : 'Alterações do produto salvas',
+        detail:'Ref. '+result.reference+(result.listNeedsRefresh ? ' · Atualize a lista para abrir o produto.' : '')})
+      else setToast(undefined)
       if (result?.listNeedsRefresh) setUnrefreshed({id:result.id,pieces})
       setHighlight(result?.listNeedsRefresh ? undefined : result?.id)
       focus()
