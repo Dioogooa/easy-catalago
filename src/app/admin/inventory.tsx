@@ -1,9 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type RefCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useReducedMotion } from 'motion/react'
+import { useAnimate } from 'motion/react-mini'
 import { Plus, ListOrdered, ArrowLeft, PackageOpen, Pencil, Eye, EyeOff, ImageOff, Trash2, Tags } from 'lucide-react'
 import { amount, normalizeSearch, type Piece, type Contact, type Category } from '@/lib/catalog'
 import { preview, currency, orderItem } from '@/lib/whatsapp'
@@ -137,6 +139,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   const [ordering,setOrdering] = useState(false)
   const modeHeading = useRef<HTMLHeadingElement>(null)
   const orderTrigger = useRef<HTMLButtonElement>(null)
+  const pendingOrderFocus = useRef(false)
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [visibility, setVisibility] = useState(initialVisibility)
@@ -151,6 +154,21 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     return normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
   })
   const [current,set] = useState<Piece>()
+  const editing = !!current
+  const previousView = useRef(editing)
+  const reducedMotion = useReducedMotion()
+  const [view,animateView] = useAnimate<HTMLDivElement>()
+
+  useLayoutEffect(()=>{
+    const changed = previousView.current !== editing
+    previousView.current = editing
+    if (!changed || ordering || reducedMotion || !view.current) return
+    const animation = animateView(view.current,{
+      transform:[`translateX(${editing ? 28 : -28}px)`,'none'],
+      opacity:[.74,1],
+    },{duration:.22,ease:[.23,1,.32,1]})
+    return ()=>animation.cancel()
+  },[animateView,editing,ordering,reducedMotion,view])
   const shouldFocusHeading = useRef(false)
   const headingTarget = useRef<HTMLHeadingElement>(null)
   const focusHeading = useCallback((heading:HTMLHeadingElement|null)=>{
@@ -171,6 +189,13 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     setToast({...feedback,id:++toastId.current})
   }
   const [highlight,setHighlight] = useState<string>()
+  useEffect(()=>{
+    if (!highlight) return
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const clearHighlight = ()=>setHighlight(undefined)
+    media.addEventListener('change',clearHighlight)
+    return ()=>media.removeEventListener('change',clearHighlight)
+  },[highlight])
   const [unrefreshed,setUnrefreshed] = useState<{id:string;pieces:Piece[]}>()
   const staleProduct = unrefreshed?.pieces===pieces ? unrefreshed.id : undefined
   const [refreshing,startRefresh] = useTransition()
@@ -179,6 +204,14 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   const [lastHidden, setLastHidden] = useState<string>()
   const undoFocus = useRef<HTMLParagraphElement>(null)
   const {busy,run,notice,clearNotice} = useTask()
+
+  useLayoutEffect(()=>{
+    if (busy || !pendingOrderFocus.current) return
+    pendingOrderFocus.current = false
+    if (ordering) modeHeading.current?.focus()
+    else if (orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
+    else headingTarget.current?.focus()
+  },[busy,ordering])
 
   function clearSaved() {
     setSaved(undefined)
@@ -288,8 +321,8 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   }
 
   function toggleOrdering(open: boolean) {
+    pendingOrderFocus.current = true
     setOrdering(open)
-    requestAnimationFrame(()=>open ? modeHeading.current?.focus() : orderTrigger.current?.focus())
   }
 
   if (ordering) return <main>
@@ -299,7 +332,15 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
       save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered),()=>toggleOrdering(false))}/>
   </main>
 
-  return <main>
+  return <main className="inventory-main">
+    <PanelNotifications toast={toast} dismiss={dismissToast}
+      persistent={toast?.tone!=='success' || !!staleProduct}
+      action={toast?.tone==='warning' ? {label:'Conferir lista (nova aba)',href:'/admin/produtos'}
+        : toast?.tone==='success' && staleProduct ? {label:refreshing ? 'Atualizando lista…' : 'Atualizar lista',
+          disabled:refreshing,run:()=>startRefresh(()=>router.refresh())}
+        : toast?.tone==='success' && savedPiece ? {label:'Ver produto',run:()=>focus(savedPiece)}
+        : undefined}/>
+    <div ref={view} data-inventory-view={editing ? "editor" : "list"}>
     {!current && <div className="heading"><h1 ref={focusHeading} tabIndex={-1}>Produtos</h1><div className="bar">
       <Link href="/admin/categorias" className="outline"><Tags aria-hidden="true"/> Categorias</Link>
       <button ref={orderTrigger} className="outline" disabled={busy || !!selection || pieces.length<2} onClick={()=>{
@@ -314,13 +355,6 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
       }}><Plus aria-hidden="true"/> Novo produto</button>
     </div></div>}
-    <PanelNotifications toast={toast} dismiss={dismissToast}
-      persistent={toast?.tone!=='success' || !!staleProduct}
-      action={toast?.tone==='warning' ? {label:'Conferir lista (nova aba)',href:'/admin/produtos'}
-        : toast?.tone==='success' && staleProduct ? {label:refreshing ? 'Atualizando lista…' : 'Atualizar lista',
-          disabled:refreshing,run:()=>startRefresh(()=>router.refresh())}
-        : toast?.tone==='success' && savedPiece ? {label:'Ver produto',run:()=>focus(savedPiece)}
-        : undefined}/>
     {!current && staleProduct && !toast && <div className="product-save-followup">
       <p>Atualize a lista para abrir o produto salvo.</p>
       <button type="button" className="outline" disabled={refreshing}
@@ -333,7 +367,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
         detail:'Ref. '+result.reference+(result.listNeedsRefresh ? ' · Atualize a lista para abrir o produto.' : '')})
       else setToast(undefined)
       if (result?.listNeedsRefresh) setUnrefreshed({id:result.id,pieces})
-      setHighlight(result?.listNeedsRefresh ? undefined : result?.id)
+      setHighlight(!result?.listNeedsRefresh && !reducedMotion ? result?.id : undefined)
       focus()
     }}/> : <>
     {lastHidden && <div className="inventory-undo">
@@ -425,7 +459,9 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           const edit = ()=>focus(p)
           const editDisabled = busy || staleProduct===p.id
           return <li key={p.id} className="inventory-row" data-selection={!!selection}
-            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? ()=>setHighlight(undefined) : undefined}>
+            data-recently-saved={highlight===p.id} onAnimationEnd={highlight===p.id ? event=>{
+              if (event.animationName==='product-row-saved') setHighlight(undefined)
+            } : undefined}>
             {selection && <label className="inventory-checkbox">
               <input type="checkbox" checked={selection.has(p.id)} disabled={busy}
                 aria-label={`Selecionar ${name}`} onChange={event=>markProducts([p.id],event.currentTarget.checked)}/>
@@ -460,6 +496,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
         })}</ul>}
     </section>
     </>}
+    </div>
     <DeleteConfirmation dialog={deleteDialog} content={deleteBatch?.content} finish={finishDelete}
       cancel={()=>closeDelete('cancel')} confirm={()=>closeDelete('confirm')}/>
   </main>

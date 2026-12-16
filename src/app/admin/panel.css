@@ -572,3 +572,5 @@
   }
   @keyframes product-row-saved { to { opacity:0 } }
 }
+
+.panel .inventory-main { overflow-x:clip; overflow-clip-margin:8px }
