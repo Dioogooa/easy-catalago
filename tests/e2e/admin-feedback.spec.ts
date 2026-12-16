@@ -260,7 +260,7 @@ pilot('confirma a exclusão de categoria com movimento e preserva o produto', as
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Categorias', exact: true })).toBeFocused()
   await expect(actions).toHaveCount(0)
-  await expect(page.getByRole('status').filter({ hasText: 'Alteração salva.' })).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Categoria excluída' })).toContainText('Os produtos continuam na loja, sem categoria.')
   expect(requests).toBe(1)
   expect(await prisma.category.findUnique({ where: { id: category.id } })).toBeNull()
   expect(await prisma.product.findUnique({ where: { id: product.id } })).toMatchObject({ categoryId: null, name: 'Bolsa' })
@@ -337,4 +337,64 @@ pilot('confirma exclusão em lote pelo total selecionado e mantém a proteção 
   await expect(page.getByRole('checkbox', { name: 'Selecionar Pulseira de teste' })).toBeChecked()
   expect(requests).toBe(2)
   expect(await prisma.product.count({ where: { id: remaining.id } })).toBe(1)
+})
+
+pilot('mostra o resultado de categorias em toasts e mantém o formulário após erro', async ({ page, storeId, isMobile }, info) => {
+  await prisma.category.create({data:{storeId,name:'Categoria inicial',slug:'inicial'}})
+  await page.setViewportSize(isMobile ? { width: 390, height: 850 } : { width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/admin/categorias')
+  const name = page.getByLabel('Nome da categoria')
+  const submit = page.getByRole('button', { name: 'Criar categoria' })
+  await name.fill('   ')
+  await submit.click()
+  const error = page.getByRole('article', { name: 'Não foi possível concluir a ação' })
+  await expect(error).toContainText('Informe o nome.')
+  await expect(name).toHaveValue('   ')
+  await expect(error).toHaveAttribute('data-tone', 'error')
+  const close = error.getByRole('button', { name: 'Fechar notificação' })
+  await close.focus()
+  await close.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Categorias', exact: true })).toBeFocused()
+
+  const gate = Promise.withResolvers<void>()
+  await page.route('**/admin/categorias', async route => {
+    if (route.request().method() === 'POST') await gate.promise
+    await route.continue()
+  })
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const toast = document.querySelector('article[data-tone="success"][data-state="open"]')
+      if (!toast) return
+      const transform = getComputedStyle(toast).transform
+      if (transform !== 'none' && new DOMMatrix(transform).m41 > 20) {
+        document.documentElement.dataset.categoryToastEntered = 'true'
+        observer.disconnect()
+      }
+    })
+    observer.observe(document.body, {attributes:true,childList:true,subtree:true})
+  })
+  await name.fill('Acessórios')
+  await submit.click()
+  const toast = page.getByRole('article', { name: 'Categoria criada' })
+  try {
+    await expect(submit).toBeDisabled()
+    await expect(toast).toHaveCount(0)
+  } finally {
+    gate.resolve()
+  }
+  await expect(toast).toContainText('Acessórios')
+  await expect(page.locator('html')).toHaveAttribute('data-category-toast-entered', 'true')
+  await expect(toast).toHaveCSS('transform', 'none')
+  await expect(name).toHaveValue('')
+  await expect(page.getByRole('status').filter({hasText:'Categoria criada · Acessórios'})).toHaveCount(1)
+  await toast.screenshot({path:info.outputPath('categoria-criada.png')})
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('group',{name:'Ações de Acessórios'}).getByRole('button',{name:'Mover para cima'}).click()
+  const moved = page.getByRole('article',{name:'Posição da categoria atualizada'})
+  await expect(moved).toContainText('Acessórios')
+  await expect(moved).toHaveCSS('transform', 'none')
+  await expect(page.getByRole('region',{name:'Lista de categorias'}).getByRole('heading'))
+    .toHaveText(['Acessórios','Categoria inicial'])
 })
