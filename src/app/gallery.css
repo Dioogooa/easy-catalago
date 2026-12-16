@@ -18,20 +18,20 @@
     justify-self:start;
   }
   .orders .front .list > li .add { padding-inline:16px }
-  .orders .front .list > li .gallery-details :is(.add,.stepper) { margin-inline-start:auto }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
     .orders .front .list > li .add:enabled:hover:not(:active) { transform:translateY(-2px) }
   }
 }
-.front dialog.gallery { width:min(94%,820px); color:inherit; padding:0 20px 28px; background:var(--product-surface) }
-.front .gallery header { display:flex; justify-content:flex-end; background:var(--product-surface); padding-block:10px }
+.storefront-dialog .gallery { width:min(100%,820px); padding:0 clamp(14px,3vw,24px) 24px }
+.orders .gallery .add { background:var(--tone); color:var(--button-ink); border:0 }
+.orders .gallery .add:focus-visible { outline-color:var(--tone) }
 .gallery-body { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); column-gap:24px }
-.front .gallery .large { object-fit:contain; width:100%; max-height:56dvh }
-.gallery-body h2 { margin-bottom:10px }
-.front .gallery-body p { color:inherit; white-space:pre-line; margin-top:16px }
+.storefront-dialog .gallery .large { object-fit:contain; width:100%; max-height:56dvh }
+.gallery-body p { color:inherit; white-space:pre-line; margin-top:16px }
 .thumbs { display:flex; gap:8px; margin-top:12px }
-.front .thumbs button { padding:3px; border-radius:12px; width:min(21%,64px) }
-.front .thumbs img { border-radius:8px }
+.gallery .thumbs button { padding:3px; border-radius:12px; width:min(21%,64px) }
+.gallery .thumbs img { border-radius:8px }
+.gallery .thumbs button[aria-pressed=true] { outline:2px solid currentColor; outline-offset:-2px }
 .gallery-actions { display:flex; justify-content:flex-end }
 @media(width > 620px) {
   .gallery-body { position:relative; grid-template-rows:auto 1fr }
@@ -39,13 +39,13 @@
   .gallery-body .thumbs { grid-area:2 / 1; align-self:start }
   .gallery-details { grid-area:1 / 2; contain:size; overflow:auto }
   .gallery-body:has(.gallery-actions) .gallery-details { margin-bottom:60px }
+  .gallery-details :is(.add,.stepper) { margin-inline-start:auto }
   .gallery-actions { position:absolute; grid-area:1 / 2 / 2 / 3; inset:auto 0 0 auto }
 }
 @media(max-width:620px) {
   .gallery-body { grid-template-columns:minmax(0,1fr) }
   .gallery-details { margin-top:16px }
-  .front dialog.gallery { margin:auto; border-radius:18px }
-  .front .gallery .large { max-height:40dvh }
+  .storefront-dialog .gallery .large { max-height:40dvh }
   .gallery-actions { margin-top:20px }
   .gallery-actions .send { width:100% }
 }

@@ -12,10 +12,10 @@ import { heroNameSize } from '@/lib/design'
 import { currency, orderItem, preview } from '@/lib/whatsapp'
 import './shopfront.css'
 
-export function Shopfront({name,theme,pieces,categories,contact,controls,contactAction,onReviewOrder,mini=false,staticPreview=false,previewImageSizes}:{
+export function Shopfront({name,theme,pieces,categories,contact,controls,contactAction,onOpenGallery,mini=false,staticPreview=false,previewImageSizes}:{
   name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
   contactAction?:React.ReactNode
-  onReviewOrder?:()=>void
+  onOpenGallery?:(piece:Piece, trigger:HTMLButtonElement)=>void
   staticPreview?:boolean
   previewImageSizes?:string
 }) {
@@ -62,7 +62,7 @@ export function Shopfront({name,theme,pieces,categories,contact,controls,contact
       <ul className={theme.layout==='LIST'?'list':''}>
         {results.map(p=><li key={p.id} style={{'--paper-color':theme.backgroundColor} as React.CSSProperties}>
           {embedded ? <Image unoptimized={!previewImageSizes} sizes={previewImageSizes} alt={p.name??p.reference} src={p.image!} width={480} height={480}/> :
-            <ProductPhoto piece={p} onReviewOrder={onReviewOrder}>{controls?.(p)}</ProductPhoto>}
+            <ProductPhoto piece={p} open={onOpenGallery}/>}
           <div>{p.name ? <b>{p.name}</b> : <span>Ref. {p.reference}</span>}
             {p.description && <div>{p.description}</div>}
             <b className="value">{p.price===null?'Preço a consultar':currency(Number(p.price))}</b>
