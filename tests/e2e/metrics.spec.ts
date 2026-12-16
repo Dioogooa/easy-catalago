@@ -112,6 +112,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await expect(galleryReview).toHaveCount(0)
     await gallery.getByRole('button', { name: /Adicionar Maré/ }).click()
     await expect(galleryReview).toBeVisible()
+    await expect(gallery.locator('.motion-dialog-card')).toHaveCSS('transform','none')
     if ((page.viewportSize()?.width ?? 0) > 620) {
       const photo = await gallery.locator('.large').boundingBox()
       const action = await galleryReview.boundingBox()
@@ -179,6 +180,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     await context.grantPermissions(['clipboard-read','clipboard-write'])
     await dialog.getByRole('button', { name: 'Copiar mensagem' }).click()
     await expect(dialog.getByText('Mensagem copiada.')).toBeVisible()
+    await expect(dialog.getByText(/A loja atualizou/)).toBeVisible()
     expect(await clicks()).toBe(0)
     await page.screenshot({ path: info.outputPath('revisao.png'), scale: 'css' })
 
@@ -192,6 +194,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
       await expect.poll(() => requests.length).toBe(i)
       expect(await clicks()).toBe(1)
     }
+    await expect(dialog.getByText(/A loja atualizou/)).toHaveCount(0)
     expect(requests[0]!.pathname).toBe('/5521999999999')
     expect(requests[0]!.searchParams.get('text')).toContain(note)
     expect(requests[0]!.searchParams.get('text')).toContain(piece.reference)
