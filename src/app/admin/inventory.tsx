@@ -10,7 +10,7 @@ import { preview, currency, orderItem } from '@/lib/whatsapp'
 import { organize, product, reserve, saveProductOrder, updateSelectedProducts, type ProductSave } from './manage'
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
-import { ProductSaveNotifications, type ProductSaveToast } from './product-save-toast'
+import { PanelNotifications, type PanelToast } from './panel-toast'
 import { DeleteConfirmation, type DeleteConfirmationContent } from './delete-confirmation'
 
 type Options = {categories:Category[];contact:Contact}
@@ -19,7 +19,7 @@ type EditorError = ProductError | {uncertain:true}
 
 function ProductForm({initial,categories,contact,close,report,clearToast,headingRef}:Options & {
   initial:Piece;close:(saved?:ProductSave)=>void;headingRef:RefCallback<HTMLHeadingElement>
-  report:(feedback:Omit<ProductSaveToast,'id'>)=>void;clearToast:()=>void
+  report:(feedback:Omit<PanelToast,'id'>)=>void;clearToast:()=>void
 }) {
   const [p,set] = useState(initial)
   const [busy,start] = useTransition()
@@ -160,14 +160,14 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     heading.focus()
   },[])
   const [saved,setSaved] = useState<ProductSave>()
-  const [toast,setToast] = useState<ProductSaveToast>()
+  const [toast,setToast] = useState<PanelToast>()
   const toastId = useRef(0)
   const dismissToast = useCallback((id:number,restoreFocus?:boolean)=>{
     if (restoreFocus) headingTarget.current?.focus({preventScroll:true})
     setToast(currentToast=>currentToast?.id===id ? undefined : currentToast)
   },[setToast])
 
-  function showToast(feedback:Omit<ProductSaveToast,'id'>) {
+  function showToast(feedback:Omit<PanelToast,'id'>) {
     setToast({...feedback,id:++toastId.current})
   }
   const [highlight,setHighlight] = useState<string>()
@@ -314,7 +314,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
           categoryId:null,image:null,includeDescription:false,status:'ACTIVE'}))
       }}><Plus aria-hidden="true"/> Novo produto</button>
     </div></div>}
-    <ProductSaveNotifications toast={toast} dismiss={dismissToast}
+    <PanelNotifications toast={toast} dismiss={dismissToast}
       persistent={toast?.tone!=='success' || !!staleProduct}
       action={toast?.tone==='warning' ? {label:'Conferir lista (nova aba)',href:'/admin/produtos'}
         : toast?.tone==='success' && staleProduct ? {label:refreshing ? 'Atualizando lista…' : 'Atualizar lista',

@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CheckCircle2, CircleAlert, TriangleAlert, X } from 'lucide-react'
 import { AnimatePresence, LazyMotion, domAnimation, useIsPresent, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
-import styles from './product-save-toast.module.css'
+import styles from './panel-toast.module.css'
 
 type ToastAction =
   | { label: string; run: () => void; disabled?: boolean }
   | { label: string; href: string }
 
-export type ProductSaveToast = {
+export type PanelToast = {
   id: number
   tone: 'success' | 'warning' | 'error'
   title: string
@@ -18,7 +18,7 @@ export type ProductSaveToast = {
 }
 
 type Props = {
-  toast?: ProductSaveToast
+  toast?: PanelToast
   action?: ToastAction
   persistent: boolean
   dismiss: (id: number, restoreFocus?: boolean) => void
@@ -29,7 +29,7 @@ const enter = { x: 76, y: 12, scale: 0.94, opacity: 0.22 }
 const resting = { x: 0, y: 0, scale: 1, opacity: 1 }
 const leave = { x: 96, y: 14, scale: 0.96, opacity: 0 }
 
-function ToastCard({ toast, action, persistent, dismiss }: Props & { toast: ProductSaveToast }) {
+function ToastCard({ toast, action, persistent, dismiss }: Props & { toast: PanelToast }) {
   const present = useIsPresent()
   const reducedMotion = useReducedMotion()
   const card = useRef<HTMLElement>(null)
@@ -81,9 +81,9 @@ function ToastCard({ toast, action, persistent, dismiss }: Props & { toast: Prod
   )
 }
 
-export function ProductSaveNotifications({ toast, action, persistent, dismiss }: Props) {
+export function PanelNotifications({ toast, action, persistent, dismiss }: Props) {
   return <>
-    <div className="inventory-sr-only" role="status" aria-atomic="true">
+    <div className={styles.announcement} role="status" aria-atomic="true">
       {toast && <span key={toast.id}>{toast.title} · {toast.detail}</span>}
     </div>
     <div className={styles.viewport}>
