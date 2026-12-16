@@ -486,7 +486,8 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
       await candidate.check()
       await button('Adicionar à categoria').click()
       await expect(members.getByRole('heading',{name:member.name!})).toBeVisible()
-      await expect(page.getByRole('article',{name:'Produto adicionado à categoria'})).toContainText(member.name!)
+      await expect(page.getByRole('article',{name:'Produto adicionado à categoria'})
+        .filter({hasText:member.name!})).toBeVisible()
     }
     await button('Organizar produtos').click()
     const categoryOrder = page.getByRole('region',{name:'Ordem dos produtos'})
