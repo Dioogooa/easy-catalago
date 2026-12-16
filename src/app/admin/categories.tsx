@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
 import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
@@ -12,6 +12,8 @@ import { category, organize, renameCategory, saveProductOrder, updateSelectedPro
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
+  const [categoryName,setCategoryName] = useState('')
+  const [newCategoryName,setNewCategoryName] = useState('')
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
@@ -20,6 +22,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const deleteTrigger = useRef<HTMLButtonElement>(null)
   const deleteDecision = useRef<'cancel' | 'confirm' | undefined>(undefined)
   const heading = useRef<HTMLHeadingElement>(null)
+  const orderTrigger = useRef<HTMLButtonElement>(null)
+  const pendingFocus = useRef<'heading' | 'order-trigger' | undefined>(undefined)
   const {busy,run} = useTask()
   const [toast,setToast] = useState<PanelToast>()
   const toastId = useRef(0)
@@ -32,6 +36,14 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const notification = <PanelNotifications toast={toast} persistent={toast?.tone==='error'} dismiss={dismissToast}/>
   const pending = <div role="status">{busy ? 'Aguarde…' : ''}</div>
   const current = items.find(item=>item.id===editing)
+
+  useLayoutEffect(()=>{
+    const target = pendingFocus.current
+    if (busy || !target) return
+    pendingFocus.current = undefined
+    if (target==='order-trigger' && orderTrigger.current && !orderTrigger.current.disabled) orderTrigger.current.focus()
+    else heading.current?.focus()
+  },[busy,editing,ordering])
 
   function runCategoryTask(job: ()=>Promise<Result>, success: Pick<PanelToast, 'title' | 'detail'>, afterSuccess?: ()=>void) {
     if (busy || taskInFlight.current) return
@@ -53,8 +65,9 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     setProductQuery('')
     setSelectedProduct('')
     setOrdering(false)
+    setCategoryName(items.find(item=>item.id===key)?.name ?? '')
+    pendingFocus.current = 'heading'
     setEditing(key)
-    requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
   }
 
   function askToDelete(item: Category, productCount: number, trigger: HTMLButtonElement) {
@@ -112,7 +125,10 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     const matchingCandidates = candidates.filter(piece=>
       normalizeSearch(piece.name ?? '').includes(term) || normalizeSearch(piece.reference).includes(term)
     )
-    const finishOrder = ()=>open(current.id)
+    const finishOrder = ()=>{
+      pendingFocus.current = 'order-trigger'
+      setOrdering(false)
+    }
 
     if (ordering) return <main>
       {notification}
@@ -131,9 +147,12 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         <form onSubmit={event=>{
           event.preventDefault()
           const name = new FormData(event.currentTarget).get('name')
-          runCategoryTask(()=>renameCategory(current.id,name),{title:'Categoria atualizada',detail:String(name ?? '').trim()})
+          const savedName = String(name ?? '').trim()
+          runCategoryTask(()=>renameCategory(current.id,name),{title:'Categoria atualizada',detail:savedName},
+            ()=>setCategoryName(savedName))
         }}>
-          <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
+          <label>Nome da categoria<input name="name" value={categoryName} required maxLength={120}
+            onChange={event=>setCategoryName(event.currentTarget.value)}/></label>
           <button className="primary" disabled={busy}>Salvar categoria</button>
         </form>
         {pending}
@@ -141,9 +160,9 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       <section aria-labelledby="category-products">
         <div className="heading">
           <h2 id="category-products">Produtos da categoria</h2>
-          <button type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
+          <button ref={orderTrigger} type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
+            pendingFocus.current = 'heading'
             setOrdering(true)
-            requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
           }}><ListOrdered aria-hidden="true"/> Organizar produtos</button>
         </div>
         {candidates.length>0 && <form onSubmit={event=>{
@@ -210,11 +229,11 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     <section aria-label="Criar categoria">
       <form onSubmit={event=>{
         event.preventDefault()
-        const form = event.currentTarget
-        const data = new FormData(form)
-        runCategoryTask(()=>category(data),{title:'Categoria criada',detail:String(data.get('name') ?? '').trim()},()=>form.reset())
+        const data = new FormData(event.currentTarget)
+        runCategoryTask(()=>category(data),{title:'Categoria criada',detail:newCategoryName.trim()},()=>setNewCategoryName(''))
       }}>
-        <label>Nome da categoria<input name="name" required maxLength={120} placeholder="Ex. Acessórios"/></label>
+        <label>Nome da categoria<input name="name" value={newCategoryName} required maxLength={120} placeholder="Ex. Acessórios"
+          onChange={event=>setNewCategoryName(event.currentTarget.value)}/></label>
         <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Criar categoria</button>
       </form>
     </section>
