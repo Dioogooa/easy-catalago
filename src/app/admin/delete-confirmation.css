@@ -1,0 +1,38 @@
+.delete-confirmation-card {
+  display:grid;
+  gap:16px;
+  width:min(100%,440px);
+  padding:clamp(16px,4vw,24px);
+}
+.delete-confirmation-icon {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:#f8e1dd;
+  color:#872e29;
+}
+.delete-confirmation-copy {
+  display:grid;
+  gap:6px;
+  overflow-wrap:anywhere;
+}
+.delete-confirmation-copy h2 { font-size:1.25rem; line-height:1.25 }
+.delete-confirmation-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:8px;
+}
+.delete-confirmation-actions button { min-height:44px }
+.panel .delete-confirmation-actions .delete-confirmation-confirm { background:#872e29; border-color:#872e29; color:white }
+
+@media (max-width:480px) {
+  .delete-confirmation-actions button { flex:1 1 auto }
+}
+
+@media (forced-colors: active) {
+  .delete-confirmation-icon { border:1px solid CanvasText }
+  .motion-dialog .delete-confirmation-card { border-color:CanvasText }
+}
