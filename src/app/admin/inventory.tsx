@@ -11,6 +11,7 @@ import { organize, product, reserve, saveProductOrder, updateSelectedProducts, t
 import { InventoryOrder } from './inventory-order'
 import { Upload, uploadData, useTask } from './controls'
 import { ProductSaveNotifications, type ProductSaveToast } from './product-save-toast'
+import { DeleteConfirmation, type DeleteConfirmationContent } from './delete-confirmation'
 
 type Options = {categories:Category[];contact:Contact}
 type ProductError = Extract<Awaited<ReturnType<typeof product>>, {ok:false}>
@@ -127,6 +128,10 @@ type Visibility = typeof visibilityFilters[number]
 export function Inventory({pieces,categories,contact,initialVisibility}:Options & {pieces:Piece[];initialVisibility:Visibility}) {
   const [selection,setSelection] = useState<Set<string>>()
   const [batchCategory,setBatchCategory] = useState('')
+  const [deleteBatch,setDeleteBatch] = useState<{ids: string[]; content: DeleteConfirmationContent}>()
+  const deleteDialog = useRef<HTMLDialogElement>(null)
+  const deleteTrigger = useRef<HTMLButtonElement>(null)
+  const deleteDecision = useRef<'cancel' | 'confirm' | undefined>(undefined)
   const selectTrigger = useRef<HTMLButtonElement>(null)
   const selectResults = useRef<HTMLButtonElement>(null)
   const [ordering,setOrdering] = useState(false)
@@ -228,21 +233,58 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     })
   }
 
-  function applyBatch(action: 'hide' | 'show' | 'category' | 'delete') {
-    if (!selectedIds.length) return
-    if (action === 'delete' && !window.confirm(
-      `Excluir permanentemente ${selectedIds.length === 1 ? '1 produto' : `${selectedIds.length} produtos`}?`
-    )) return
+  function applyBatch(action: 'hide' | 'show' | 'category' | 'delete', ids = selectedIds) {
+    if (!ids.length) return
     const input = action === 'category'
-      ? {action, ids:selectedIds, categoryId:batchCategory==='none' ? null : batchCategory}
-      : {action, ids:selectedIds}
+      ? {action, ids, categoryId:batchCategory==='none' ? null : batchCategory}
+      : {action, ids}
     clearSaved()
     run(()=>updateSelectedProducts(input),()=>{
       setLastHidden(undefined)
       setSelection(new Set())
       setBatchCategory('')
-      requestAnimationFrame(()=>selectTrigger.current?.focus())
+      if (action !== 'delete') requestAnimationFrame(()=>selectTrigger.current?.focus())
     })
+  }
+
+  function askToDelete(trigger: HTMLButtonElement) {
+    if (busy || !selectedIds.length || deleteBatch || deleteDialog.current?.open) return
+    deleteTrigger.current = trigger
+    deleteDecision.current = undefined
+    trigger.focus({ preventScroll: true })
+
+    const count = selectedIds.length
+    const outside = count - selectedInResults
+    const affected = count === 1 ? 'O produto selecionado será removido da loja.' :
+      'Os produtos selecionados serão removidos da loja.'
+    const outsideNotice = outside === 0 ? '' : outside === 1 ? ' 1 produto da seleção está fora dos resultados atuais.' :
+      ` ${outside.toLocaleString('pt-BR')} produtos da seleção estão fora dos resultados atuais.`
+    setDeleteBatch({
+      ids: selectedIds,
+      content: {
+        title: count === 1 ? 'Excluir 1 produto?' : `Excluir ${count.toLocaleString('pt-BR')} produtos?`,
+        description: `A exclusão é permanente. ${affected}${outsideNotice}`,
+        confirmLabel: count === 1 ? 'Excluir produto' : 'Excluir produtos',
+        sheet: window.matchMedia('(max-width:780px)').matches,
+      },
+    })
+  }
+
+  function closeDelete(decision: 'cancel' | 'confirm') {
+    if (!deleteBatch || deleteDecision.current) return
+    deleteDecision.current = decision
+    setDeleteBatch(undefined)
+    if (decision === 'confirm') applyBatch('delete',deleteBatch.ids)
+  }
+
+  function finishDelete() {
+    deleteDialog.current?.close()
+    const trigger = deleteTrigger.current
+    if (deleteDecision.current === 'cancel' && trigger?.isConnected && !trigger.disabled) {
+      trigger.focus({ preventScroll: true })
+    } else {
+      headingTarget.current?.focus()
+    }
   }
 
   function toggleOrdering(open: boolean) {
@@ -350,7 +392,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
             onClick={()=>applyBatch('show')}><Eye aria-hidden="true"/></button>
           <button className="outline inventory-delete" type="button" disabled={busy}
             aria-label="Excluir produtos" title="Excluir produtos"
-            onClick={()=>applyBatch('delete')}><Trash2 aria-hidden="true"/></button>
+            onClick={event=>askToDelete(event.currentTarget)}><Trash2 aria-hidden="true"/></button>
         </div>
         <div className="inventory-batch-category">
           <div className="inventory-category-field">
@@ -418,5 +460,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
         })}</ul>}
     </section>
     </>}
+    <DeleteConfirmation dialog={deleteDialog} content={deleteBatch?.content} finish={finishDelete}
+      cancel={()=>closeDelete('cancel')} confirm={()=>closeDelete('confirm')}/>
   </main>
 }
