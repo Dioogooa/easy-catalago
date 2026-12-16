@@ -594,6 +594,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
         await button('Expandir prévia').click()
         await expect(expandedPreview.getByRole('button',{name:'Desktop'})).toHaveAttribute('aria-pressed','true')
         await expandedPreview.getByRole('button',{name:'Voltar à edição'}).click()
+        await expect(button('Expandir prévia')).toBeFocused()
         await button('Celular').click()
       }
     })
