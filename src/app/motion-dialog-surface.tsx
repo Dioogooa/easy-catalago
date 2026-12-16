@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { useIsPresent, useReducedMotion, type Transition } from 'motion/react'
 import * as m from 'motion/react-m'
 import './motion-dialog-surface.css'
@@ -13,10 +13,12 @@ const desktopEntrance: Transition = {
 const sheetEntrance: Transition = { duration: 0.36, ease: [0.18, 0.78, 0.22, 1] }
 const immediate: Transition = { duration: 0 }
 
-export function MotionDialogSurface({ sheet, className, children }: {
+export function MotionDialogSurface({ sheet, className, children, style, cardRef }: {
   sheet: boolean
   className: string
   children: ReactNode
+  style?: CSSProperties
+  cardRef?: RefObject<HTMLDivElement | null>
 }) {
   const present = useIsPresent()
   const reduced = useReducedMotion()
@@ -32,6 +34,8 @@ export function MotionDialogSurface({ sheet, className, children }: {
       exit={reduced ? { opacity: 1, transition: immediate } : { opacity: 0, transition: exitTransition }}
     />
     <m.div
+      ref={cardRef}
+      style={style}
       className={'motion-dialog-card ' + className}
       data-state={present ? 'open' : 'closing'}
       inert={!present}
