@@ -46,6 +46,19 @@ pilot('aguarda o servidor, bloqueia envio duplo e confirma criação e edição 
   await image.setInputFiles(await photo())
   await page.getByLabel('Preço (R$)').fill('0')
 
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const card = document.querySelector('article[data-tone="success"][data-state="open"]')
+      if (!card) return
+      const transform = getComputedStyle(card).transform
+      if (transform !== 'none' && new DOMMatrix(transform).m41 > 20) {
+        document.documentElement.dataset.toastEntered = 'true'
+        observer.disconnect()
+      }
+    })
+    observer.observe(document.body, { childList: true, attributes: true, subtree: true })
+  })
+
   let requests = 0
   const gate = Promise.withResolvers<void>()
   await page.route('**' + productsPath, async route => {
@@ -78,9 +91,20 @@ pilot('aguarda o servidor, bloqueia envio duplo e confirma criação e edição 
   await expect(confirmation).toHaveText('Produto cadastrado · Ref. ' + saved.reference)
   await expect(page.getByRole('heading', { name: 'Produtos', exact: true })).toBeFocused()
   await expect(search).toHaveValue('busca sem correspondência')
-  await expect(page.getByText('O produto está fora dos filtros atuais.')).toBeVisible()
-  await expect(confirmation.locator('span').first()).toHaveCSS('animation-name', 'product-check-in')
-  await page.locator('.product-save-confirmation').screenshot({ path: info.outputPath('produto-cadastrado.png') })
+  const toast = page.getByRole('article', { name: 'Produto cadastrado' })
+  await expect(toast).toBeInViewport()
+  await expect(page.locator('html')).toHaveAttribute('data-toast-entered', 'true')
+  await expect(toast).toHaveCSS('transform', 'none')
+  const bounds = (await toast.boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(viewport.width - bounds.x - bounds.width).toBeCloseTo(isMobile ? 12 : 24, 0)
+  if (isMobile) {
+    const nav = (await page.getByRole('navigation', { name: 'Navegação principal do painel' }).boundingBox())!
+    expect(bounds.y + bounds.height).toBeLessThan(nav.y)
+  } else {
+    expect(viewport.height - bounds.y - bounds.height).toBeCloseTo(24, 0)
+  }
+  await toast.screenshot({ path: info.outputPath('produto-cadastrado.png') })
 
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
   await page.getByRole('button', { name: 'Ver produto' }).click()
@@ -88,7 +112,13 @@ pilot('aguarda o servidor, bloqueia envio duplo e confirma criação e edição 
   await page.getByRole('button', { name: 'Salvar produto' }).click()
   const updated = page.getByRole('status').filter({ hasText: /Alterações do produto salvas/ })
   await expect(updated).toHaveText('Alterações do produto salvas · Ref. ' + saved.reference)
-  await expect(updated.locator('span').first()).toHaveCSS('animation-name', 'none')
+  const reducedToast = page.getByRole('article', { name: 'Alterações do produto salvas' })
+  await expect(reducedToast).toHaveCSS('transform', 'none')
+  const close = reducedToast.getByRole('button', { name: 'Fechar notificação' })
+  await close.focus()
+  await close.press('Enter')
+  await expect(updated).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Produtos', exact: true })).toBeFocused()
   expect((await prisma.product.findUniqueOrThrow({ where: { id: saved.id } })).name).toBe('Peça revisada')
   await expect(search).toHaveValue('busca sem correspondência')
 })
@@ -102,7 +132,24 @@ pilot('preserva o formulário após rejeição e depois de perder uma resposta g
   await image.setInputFiles({ name: 'invalida.png', mimeType: 'image/png', buffer: Buffer.from('inválida') })
   const save = page.getByRole('button', { name: 'Salvar produto' })
   await page.getByRole('textbox', { name: 'Nome do produto' }).press('Enter')
-  await expect(page.getByRole('alert').filter({ hasText: /Use uma foto/ })).toBeInViewport()
+  const rejected = page.getByRole('article', { name: 'Não foi possível salvar' })
+  await expect(rejected).toBeInViewport()
+  await expect(rejected).toContainText(/Use uma foto/)
+  await expect(rejected).toHaveCSS('transform', 'none')
+  const slidingOut = await rejected.evaluate(async element => {
+    element.querySelector<HTMLButtonElement>('[aria-label="Fechar notificação"]')!.click()
+    return await new Promise<boolean>(resolve => {
+      const sample = () => {
+        if (!element.isConnected) return resolve(false)
+        const transform = getComputedStyle(element).transform
+        if (element.inert && transform !== 'none' && new DOMMatrix(transform).m41 > 6) return resolve(true)
+        requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+  })
+  expect(slidingOut).toBe(true)
+  await expect(rejected).toHaveCount(0)
   await expect(image).toHaveAttribute('aria-invalid', 'true')
   await expect(description).toHaveValue('Rascunho preservado')
   expect(await prisma.product.count({ where: { storeId } })).toBe(0)
@@ -114,7 +161,9 @@ pilot('preserva o formulário após rejeição e depois de perder uma resposta g
     await route.abort('failed')
   })
   await save.click()
-  await expect(page.getByRole('alert').filter({ hasText: /confirmar se o produto foi salvo/ })).toBeInViewport()
+  const uncertain = page.getByRole('article', { name: 'Confira a gravação' })
+  await expect(uncertain).toBeInViewport()
+  await expect(uncertain).toContainText(/confirmar se o produto foi salvo/)
   await expect(description).toHaveValue('Rascunho preservado')
   expect(await image.evaluate(input => (input as HTMLInputElement).files?.length)).toBe(1)
   await expect(page.getByText(/Produto cadastrado/)).toHaveCount(0)
