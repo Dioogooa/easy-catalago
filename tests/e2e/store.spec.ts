@@ -720,7 +720,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByRole('button',{name:/Ver detalhes/}).click()
     await expect(page.getByRole('heading',{name:'Ref. ' + reference})).toBeVisible()
     const card = page.locator('.front li')
-    const gallery = page.locator('dialog.gallery')
+    const gallery = page.locator('.motion-dialog-card.gallery')
     for (const property of ['background-color', 'color']) {
       await expect(gallery).toHaveCSS(property, await card.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property))
       await expect(gallery.locator('.add')).toHaveCSS(property,
