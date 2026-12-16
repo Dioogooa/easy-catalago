@@ -8,16 +8,19 @@ import { publish, type Result } from './manage'
 export function useTask() {
   const [busy,start] = useTransition()
   const [result,set] = useState<Result>()
-  function run(job:()=>Promise<Result>,success?:(r:Result)=>void) {
+  function run(job:()=>Promise<Result>,success?:(r:Result)=>void,settled?:(r:Result)=>void) {
     set(undefined)
     start(async()=>{
+      let response: Result
       try {
-        const response = await job()
+        response = await job()
         set(response)
         if (response.ok) success?.(response)
       } catch {
-        set({ok:false,message:'Confira a conexão e tente novamente.'})
+        response = {ok:false,message:'Confira a conexão e tente novamente.'}
+        set(response)
       }
+      settled?.(response)
     })
   }
   const notice = <div role="status" className={result?.ok?'saved':'error'}>{busy?'Aguarde…':result?.message}</div>

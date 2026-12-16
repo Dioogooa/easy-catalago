@@ -1,26 +1,53 @@
 'use client'
 
 import Image from 'next/image'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
 import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
 import { InventoryOrder } from './inventory-order'
 import { DeleteConfirmation, type DeleteConfirmationContent } from './delete-confirmation'
-import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
+import { PanelNotifications, type PanelToast } from './panel-toast'
+import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts, type Result } from './manage'
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
   const [editing,setEditing] = useState<string>()
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
-  const [deleteTarget,setDeleteTarget] = useState<{id: string; content: DeleteConfirmationContent}>()
+  const [deleteTarget,setDeleteTarget] = useState<{id: string; name: string; productCount: number; content: DeleteConfirmationContent}>()
   const deleteDialog = useRef<HTMLDialogElement>(null)
   const deleteTrigger = useRef<HTMLButtonElement>(null)
   const deleteDecision = useRef<'cancel' | 'confirm' | undefined>(undefined)
-  const listHeading = useRef<HTMLHeadingElement>(null)
-  const {busy,run,notice} = useTask()
+  const heading = useRef<HTMLHeadingElement>(null)
+  const {busy,run} = useTask()
+  const [toast,setToast] = useState<PanelToast>()
+  const toastId = useRef(0)
+  const queuedToast = useRef<PanelToast | undefined>(undefined)
+  const taskInFlight = useRef(false)
+  const dismissToast = useCallback((id: number, restoreFocus?: boolean) => {
+    if (restoreFocus) heading.current?.focus({ preventScroll: true })
+    setToast(currentToast=>currentToast?.id===id ? undefined : currentToast)
+  }, [setToast])
+  const notification = <PanelNotifications toast={toast} persistent={toast?.tone==='error'} dismiss={dismissToast}/>
+  const pending = <div role="status">{busy ? 'Aguarde…' : ''}</div>
   const current = items.find(item=>item.id===editing)
+
+  function runCategoryTask(job: ()=>Promise<Result>, success: Pick<PanelToast, 'title' | 'detail'>, afterSuccess?: ()=>void) {
+    if (busy || taskInFlight.current) return
+    taskInFlight.current = true
+    setToast(undefined)
+    run(job,afterSuccess,result=>{
+      taskInFlight.current = false
+      const feedback: PanelToast = {
+        id: ++toastId.current,
+        ...(result.ok ? {tone:'success',...success} :
+          {tone:'error',title:'Não foi possível concluir a ação',detail:result.message}),
+      }
+      if (deleteDialog.current?.open) queuedToast.current = feedback
+      else setToast(feedback)
+    })
+  }
 
   function open(key?: string) {
     setProductQuery('')
@@ -43,6 +70,8 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       : 'A categoria será removida. Os produtos da loja serão mantidos.'
     setDeleteTarget({
       id: item.id,
+      name: item.name,
+      productCount,
       content: {
         title: `Excluir “${item.name}”?`,
         description,
@@ -56,16 +85,23 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     if (!deleteTarget || deleteDecision.current) return
     deleteDecision.current = decision
     setDeleteTarget(undefined)
-    if (decision === 'confirm') run(()=>organize('category',deleteTarget.id,'remove'))
+    if (decision === 'confirm') runCategoryTask(()=>organize('category',deleteTarget.id,'remove'), {
+      title:'Categoria excluída',
+      detail: deleteTarget.productCount ? deleteTarget.name+' · Os produtos continuam na loja, sem categoria.' : deleteTarget.name,
+    })
   }
 
   function finishDelete() {
     deleteDialog.current?.close()
+    if (queuedToast.current) {
+      setToast(queuedToast.current)
+      queuedToast.current = undefined
+    }
     const trigger = deleteTrigger.current
     if (deleteDecision.current === 'cancel' && trigger?.isConnected && !trigger.disabled) {
       trigger.focus({ preventScroll: true })
     } else {
-      listHeading.current?.focus()
+      heading.current?.focus()
     }
   }
 
@@ -79,25 +115,28 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     const finishOrder = ()=>open(current.id)
 
     if (ordering) return <main>
-      <h1 id="categories-heading" tabIndex={-1}>Organizar produtos da categoria</h1>
-      {notice}
+      {notification}
+      <h1 ref={heading} id="categories-heading" tabIndex={-1}>Organizar produtos da categoria</h1>
+      {pending}
       <InventoryOrder pieces={members} busy={busy} category cancel={finishOrder}
-        save={(previous,ordered)=>run(()=>saveProductOrder(previous,ordered,current.id),finishOrder)}/>
+        save={(previous,ordered)=>runCategoryTask(()=>saveProductOrder(previous,ordered,current.id),
+          {title:'Ordem dos produtos salva',detail:current.name},finishOrder)}/>
     </main>
 
     return <main>
+      {notification}
       <button type="button" className="category-back" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Voltar para categorias</button>
-      <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
+      <h1 ref={heading} id="categories-heading" tabIndex={-1}>Editar categoria</h1>
       <section>
         <form onSubmit={event=>{
           event.preventDefault()
           const name = new FormData(event.currentTarget).get('name')
-          run(()=>renameCategory(current.id,name))
+          runCategoryTask(()=>renameCategory(current.id,name),{title:'Categoria atualizada',detail:String(name ?? '').trim()})
         }}>
           <label>Nome da categoria<input name="name" defaultValue={current.name} required maxLength={120}/></label>
           <button className="primary" disabled={busy}>Salvar categoria</button>
         </form>
-        {notice}
+        {pending}
       </section>
       <section aria-labelledby="category-products">
         <div className="heading">
@@ -109,11 +148,13 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         </div>
         {candidates.length>0 && <form onSubmit={event=>{
           event.preventDefault()
-          if (!matchingCandidates.some(piece=>piece.id===selectedProduct)) return
-          run(()=>updateSelectedProducts({action:'category',ids:[selectedProduct],categoryId:current.id}),()=>{
-            setProductQuery('')
-            setSelectedProduct('')
-          })
+          const piece = matchingCandidates.find(item=>item.id===selectedProduct)
+          if (!piece) return
+          runCategoryTask(()=>updateSelectedProducts({action:'category',ids:[piece.id],categoryId:current.id}),
+            {title:'Produto adicionado à categoria',detail:pieceLabel(piece)},()=>{
+              setProductQuery('')
+              setSelectedProduct('')
+            })
         }}>
           <label>Buscar produto por nome ou referência
             <input type="search" value={productQuery} disabled={busy}
@@ -151,9 +192,11 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
                 <Image src={piece.image} alt="" unoptimized width={60} height={60}/> : <ImageOff aria-hidden="true"/>}</div>
               <div className="inventory-info"><h2>{label}</h2><span className="inventory-meta">{piece.reference}</span></div>
               <div className="inventory-actions category-actions" role="group" aria-label={`Ações de ${label}`}>
-                <button type="button" disabled={busy} onClick={()=>run(()=>updateSelectedProducts(
+                <button type="button" disabled={busy} onClick={()=>runCategoryTask(()=>updateSelectedProducts(
                   {action:'category',ids:[piece.id],categoryId:null},current.id
-                ))}><Unlink aria-hidden="true"/> Remover da categoria</button>
+                ),{title:'Produto removido da categoria',detail:label + ' continua na loja.'})}>
+                  <Unlink aria-hidden="true"/> Remover da categoria
+                </button>
               </div>
             </li>
           })}</ul>}
@@ -162,23 +205,26 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   }
 
   return <main>
-    <h1 ref={listHeading} id="categories-heading" tabIndex={-1}>Categorias</h1>
+    {notification}
+    <h1 ref={heading} id="categories-heading" tabIndex={-1}>Categorias</h1>
     <section aria-label="Criar categoria">
       <form onSubmit={event=>{
         event.preventDefault()
         const form = event.currentTarget
-        run(()=>category(new FormData(form)),()=>form.reset())
+        const data = new FormData(form)
+        runCategoryTask(()=>category(data),{title:'Categoria criada',detail:String(data.get('name') ?? '').trim()},()=>form.reset())
       }}>
         <label>Nome da categoria<input name="name" required maxLength={120} placeholder="Ex. Acessórios"/></label>
         <button className="primary" disabled={busy}><Plus aria-hidden="true"/> Criar categoria</button>
       </form>
     </section>
-    {notice}
+    {pending}
     <section className="inventory-list" aria-label="Lista de categorias">
       {items.length===0 ? <div className="empty"><p>Nenhuma categoria cadastrada.</p></div> :
         <ul>{items.map((item,index)=>{
           const count = productCounts[item.id] ?? 0
-          const act = (operation:string)=>run(()=>organize('category',item.id,operation))
+          const act = (operation: 'up' | 'down')=>runCategoryTask(()=>organize('category',item.id,operation),
+            {title:'Posição da categoria atualizada',detail:item.name})
           return <li key={item.id} className="inventory-row category-row">
             <div className="inventory-thumb"><Tags aria-hidden="true"/></div>
             <div className="inventory-info">
