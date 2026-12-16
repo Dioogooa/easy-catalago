@@ -265,3 +265,76 @@ pilot('confirma a exclusão de categoria com movimento e preserva o produto', as
   expect(await prisma.category.findUnique({ where: { id: category.id } })).toBeNull()
   expect(await prisma.product.findUnique({ where: { id: product.id } })).toMatchObject({ categoryId: null, name: 'Bolsa' })
 })
+
+pilot('confirma exclusão em lote pelo total selecionado e mantém a proteção da vitrine', async ({ page, storeId, isMobile }, info) => {
+  const [first, second, remaining] = await Promise.all(
+    ['Bolsa de teste', 'Carteira de teste', 'Pulseira de teste'].map(name =>
+      prisma.product.create({ data: { storeId, name, imageKey: 'demo.svg' } })
+    )
+  )
+  await prisma.store.update({ where: { id: storeId }, data: {
+    owner: { update: { emailVerified: new Date() } },
+    settings: { update: { whatsappNumber: '5511999999999' } },
+  } })
+  await prisma.store.update({ where: { id: storeId }, data: { publication: 'PUBLISHED' } })
+  await page.setViewportSize(isMobile ? { width: 390, height: 850 } : { width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload()
+
+  const search = page.getByRole('searchbox', { name: 'Buscar por nome ou referência' })
+  const actions = page.getByRole('group', { name: 'Ações para produtos selecionados' })
+  const trigger = actions.getByRole('button', { name: 'Excluir produtos' })
+  const dialog = page.getByRole('alertdialog')
+  const card = page.locator('.delete-confirmation-card')
+  const cancel = dialog.getByRole('button', { name: 'Cancelar' })
+  await page.getByRole('button', { name: 'Selecionar', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Selecionar Bolsa de teste' }).check()
+  await page.getByRole('checkbox', { name: 'Selecionar Carteira de teste' }).check()
+  await search.fill('Bolsa de teste')
+
+  let requests = 0
+  await page.route('**' + productsPath, async route => {
+    if (route.request().method() === 'POST') requests++
+    await route.continue()
+  })
+
+  await trigger.click()
+  await expect(dialog).toHaveAccessibleName('Excluir 2 produtos?')
+  await expect(dialog).toHaveAccessibleDescription(/exclusão é permanente.*1 produto da seleção está fora dos resultados atuais/)
+  await expect(cancel).toBeFocused()
+  await expect(card).toHaveCSS('transform', 'none')
+  await page.screenshot({ path: info.outputPath('confirmacao-excluir-produtos.png'), scale: 'css' })
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await expect(actions.getByRole('status')).toContainText('2 selecionados · 1 fora dos resultados')
+  await expect(search).toHaveValue('Bolsa de teste')
+  expect(requests).toBe(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await trigger.click()
+  await expect(cancel).toBeFocused()
+  await expect(card).toHaveCSS('transform', 'none')
+  await dialog.getByRole('button', { name: 'Excluir produtos' }).evaluate(button => {
+    button.click()
+    button.click()
+  })
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Produtos', exact: true })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: 'Ação aplicada aos produtos selecionados.' })).toBeVisible()
+  expect(requests).toBe(1)
+  expect(await prisma.product.findMany({ where: { id: { in: [first.id, second.id] } } })).toHaveLength(0)
+  expect(await prisma.product.count({ where: { id: remaining.id } })).toBe(1)
+
+  await search.clear()
+  await page.getByRole('checkbox', { name: 'Selecionar Pulseira de teste' }).check()
+  await trigger.click()
+  await expect(dialog).toHaveAccessibleName('Excluir 1 produto?')
+  await dialog.getByRole('button', { name: 'Excluir produto', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('status').filter({ hasText: 'Mantenha ao menos um produto visível' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Selecionar Pulseira de teste' })).toBeChecked()
+  expect(requests).toBe(2)
+  expect(await prisma.product.count({ where: { id: remaining.id } })).toBe(1)
+})
