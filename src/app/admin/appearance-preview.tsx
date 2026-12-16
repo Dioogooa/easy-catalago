@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react'
-import { AnimatePresence, LazyMotion, domAnimation, useIsPresent, useReducedMotion, type Transition } from 'motion/react'
-import * as m from 'motion/react-m'
+import { AnimatePresence, LazyMotion, domAnimation } from 'motion/react'
+import { MotionDialogSurface } from './motion-dialog-surface'
 import './appearance-preview.css'
 
 const previewModes = [
@@ -48,14 +48,6 @@ function PreviewFrame({mode, children}: {mode: PreviewMode; children: ReactNode}
 
 type PreviewPhase = 'closed' | 'open' | 'closing'
 
-const resting = { y: 0, scale: 1, opacity: 1 }
-const exitTransition: Transition = { duration: 0.24, ease: [0.4, 0, 0.8, 1] }
-const desktopEntrance: Transition = {
-  type: 'spring', visualDuration: 0.34, bounce: 0.13, opacity: { duration: 0.2 },
-}
-const sheetEntrance: Transition = { duration: 0.36, ease: [0.18, 0.78, 0.22, 1] }
-const immediate: Transition = { duration: 0 }
-
 function ExpandedPreview({ sheet, mode, changeMode, close, sampleNotice, children }: {
   sheet: boolean
   mode: PreviewMode
@@ -65,45 +57,21 @@ function ExpandedPreview({ sheet, mode, changeMode, close, sampleNotice, childre
   children: ReactNode
 }) {
   const closeButton = useRef<HTMLButtonElement>(null)
-  const present = useIsPresent()
-  const reduced = useReducedMotion()
-  const start = sheet ? { y: 84, scale: 1, opacity: 0.72 } : { y: 40, scale: 0.93, opacity: 0.44 }
-
   useLayoutEffect(() => {
     closeButton.current?.focus({ preventScroll: true })
   }, [])
 
-  return <>
-    <m.div
-      aria-hidden="true"
-      className="appearance-preview-scrim"
-      initial={reduced ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduced ? immediate : { duration: 0.22, ease: 'easeOut' }}
-      exit={reduced ? { opacity: 1, transition: immediate } : { opacity: 0, transition: exitTransition }}
-    />
-    <m.div
-      className="appearance-preview-card"
-      data-state={present ? 'open' : 'closing'}
-      inert={!present}
-      initial={reduced ? false : start}
-      animate={resting}
-      transition={reduced ? immediate : sheet ? sheetEntrance : desktopEntrance}
-      exit={reduced
-        ? { ...resting, transition: immediate }
-        : { ...start, opacity: 0, transition: exitTransition }}
-    >
-      <div className="preview-toolbar">
-        <h2 id="expanded-preview-title">Prévia da vitrine</h2>
-        <button ref={closeButton} type="button" className="outline preview-button" onClick={close}>
-          <X aria-hidden="true"/> Voltar à edição
-        </button>
-      </div>
-      <PreviewModes mode={mode} change={changeMode}/>
-      {sampleNotice}
-      <PreviewFrame mode={mode}>{children}</PreviewFrame>
-    </m.div>
-  </>
+  return <MotionDialogSurface sheet={sheet} className="appearance-preview-card">
+    <div className="preview-toolbar">
+      <h2 id="expanded-preview-title">Prévia da vitrine</h2>
+      <button ref={closeButton} type="button" className="outline preview-button" onClick={close}>
+        <X aria-hidden="true"/> Voltar à edição
+      </button>
+    </div>
+    <PreviewModes mode={mode} change={changeMode}/>
+    {sampleNotice}
+    <PreviewFrame mode={mode}>{children}</PreviewFrame>
+  </MotionDialogSurface>
 }
 
 export function AppearancePreview({children, hasSample, disabled, notice}:{
@@ -162,7 +130,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
         <button form="appearance" className="primary wide" disabled={disabled}>Aplicar aparência</button>
       </div>
     </section>
-    <dialog ref={dialog} className="appearance-preview-dialog" aria-labelledby="expanded-preview-title"
+    <dialog ref={dialog} className="motion-dialog appearance-preview-dialog" aria-labelledby="expanded-preview-title"
       onCancel={event=>{ event.preventDefault(); close() }}
       onKeyDown={event=>{ if (phase === 'closing' && event.key === 'Tab') event.preventDefault() }}>
       <LazyMotion features={domAnimation} strict>

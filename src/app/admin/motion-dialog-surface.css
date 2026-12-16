@@ -1,0 +1,47 @@
+.motion-dialog {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:16px;
+  overflow:hidden;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+}
+.motion-dialog[open] { display:grid; place-items:center }
+.motion-dialog::backdrop { background:transparent }
+.motion-dialog-scrim {
+  position:absolute;
+  inset:0;
+  background:#14292bbd;
+}
+.motion-dialog-card {
+  position:relative;
+  max-height:100%;
+  min-width:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid #d6dedc;
+  border-radius:24px;
+  background:var(--paper);
+  box-shadow:0 24px 72px #081b235c,0 4px 14px #081b2326;
+  transform-origin:center 72%;
+}
+.motion-dialog-card[data-state=closing] { pointer-events:none }
+body:has(.motion-dialog[open]) { overflow:hidden }
+
+@media (max-width:780px) {
+  .motion-dialog {
+    padding:max(12px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+      max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  }
+  .motion-dialog[open] { place-items:end center }
+  .motion-dialog-card {
+    border-radius:22px 22px 14px 14px;
+    transform-origin:center bottom;
+  }
+}
