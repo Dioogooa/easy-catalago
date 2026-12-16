@@ -398,3 +398,125 @@ pilot('mostra o resultado de categorias em toasts e mantém o formulário após 
   await expect(page.getByRole('region',{name:'Lista de categorias'}).getByRole('heading'))
     .toHaveText(['Acessórios','Categoria inicial'])
 })
+
+pilot('move lista e editor em sentidos opostos e mantém filtros após salvar', async ({ page, storeId, isMobile }) => {
+  const category = await prisma.category.create({data:{storeId,name:'Coleção N1',slug:'colecao-n1'}})
+  await prisma.product.create({data:{storeId,categoryId:category.id,name:'Bolsa N1',description:'Original',imageKey:'demo.svg'}})
+  await page.setViewportSize(isMobile ? {width:390,height:850} : {width:1440,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.reload()
+  const search = page.getByRole('searchbox',{name:'Buscar por nome ou referência'})
+  const filter = page.getByLabel('Filtrar por categoria')
+  const view = page.locator('[data-inventory-view]')
+  await search.fill('Bolsa')
+  await filter.selectOption(category.id)
+
+  async function watchEntry(target: 'editor' | 'list', direction: number) {
+    await page.evaluate(({target,direction})=>{
+      const deadline = performance.now()+3000
+      function sample() {
+        const view = document.querySelector(`[data-inventory-view="${target}"]`)
+        const transform = view ? getComputedStyle(view).transform : 'none'
+        if (transform !== 'none' && new DOMMatrix(transform).m41*direction > 12) {
+          document.documentElement.dataset.inventoryEntry = target
+        } else if (performance.now()<deadline) requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    },{target,direction})
+  }
+
+  const edit = page.getByRole('button',{name:'Bolsa N1',exact:true})
+  await watchEntry('editor',1)
+  if (isMobile) await edit.tap()
+  else await edit.press('Enter')
+  await expect(page.getByRole('heading',{name:'Editar produto'})).toBeFocused()
+  await expect(page.locator('html')).toHaveAttribute('data-inventory-entry','editor')
+  await expect(page.getByLabel('Descrição',{exact:true})).toHaveValue('Original')
+
+  await watchEntry('list',-1)
+  await page.getByRole('button',{name:'Produtos',exact:true}).press('Enter')
+  await expect(page.getByRole('heading',{name:'Produtos',exact:true})).toBeFocused()
+  await expect(page.locator('html')).toHaveAttribute('data-inventory-entry','list')
+  await expect(search).toHaveValue('Bolsa')
+  await expect(filter).toHaveValue(category.id)
+
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await edit.press('Enter')
+  expect(await view.evaluate(element=>element.getAnimations().length)).toBe(0)
+  await expect(view).toHaveCSS('transform','none')
+  await page.getByLabel('Descrição',{exact:true}).fill('Revisada')
+  await page.getByRole('button',{name:'Salvar produto'}).click()
+  await expect(page.getByRole('article',{name:'Alterações do produto salvas'})).toBeVisible()
+  await expect(search).toHaveValue('Bolsa')
+  await expect(filter).toHaveValue(category.id)
+  await expect(page.getByRole('heading',{name:'Produtos',exact:true})).toBeFocused()
+})
+
+pilot('acomoda a ordem e preserva rascunhos ao voltar da organização', async ({ page, storeId, isMobile }) => {
+  const category = await prisma.category.create({data:{storeId,name:'Coleção N1',slug:'colecao-n1'}})
+  const [first,second] = await Promise.all([
+    prisma.product.create({data:{storeId,categoryId:category.id,name:'Bolsa N1',imageKey:'demo.svg',position:0}}),
+    prisma.product.create({data:{storeId,categoryId:category.id,name:'Carteira N1',imageKey:'demo.svg',position:1}}),
+    prisma.product.create({data:{storeId,name:'Pulseira N1',imageKey:'demo.svg',position:2}}),
+  ])
+  await page.setViewportSize(isMobile ? {width:390,height:850} : {width:1440,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/admin/categorias')
+  const name = page.getByLabel('Nome da categoria')
+  await name.fill('Nova categoria em rascunho')
+  await page.getByRole('button',{name:'Coleção N1',exact:true}).click()
+  await name.fill('Nome ainda não salvo')
+  const search = page.getByRole('searchbox',{name:'Buscar produto por nome ou referência'})
+  await search.fill('Pulseira')
+  await page.getByRole('radio',{name:/Pulseira N1/}).check()
+  const organize = page.getByRole('button',{name:'Organizar produtos',exact:true})
+  await organize.click()
+  await expect(page.getByRole('heading',{name:'Organizar produtos da categoria'})).toBeFocused()
+  const order = page.getByRole('region',{name:'Ordem dos produtos'})
+  const rows = order.getByRole('heading',{level:2})
+  const grip = order.getByRole('button',{name:'Arrastar Carteira N1'})
+  await grip.press('Space')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Escape')
+  await expect(rows).toHaveText(['Bolsa N1','Carteira N1'])
+
+  await page.evaluate(()=>{
+    const deadline = performance.now()+5000
+    function sample() {
+      const list = document.querySelector('[aria-label="Ordem dos produtos"]')
+      if (Array.from(list?.querySelectorAll('.inventory-order-row')??[]).some(row=>row.getAnimations().length)) {
+        document.documentElement.dataset.orderSettled = 'motion'
+      } else if (performance.now()<deadline) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  if (isMobile) {
+    await order.getByRole('group',{name:'Mover Carteira N1'}).getByRole('button',{name:'Mover para cima'}).tap()
+  } else {
+    const from = (await grip.boundingBox())!
+    const to = (await order.locator('li').first().boundingBox())!
+    await page.mouse.move(from.x+from.width/2,from.y+from.height/2)
+    await page.mouse.down()
+    await page.mouse.move(from.x+from.width/2,to.y+to.height/2+18,{steps:12})
+    await page.mouse.up()
+  }
+  await expect(rows).toHaveText(['Carteira N1','Bolsa N1'])
+  await expect(page.locator('html')).toHaveAttribute('data-order-settled','motion')
+  await page.getByRole('button',{name:'Cancelar',exact:true}).click()
+  await expect(organize).toBeFocused()
+  await expect(name).toHaveValue('Nome ainda não salvo')
+  await expect(search).toHaveValue('Pulseira')
+  await expect(page.getByRole('radio',{name:/Pulseira N1/})).toBeChecked()
+
+  await organize.click()
+  await expect(rows).toHaveText(['Bolsa N1','Carteira N1'])
+  await order.getByRole('group',{name:'Mover Carteira N1'}).getByRole('button',{name:'Mover para cima'}).press('Enter')
+  await page.getByRole('button',{name:'Salvar ordem'}).press('Enter')
+  await expect(organize).toBeFocused()
+  await expect(name).toHaveValue('Nome ainda não salvo')
+  await expect(page.getByRole('article',{name:'Ordem dos produtos salva'})).toBeVisible()
+  const positions = await prisma.product.findMany({where:{id:{in:[first.id,second.id]}},orderBy:{position:'asc'},select:{id:true}})
+  expect(positions.map(piece=>piece.id)).toEqual([second.id,first.id])
+  await page.getByRole('button',{name:'Voltar para categorias'}).click()
+  await expect(name).toHaveValue('Nova categoria em rascunho')
+})
