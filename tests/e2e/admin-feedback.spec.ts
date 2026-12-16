@@ -178,3 +178,90 @@ pilot('preserva o formulário após rejeição e depois de perder uma resposta g
   await expect(description).toHaveValue('Rascunho preservado')
   expect(await prisma.product.count({ where: { storeId } })).toBe(1)
 })
+
+pilot('confirma a exclusão de categoria com movimento e preserva o produto', async ({ page, storeId, isMobile }, info) => {
+  const category = await prisma.category.create({ data: { storeId, slug: 'acessorios', name: 'Acessórios' } })
+  const product = await prisma.product.create({ data: { storeId, categoryId: category.id, name: 'Bolsa', imageKey: 'demo.svg' } })
+  await page.setViewportSize(isMobile ? { width: 390, height: 850 } : { width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/admin/categorias')
+
+  const actions = page.getByRole('group', { name: 'Ações de Acessórios' })
+  const trigger = actions.getByRole('button', { name: 'Excluir categoria' })
+  const dialog = page.getByRole('alertdialog', { name: 'Excluir “Acessórios”?' })
+  const card = page.locator('.category-delete-card')
+  const cancel = dialog.getByRole('button', { name: 'Cancelar' })
+  const confirm = dialog.getByRole('button', { name: 'Excluir categoria' })
+
+  let requests = 0
+  await page.route('**/admin/categorias', async route => {
+    if (route.request().method() === 'POST') requests++
+    await route.continue()
+  })
+
+  await page.evaluate(minimum => {
+    const dialog = document.querySelector('dialog[role="alertdialog"]')!
+    const observer = new MutationObserver(() => {
+      const card = dialog.querySelector('.category-delete-card')
+      if (!card) return
+      const transform = getComputedStyle(card).transform
+      if (transform !== 'none' && new DOMMatrix(transform).m42 >= minimum) {
+        document.documentElement.dataset.categoryDeleteEntrance = 'visible'
+        observer.disconnect()
+      }
+    })
+    observer.observe(dialog, { attributes: true, childList: true, subtree: true })
+  }, isMobile ? 50 : 22)
+  await trigger.click()
+  await expect(cancel).toBeFocused()
+  await expect(dialog).toHaveAccessibleDescription(/ficará sem categoria e continuará na loja/)
+  await expect(page.locator('html')).toHaveAttribute('data-category-delete-entrance', 'visible')
+  await expect(card).toHaveCSS('transform', 'none')
+  await page.screenshot({ path: info.outputPath('confirmacao-excluir-categoria.png'), scale: 'css' })
+
+  await page.keyboard.press('Tab')
+  await expect(confirm).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(cancel).toBeFocused()
+  const visibleExit = await card.evaluate(element => {
+    element.querySelector<HTMLButtonElement>('button')!.click()
+    return new Promise<boolean>(resolve => {
+      const sample = () => {
+        if (!element.isConnected) return resolve(false)
+        const transform = getComputedStyle(element).transform
+        if (element.inert && transform !== 'none' && new DOMMatrix(transform).m42 > 8) {
+          return resolve(element.closest('dialog')!.open)
+        }
+        requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+  })
+  expect(visibleExit).toBe(true)
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await trigger.press('Enter')
+  await expect(cancel).toBeFocused()
+  await expect(card).toHaveCSS('transform', 'none')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  expect(requests).toBe(0)
+  expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).categoryId).toBe(category.id)
+
+  await trigger.click()
+  await expect(cancel).toBeFocused()
+  await confirm.evaluate(button => {
+    button.click()
+    button.click()
+  })
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Categorias', exact: true })).toBeFocused()
+  await expect(actions).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'Alteração salva.' })).toBeVisible()
+  expect(requests).toBe(1)
+  expect(await prisma.category.findUnique({ where: { id: category.id } })).toBeNull()
+  expect(await prisma.product.findUnique({ where: { id: product.id } })).toMatchObject({ categoryId: null, name: 'Bolsa' })
+})
