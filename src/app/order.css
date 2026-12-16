@@ -51,30 +51,36 @@
     transition-duration: 90ms;
   }
 }
-.orders dialog { color: #1d2930; border: none; border-radius: 20px; width: min(94%,560px); max-height: 90dvh; padding: 0 clamp(18px,4vw,34px) 28px; overscroll-behavior: contain; overflow-wrap: anywhere }
-.orders dialog::backdrop { background: #10242ac2 }
-body:has(.orders dialog[open]) { overflow: hidden }
-.orders dialog header, .order-row { display: flex; align-items: center; justify-content: space-between; gap: 10px }
-.orders dialog header { position: sticky; top: 0; background: white; padding: 16px 0; z-index: 1 }
-.orders dialog :is(header,.order-row)>button { min-width: 40px; height: 44px }
-.orders dialog h2 { letter-spacing: -.03em }
-.orders dialog p { color: #526268; font-size: .95rem; margin-bottom: 12px }
+.storefront-dialog .order-review {
+  width:min(100%,560px);
+  max-height:min(100%,90dvh);
+  padding:0 clamp(16px,4vw,32px) 24px;
+  background:#fff;
+  color:#1d2930;
+  overflow-wrap:anywhere;
+}
+.catalog-dialog-header, .order-row { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.catalog-dialog-header { position:sticky; top:0; background:inherit; padding-block:14px; z-index:1 }
+.catalog-dialog-header h2 { font-size:clamp(1.15rem,3vw,1.45rem); letter-spacing:-.03em; overflow-wrap:anywhere }
+.catalog-dialog-header > button, .order-row > button { min-width:44px; height:44px; border-radius:10px; border:1px solid currentColor }
+.order-review p { color:#526268; font-size:.95rem; margin-bottom:12px }
 .order-row { border-top: 1px solid #dce4e2; padding: 14px 0 }
 .order-row>div { flex: 1; min-width: 0 }
 .order-row img { object-fit: cover; aspect-ratio: 1; border-radius: 10px }
-.orders dialog label { display: block; margin-top: 12px; font-weight: 620 }
+.order-review label { display: block; margin-top: 12px; font-weight: 620 }
 .orders textarea { display: block; margin-top: 6px; width: 100%; border-radius: 10px; padding: 10px; font: inherit; font-weight: 400; resize: vertical }
 .review-text { white-space: pre-wrap; padding: 18px; margin: 18px 0; border-radius: 14px 14px 14px 0; background: #e2f2ed; user-select: all }
-.orders dialog>button { width: 100%; margin-bottom: 10px }
+.review-content>button { width: 100%; margin-bottom: 10px }
 .copy-order { color: #124e57; border: 1px solid #879699 }
-.orders [role=status]:not(:empty) { background: #fff0e4; padding: 12px; border-radius: 12px }
+.order-notice:not(:empty), .orders .front [role=status]:not(:empty) { background:#fff0e4; padding:12px; border-radius:12px }
+.order-notice:not(:empty) { margin-block:8px 12px }
 .orders :is(button,input,textarea,summary) { scroll-margin-block: 120px }
 @media(prefers-reduced-motion:no-preference) {
   .copy-order svg { animation: copy .2s ease-out }
   @keyframes copy { from { opacity: .3; filter: blur(3px); transform: scale(.85) } }
 }
 @media(max-width:540px) {
-  .orders dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)) }
+  .storefront-dialog .order-review { padding-bottom:18px }
   .order-bar .send { gap: 6px; padding-inline: 10px; font-size: .92rem; white-space: nowrap }
   .orders .add { font-size: .93rem }
 }
