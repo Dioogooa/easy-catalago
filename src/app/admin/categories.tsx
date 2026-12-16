@@ -6,7 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tag
 import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
 import { InventoryOrder } from './inventory-order'
-import { CategoryDeleteConfirmation, type CategoryDeletion } from './category-delete-confirmation'
+import { DeleteConfirmation, type DeleteConfirmationContent } from './delete-confirmation'
 import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
@@ -14,7 +14,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
-  const [deleteTarget,setDeleteTarget] = useState<CategoryDeletion>()
+  const [deleteTarget,setDeleteTarget] = useState<{id: string; content: DeleteConfirmationContent}>()
   const deleteDialog = useRef<HTMLDialogElement>(null)
   const deleteTrigger = useRef<HTMLButtonElement>(null)
   const deleteDecision = useRef<'cancel' | 'confirm' | undefined>(undefined)
@@ -36,11 +36,19 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     deleteDecision.current = undefined
     deleteTrigger.current = trigger
     trigger.focus({ preventScroll: true })
+    const description = productCount > 0
+      ? productCount === 1
+        ? 'O produto desta categoria ficará sem categoria e continuará na loja.'
+        : `Os ${productCount.toLocaleString('pt-BR')} produtos desta categoria ficarão sem categoria e continuarão na loja.`
+      : 'A categoria será removida. Os produtos da loja serão mantidos.'
     setDeleteTarget({
       id: item.id,
-      name: item.name,
-      productCount,
-      sheet: window.matchMedia('(max-width:780px)').matches,
+      content: {
+        title: `Excluir “${item.name}”?`,
+        description,
+        confirmLabel: 'Excluir categoria',
+        sheet: window.matchMedia('(max-width:780px)').matches,
+      },
     })
   }
 
@@ -192,7 +200,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           </li>
         })}</ul>}
     </section>
-    <CategoryDeleteConfirmation dialog={deleteDialog} category={deleteTarget} finish={finishDelete}
+    <DeleteConfirmation dialog={deleteDialog} content={deleteTarget?.content} finish={finishDelete}
       cancel={()=>closeDelete('cancel')} confirm={()=>closeDelete('confirm')}/>
   </main>
 }

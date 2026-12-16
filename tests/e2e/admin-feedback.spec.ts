@@ -189,7 +189,7 @@ pilot('confirma a exclusão de categoria com movimento e preserva o produto', as
   const actions = page.getByRole('group', { name: 'Ações de Acessórios' })
   const trigger = actions.getByRole('button', { name: 'Excluir categoria' })
   const dialog = page.getByRole('alertdialog', { name: 'Excluir “Acessórios”?' })
-  const card = page.locator('.category-delete-card')
+  const card = page.locator('.delete-confirmation-card')
   const cancel = dialog.getByRole('button', { name: 'Cancelar' })
   const confirm = dialog.getByRole('button', { name: 'Excluir categoria' })
 
@@ -202,7 +202,7 @@ pilot('confirma a exclusão de categoria com movimento e preserva o produto', as
   await page.evaluate(minimum => {
     const dialog = document.querySelector('dialog[role="alertdialog"]')!
     const observer = new MutationObserver(() => {
-      const card = dialog.querySelector('.category-delete-card')
+      const card = dialog.querySelector('.delete-confirmation-card')
       if (!card) return
       const transform = getComputedStyle(card).transform
       if (transform !== 'none' && new DOMMatrix(transform).m42 >= minimum) {
