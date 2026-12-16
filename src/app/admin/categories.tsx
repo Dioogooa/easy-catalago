@@ -1,11 +1,12 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, ImageOff, ListOrdered, Pencil, Plus, Tags, Trash2, Unlink } from 'lucide-react'
 import { normalizeSearch, type Category, type Piece } from '@/lib/catalog'
 import { useTask } from './controls'
 import { InventoryOrder } from './inventory-order'
+import { CategoryDeleteConfirmation, type CategoryDeletion } from './category-delete-confirmation'
 import { category, organize, renameCategory, saveProductOrder, updateSelectedProducts } from './manage'
 
 export function Categories({items,productCounts,pieces}: {items:Category[];productCounts:Record<string,number>;pieces:Piece[]}) {
@@ -13,6 +14,11 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   const [productQuery,setProductQuery] = useState('')
   const [selectedProduct,setSelectedProduct] = useState('')
   const [ordering,setOrdering] = useState(false)
+  const [deleteTarget,setDeleteTarget] = useState<CategoryDeletion>()
+  const deleteDialog = useRef<HTMLDialogElement>(null)
+  const deleteTrigger = useRef<HTMLButtonElement>(null)
+  const deleteDecision = useRef<'cancel' | 'confirm' | undefined>(undefined)
+  const listHeading = useRef<HTMLHeadingElement>(null)
   const {busy,run,notice} = useTask()
   const current = items.find(item=>item.id===editing)
 
@@ -22,6 +28,37 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     setOrdering(false)
     setEditing(key)
     requestAnimationFrame(()=>document.getElementById('categories-heading')?.focus())
+  }
+
+  function askToDelete(item: Category, productCount: number, trigger: HTMLButtonElement) {
+    const dialog = deleteDialog.current
+    if (!dialog || dialog.open || deleteTarget || busy) return
+    deleteDecision.current = undefined
+    deleteTrigger.current = trigger
+    trigger.focus({ preventScroll: true })
+    setDeleteTarget({
+      id: item.id,
+      name: item.name,
+      productCount,
+      sheet: window.matchMedia('(max-width:780px)').matches,
+    })
+  }
+
+  function closeDelete(decision: 'cancel' | 'confirm') {
+    if (!deleteTarget || deleteDecision.current) return
+    deleteDecision.current = decision
+    setDeleteTarget(undefined)
+    if (decision === 'confirm') run(()=>organize('category',deleteTarget.id,'remove'))
+  }
+
+  function finishDelete() {
+    deleteDialog.current?.close()
+    const trigger = deleteTrigger.current
+    if (deleteDecision.current === 'cancel' && trigger?.isConnected && !trigger.disabled) {
+      trigger.focus({ preventScroll: true })
+    } else {
+      listHeading.current?.focus()
+    }
   }
 
   if (current) {
@@ -117,7 +154,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
   }
 
   return <main>
-    <h1 id="categories-heading" tabIndex={-1}>Categorias</h1>
+    <h1 ref={listHeading} id="categories-heading" tabIndex={-1}>Categorias</h1>
     <section aria-label="Criar categoria">
       <form onSubmit={event=>{
         event.preventDefault()
@@ -148,13 +185,15 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
                 onClick={()=>act('down')}><ArrowDown aria-hidden="true"/></button>
               <button type="button" disabled={busy} onClick={()=>open(item.id)}><Pencil aria-hidden="true"/> Editar</button>
               <button type="button" className="category-delete" disabled={busy} aria-label="Excluir categoria" title="Excluir categoria"
-                onClick={()=>{if(window.confirm('Excluir esta categoria? Os produtos ficarão sem categoria.')) act('remove')}}>
+                onClick={event=>askToDelete(item,count,event.currentTarget)}>
                 <Trash2 aria-hidden="true"/>
               </button>
             </div>
           </li>
         })}</ul>}
     </section>
+    <CategoryDeleteConfirmation dialog={deleteDialog} category={deleteTarget} finish={finishDelete}
+      cancel={()=>closeDelete('cancel')} confirm={()=>closeDelete('confirm')}/>
   </main>
 }
 
