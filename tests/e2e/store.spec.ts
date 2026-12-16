@@ -6,16 +6,66 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL })
 test.afterAll(async () => prisma.$disconnect())
 
+test('confirma o cadastro no formulário quando o navegador recusa o cookie', async ({page, context}) => {
+  const id = randomUUID().slice(0,8)
+  const email = 'sem-cookie-'+id+'@example.com'
+  try {
+    await page.route('**/cadastro', async route => {
+      if (route.request().method() !== 'POST') return route.continue()
+      const response = await route.fetch()
+      const headers = response.headers()
+      delete headers['set-cookie']
+      await context.clearCookies()
+      await route.fulfill({response, headers})
+    })
+    await page.goto('/cadastro')
+    await page.getByLabel('Nome da loja').fill('Ateliê '+id)
+    await page.getByLabel('Seu nome').fill('Lojista Teste')
+    await page.getByLabel('E-mail').fill(email)
+    await page.getByLabel('Senha',{exact:true}).fill('Exemplo@123')
+    await page.getByLabel('Confirmar senha').fill('Exemplo@123')
+    await page.getByRole('button',{name:/Continuar/}).click()
+    await page.getByLabel('CPF').fill('529.982.247-25')
+    await page.getByLabel('CEP').fill('01001-000')
+    await page.getByLabel('Logradouro').fill('Rua Teste')
+    await page.getByLabel('Sem número').check()
+    await page.getByLabel('Bairro').fill('Centro')
+    await page.getByLabel('Cidade').fill('São Paulo')
+    await page.getByLabel('UF').selectOption('SP')
+    await page.getByRole('button',{name:'Criar minha loja'}).click()
+
+    await expect(page.getByRole('heading',{name:'Sua loja foi criada'})).toBeVisible()
+    await expect(page.getByText('A loja está em rascunho.')).toBeVisible()
+    await expect(page).toHaveURL(/\/cadastro$/)
+    const user = await prisma.user.findUniqueOrThrow({where:{email},include:{store:true}})
+    expect(user.store?.publication).toBe('DRAFT')
+    await page.getByRole('link',{name:'Entrar',exact:true}).click()
+    await expect(page).toHaveURL(/\/login$/)
+  } finally {
+    await prisma.user.deleteMany({where:{email}})
+  }
+})
+
 test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, info) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage','sessionStorage']) {
+      Object.defineProperty(window,name,{get(){throw new DOMException('Armazenamento indisponível','SecurityError')}})
+    }
+  })
   const id = randomUUID().slice(0,8)
   const narrow = (page.viewportSize()?.width ?? 1280) <= 780
   const mobileNav = page.getByRole('navigation',{name:'Navegação principal do painel'})
   let email = id + '@example.com'
+  const otherEmail = 'outra-'+email
   let password = 'Exemplo@123'
   const name = 'Ateliê Aurora '+id
   const login = async () => {
     await page.getByLabel('E-mail').fill(email)
     await page.getByLabel('Senha',{exact:true}).fill(password)
+  }
+  const leaveShop = async () => {
+    if (narrow) await page.getByRole('button',{name:'Menu do painel'}).click()
+    await page.getByRole('button',{name:'Sair'}).click()
   }
   try {
     await page.goto('/admin')
@@ -52,13 +102,41 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await create.click()
     await expect(page.getByText('Confira os dígitos do CPF.')).toBeVisible()
     await page.getByLabel('CPF').fill('529.982.247-25')
-    await create.click()
+    await create.evaluate((button:HTMLButtonElement) => {
+      button.click()
+      button.click()
+    })
+    const confirmation = page.getByRole('heading',{name:'Sua loja foi criada'})
+    await expect(page).toHaveURL(/\/admin$/)
+    await expect(confirmation).toBeVisible()
+    await expect(page.getByRole('status').filter({hasText:'Enviamos um link para confirmar seu e-mail.'})).toBeVisible()
+    await page.goBack()
+    await expect(confirmation).toHaveCount(0)
+    await page.goForward()
+    await expect(page).toHaveURL(/\/admin$/)
+    await expect(confirmation).toHaveCount(0)
+    await page.reload()
+    await expect(confirmation).toHaveCount(0)
+    const created = await prisma.user.findUniqueOrThrow({where:{email}})
+    await prisma.user.create({data:{
+      email:otherEmail, name:'Outro lojista', passwordHash:created.passwordHash,
+      store:{create:{name:'Outra loja',slug:'outra-'+id}},
+    }})
+    await leaveShop()
+    await page.getByLabel('E-mail').fill(otherEmail)
+    await page.getByLabel('Senha',{exact:true}).fill(password)
+    await page.getByRole('button',{name:'Entrar'}).click()
+    await expect(page.getByRole('heading',{name:'Outra loja',exact:true})).toBeVisible()
+    await expect(confirmation).toHaveCount(0)
+    await leaveShop()
+    await login()
+    await page.getByRole('button',{name:'Entrar'}).click()
     const slug = page.getByLabel('Endereço da loja')
     await expect(slug).toHaveValue('atelie-aurora-'+id)
     const identity = page.getByRole('region',{name,exact:true})
     const checklist = page.getByRole('region',{name:'Publicação',exact:true})
     await expect(identity.getByText('Rascunho',{exact:true})).toBeVisible()
-    await expect(checklist.getByRole('button',{name:'Publicar vitrine'})).toBeDisabled()
+    await expect(identity.getByRole('button',{name:'Publicar vitrine'})).toBeDisabled()
     for (const task of ['Confirmar e-mail','Configurar WhatsApp','Adicionar produto com foto']) {
       await expect(checklist.getByRole('link',{name:task})).toBeVisible()
     }
@@ -71,7 +149,7 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByRole('button',{name:/Usar \/loja-demo-/}).click()
     await slug.fill('aurora-'+id)
     await save.click()
-    await expect(page.getByText(/Alterações salvas/)).toBeVisible()
+    await expect(page.getByText('Endereço e exibição salvos no rascunho.')).toBeVisible()
     async function followMail(to:string,subject:string) {
       const api = 'http://127.0.0.1:8026/api/v1/'
       let mailId = ''
@@ -436,9 +514,13 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await page.getByLabel(/Número com DDI/).fill('+55 (11) 99999-9999')
     await button('Salvar WhatsApp').click()
     await expect(button('Testar número')).toBeEnabled()
-    await page.route('https://wa.me/**',route=>route.fulfill({body:'Teste local'}))
+    await page.context().route('https://wa.me/**',route=>route.fulfill({body:'Teste local'}))
+    const openedWhatsApp = page.waitForEvent('popup')
     await button('Testar número').click()
-    await expect(page).toHaveURL(/wa.me\/5511999999999/)
+    const whatsApp = await openedWhatsApp
+    await expect(whatsApp).toHaveURL(/wa.me\/5511999999999/)
+    await expect(page.getByRole('status').filter({hasText:'Abrindo WhatsApp para teste.'})).toBeVisible()
+    await whatsApp.close()
     await page.goto('/admin/aparencia')
     const topSection = page.getByText('Topo da vitrine',{exact:true})
     const productsSection = page.getByText('Produtos e filtros',{exact:true})
@@ -605,17 +687,17 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(categoriesSummary.locator('dd')).toHaveText(['1'])
     await expect(categoriesSummary.getByText('Produtos sem categoria')).toHaveCount(0)
     await expect(checklist.getByRole('progressbar')).toHaveAttribute('value','3')
-    await checklist.getByRole('button',{name:'Publicar vitrine'}).click()
+    await identity.getByRole('button',{name:'Publicar vitrine'}).click()
     await expect(identity.getByText('Publicada',{exact:true})).toBeVisible()
     await expect(identity.getByText(url,{exact:true})).toBeVisible()
-    await expect(checklist.getByRole('link',{name:'Ver catálogo'})).toBeFocused()
-    await expect(checklist.getByRole('link',{name:'Ver catálogo'})).toHaveAttribute('href',url)
-    await expect(checklist.getByRole('button',{name:'Copiar link'})).toBeVisible()
+    await expect(identity.getByRole('link',{name:'Ver catálogo'})).toBeFocused()
+    await expect(identity.getByRole('link',{name:'Ver catálogo'})).toHaveAttribute('href',url)
+    await expect(identity.getByRole('button',{name:'Copiar link'})).toBeVisible()
     await expect(checklist.getByRole('progressbar')).toHaveAttribute('value','3')
     await page.screenshot({path:info.outputPath('painel-publicado.png'),fullPage:true,scale:'css'})
     await page.context().grantPermissions(['clipboard-read','clipboard-write'])
     await button('Copiar link').click()
-    await expect(button('Copiado')).toBeVisible()
+    await expect(identity.getByRole('status').filter({hasText:'Link copiado'})).toBeVisible()
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(url)
     expect((await visitor.request.get(image)).status()).toBe(200)
     await page.goto(url)
@@ -678,12 +760,12 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     await expect(page.getByText('Visível',{exact:true})).toBeVisible()
     await page.goto('/admin')
     await button('Pausar vitrine').click()
-    const republish = checklist.getByRole('button',{name:'Republicar vitrine'})
+    const republish = identity.getByRole('button',{name:'Republicar vitrine'})
     await expect(republish).toBeFocused()
     await expect(identity.getByText('Pausada',{exact:true})).toBeVisible()
     expect((await visitor.request.get(image)).status()).toBe(404)
     await republish.click()
-    await expect(checklist.getByRole('link',{name:'Ver catálogo'})).toBeFocused()
+    await expect(identity.getByRole('link',{name:'Ver catálogo'})).toBeFocused()
     expect((await visitor.request.get(image)).status()).toBe(200)
     const settings = page.getByRole('region',{name:'Configurações da vitrine'})
     await expect(settings.getByLabel('Endereço da loja')).toHaveAttribute('readonly','')
@@ -702,8 +784,8 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
     expect((await page.goto(url))?.status()).toBe(404)
     await page.goto('/admin')
     await expect(identity.getByText('Suspensa',{exact:true})).toBeVisible()
-    await expect(checklist.getByRole('button',{name:'Republicar vitrine'})).toHaveCount(0)
+    await expect(identity.getByRole('button',{name:'Republicar vitrine'})).toHaveCount(0)
   } finally {
-    await prisma.user.deleteMany({where:{email:{in:[id+'@example.com','novo-'+id+'@example.com']}}})
+    await prisma.user.deleteMany({where:{email:{in:[id+'@example.com','novo-'+id+'@example.com',otherEmail]}}})
   }
 })

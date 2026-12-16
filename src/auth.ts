@@ -3,20 +3,40 @@ import Credentials from 'next-auth/providers/credentials'
 import { loginSchema } from '@/lib/validations/auth.schema'
 import { prisma } from '@/lib/db/prisma'
 import { compare } from 'bcryptjs'
+import { isRegistrationOwner, registrationSession } from '@/modules/auth/services/registration-session'
+
+declare module 'next-auth' {
+  interface Session {
+    registrationId?: string
+  }
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user && 'sessionVersion' in user) token.version = user.sessionVersion
-      if (!token.sub) return null
+      if (typeof token.registrationExpiresAt === 'number' && token.registrationExpiresAt <= Date.now()) {
+        delete token.registrationId
+        delete token.registrationExpiresAt
+      }
+      if (!token.sub || (user && !isRegistrationOwner(token.sub))) return null
       const current = await prisma.user.findUnique({
         where: { id: token.sub }, select: { sessionVersion: true },
       })
       if (!current || current.sessionVersion !== (token.version ?? 0)) return null
+      if (user) {
+        const registration = registrationSession.getStore()
+        if (registration) {
+          token.registrationId = registration.id
+          token.registrationExpiresAt = registration.expiresAt
+          registration.attached = true
+        }
+      }
       return token
     },
     session({ session, token }) {
       if (token.sub) session.user.id = token.sub
+      if (typeof token.registrationId === 'string') session.registrationId = token.registrationId
       return session
     },
   },
@@ -49,7 +69,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           },
         })
 
-        if (!user || !user.passwordHash) {
+        if (!user || !user.passwordHash || !isRegistrationOwner(user.id)) {
           return null
         }
 

@@ -44,13 +44,14 @@ function PreviewFrame({mode, children}: {mode: PreviewMode; children: ReactNode}
   </div>
 }
 
-export function AppearancePreview({children, hasSample, disabled, notice}:{
-  children: ReactNode; hasSample: boolean; disabled: boolean; notice: ReactNode
+export function AppearancePreview({children, hasSample, changed}:{
+  children: ReactNode; hasSample: boolean; changed: boolean
 }) {
   const [mode,setMode] = useState<PreviewMode>('mobile')
   const [expanded,setExpanded] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const sampleNotice = hasSample && <small>Peça ilustrativa até você adicionar um produto.</small>
+  const previewState = changed && <small>Alterações por aplicar</small>
 
   function expand(initialMode = mode) {
     setMode(initialMode)
@@ -68,15 +69,14 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
           </button>
         </div>
         <PreviewModes mode={mode} change={setMode}/>
+        {!expanded && previewState}
         {sampleNotice}
         {!expanded && <PreviewFrame mode={mode}>{children}</PreviewFrame>}
       </div>
-      {notice}
       <div className="preview-actions">
         <button type="button" className="outline preview-button preview-open-mobile" onClick={()=>expand('mobile')}>
           Ver prévia
         </button>
-        <button form="appearance" className="primary wide" disabled={disabled}>Aplicar aparência</button>
       </div>
     </section>
     <dialog ref={dialog} className="appearance-preview-dialog" aria-labelledby="expanded-preview-title" onClose={()=>setExpanded(false)}>
@@ -87,6 +87,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
         </button>
       </div>
       <PreviewModes mode={mode} change={setMode}/>
+      {expanded && previewState}
       {sampleNotice}
       {expanded && <PreviewFrame mode={mode}>{children}</PreviewFrame>}
     </dialog>

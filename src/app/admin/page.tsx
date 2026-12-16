@@ -4,17 +4,18 @@ import { metrics } from '@/lib/metrics'
 import Link from 'next/link'
 import Image from 'next/image'
 import { CheckCircle2, Circle, ChevronRight, Link2, UserRound, ArrowRight } from 'lucide-react'
-import { Verification } from './account-forms'
+import { RegistrationConfirmation, Verification } from './account-forms'
 import { prisma } from '@/lib/db/prisma'
 import { view } from '@/lib/shop'
 import { Editor } from './editor'
-import { currentShop } from './current'
+import { currentShop, panelSession } from './current'
 import { Publication } from './controls'
 
 export const metadata = {title:'Minha loja'}
 
 export default async function Panel() {
   const store = await currentShop()
+  const session = await panelSession()
   const {verified,connected,visible,pieces,ready,categories} = view(store)
   const sent = !verified && await prisma.accountLink.count({where:{userId:store.ownerId,kind:'VERIFY',expiresAt:{gt:new Date()}}})
   const plan = subscription(store)
@@ -41,11 +42,14 @@ export default async function Panel() {
 
   return <main>
     <h1>Minha loja</h1>
+    <RegistrationConfirmation key={session?.registrationId} id={session?.registrationId}/>
     <section className="shop-card" aria-labelledby="shop-name">
       <div className="shop-card-identity">
         <span className="badge">{status}</span>
         <h2 id="shop-name">{store.name}</h2>
         <div className="shop-address"><Link2 aria-hidden="true"/> <span>/{store.slug}</span></div>
+        <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
+          publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
       </div>
       <Image className="shop-card-art" src="/vila.svg" width={310} height={201} alt=""/>
     </section>
@@ -63,8 +67,6 @@ export default async function Panel() {
           {title}<ChevronRight aria-hidden="true"/>
         </Link>)}
         {!publishedBefore && <p>Ao publicar, o endereço fica definitivo e começam os 30 dias grátis.</p>}
-        <Publication slug={store.slug} live={live} ready={ready && !plan.expired}
-          publishedBefore={publishedBefore} suspended={suspended} expired={plan.expired}/>
       </section>
       <section aria-labelledby="shop-settings">
         <h2 id="shop-settings">Configurações da vitrine</h2>

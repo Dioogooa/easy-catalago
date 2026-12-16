@@ -14,6 +14,7 @@ import { designSchema, favoritePaletteLimit, paletteKey, readFavoritePalettes } 
 import { amount, palette } from '@/lib/catalog'
 import { hasPublicShowcase, include, validPhone, view } from '@/lib/shop'
 import { image, InputError } from '@/lib/storage/images'
+import { revalidateSettings } from './revalidate-settings'
 
 type Tx = Prisma.TransactionClient
 type Feedback = {message:string;changed?:number;informative?:boolean}
@@ -297,23 +298,52 @@ export async function updateSelectedProducts(input: z.input<typeof productBatch>
   })
 }
 
+type SettingsField = 'whatsappNumber' | 'logo' | 'banner'
+
+class SettingsFieldError extends InputError {
+  constructor(message:string, readonly field:SettingsField) {
+    super(message)
+  }
+}
+
+export type SettingsResult = Result & {refreshNeeded?:boolean;field?:SettingsField}
+
+async function changeSettings(run:(tx:Tx,storeId:string)=>Promise<string|void>, message:string):Promise<SettingsResult> {
+  const owner = (await auth())?.user?.id
+  if (!owner) redirect('/login')
+  try {
+    const applied = await changeStore(owner,run)
+    return revalidateSettings(applied ?? message)
+  } catch(error) {
+    return {ok:false,message:changeError(error),field:error instanceof SettingsFieldError ? error.field : undefined}
+  }
+}
+
 export async function contact(form:FormData) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const whatsappNumber = text.parse(form.get('whatsappNumber')).replace(/^\+/,'').replace(/[ ()-]/g,'')
-    if (!validPhone(whatsappNumber)) throw new InputError('Confira o número completo com DDI e DDD.')
+    if (!validPhone(whatsappNumber)) throw new SettingsFieldError('Confira o número completo com DDI e DDD.','whatsappNumber')
     await tx.storeSettings.update({where:{storeId},data:{whatsappNumber,
       whatsappGreeting:long.parse(form.get('whatsappGreeting')),whatsappClosing:long.parse(form.get('whatsappClosing'))}})
   },'WhatsApp salvo.')
 }
 
 export async function appearance(form:FormData) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const design = designSchema.parse(Object.fromEntries(form))
     const colors = palette.parse(Object.fromEntries(form))
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include:{settings:true}})
     const showHero = z.enum(['true','false']).parse(form.get('showHero') ?? String(store.settings?.showHero ?? true)) === 'true'
-    const logoKey = await replace(tx,storeId,form,'logo',store.logoKey)
-    const heroImageKey = showHero ? await replace(tx,storeId,form,'banner',store.settings?.heroImageKey) : store.settings?.heroImageKey
+    async function replaceImage(field:'logo'|'banner', current?:string|null) {
+      try {
+        return await replace(tx,storeId,form,field,current)
+      } catch(error) {
+        if (error instanceof InputError) throw new SettingsFieldError(error.message,field)
+        throw error
+      }
+    }
+    const logoKey = await replaceImage('logo',store.logoKey)
+    const heroImageKey = showHero ? await replaceImage('banner',store.settings?.heroImageKey) : store.settings?.heroImageKey
     await tx.store.update({where:{id:storeId},data:{logoKey,settings:{update:{
       design:{...design,favoritePalettes:readFavoritePalettes(store.settings?.design)},
       ...colors,layout:z.enum(['GRID','LIST']).parse(form.get('layout')),showHero,heroImageKey,
@@ -323,7 +353,7 @@ export async function appearance(form:FormData) {
 }
 
 export async function updateFavoritePalette(input: unknown, save: boolean) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const colors = palette.parse(input)
     const add = z.boolean().parse(save)
     const { design } = await tx.storeSettings.findUniqueOrThrow({where:{storeId},select:{design:true}})
@@ -340,12 +370,13 @@ export async function updateFavoritePalette(input: unknown, save: boolean) {
 }
 
 export async function publish(active:boolean,slug:string) {
-  return change(async(tx,storeId)=>{
+  return changeSettings(async(tx,storeId)=>{
     const store = await tx.store.findUniqueOrThrow({where:{id:storeId},include})
     if (store.slug!==slug || store.publication==='SUSPENDED') throw new InputError('Confira o endereço e o estado da loja.')
     if (active && subscription(store).expired) throw new InputError('Confirme a assinatura para publicar.')
     if (z.boolean().parse(active) && !view(store).ready) throw new InputError('Conclua as três etapas antes de publicar.')
     await tx.store.update({where:{id:storeId},data:{publication:active?'PUBLISHED':'DRAFT'}})
+    if (active && store.firstPublishedAt) return 'Vitrine republicada.'
   },active?'Vitrine publicada.':'Vitrine pausada.')
 }
 
@@ -353,5 +384,5 @@ export async function testContact(expected:string) {
   const number = (await currentShop()).settings?.whatsappNumber
   if (!number || number!==expected || !validPhone(number))
     return {ok:false,message:'O número mudou. Atualize a página e confira antes de testar.'}
-  return {ok:true,message:'Abrindo WhatsApp.',url:buildWhatsAppUrl(number,'Teste de contato da minha loja.')}
+  return {ok:true,message:'Abrindo WhatsApp para teste.',url:buildWhatsAppUrl(number,'Teste de contato da minha loja.')}
 }

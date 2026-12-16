@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Check, ChevronDown, LayoutGrid, List, Star, X } from 'lucide-react'
 import { Shopfront } from '../shopfront'
 import { AppearancePreview } from './appearance-preview'
@@ -8,7 +8,8 @@ import { contrast, palette, type Theme, type Piece, type Category, type Contact 
 import { favoritePaletteLimit, heroNameSize, paletteKey, starterPalettes, type Palette } from '@/lib/design'
 import { orderItem, preview } from '@/lib/whatsapp'
 import { Upload, uploadData, useTask } from './controls'
-import { appearance, contact, testContact, updateFavoritePalette } from './manage'
+import { appearance, contact, testContact, updateFavoritePalette, type SettingsResult } from './manage'
+import { SettingsFeedback, verifySavedSettings } from './settings-feedback'
 
 const sample:Piece = {id:'demo',categoryId:null,name:'Peça de exemplo',reference:'P1001',
   description:null,includeDescription:false,price:null,status:'ACTIVE',image:'/demo.svg'}
@@ -65,6 +66,12 @@ function PaletteSamples({colors}:{colors:Palette}) {
   </span>
 }
 
+function openFieldSections(field:HTMLElement) {
+  for (let section = field.closest('details'); section; section = section.parentElement?.closest('details') ?? null) {
+    section.open = true
+  }
+}
+
 export function Appearance({initial,bannerImage,showHero,name,pieces,categories,info,favorites}:{
   initial:Theme;bannerImage:string|null;showHero:boolean;name:string;pieces:Piece[];categories:Category[];info:Contact
   favorites:Palette[]
@@ -73,9 +80,18 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   const [image,setImage] = useState(bannerImage)
   const [imageEnabled,setImageEnabled] = useState(showHero)
   const customColors = useRef<HTMLDetailsElement>(null)
-  const {run,busy,notice} = useTask()
-  const {run:saveFavorite,busy:favoritesBusy,notice:favoriteNotice} = useTask()
+  const editor = useRef<HTMLFormElement>(null)
+  const applyControls = useRef<HTMLDivElement>(null)
+  const {run,busy,result,clearNotice} = useTask<SettingsResult>(verifySavedSettings)
+  const {run:saveFavorite,busy:favoritesBusy,result:favoriteResult} = useTask<SettingsResult>(verifySavedSettings)
+  const snapshot = JSON.stringify([theme,image,imageEnabled])
+  const [applied,setApplied] = useState(snapshot)
+  const changed = snapshot !== applied
   const valid = palette.safeParse(theme).success
+  const fieldError = result && 'field' in result ? result.field : undefined
+  const recovery = !valid ? {field:'primaryColor',label:'Revisar cores'}
+    : fieldError === 'logo' ? {field:'logo',label:'Revisar logo'}
+      : fieldError === 'banner' ? {field:'banner',label:'Revisar imagem do banner'} : null
   const currentPalette = {primaryColor:theme.primaryColor,backgroundColor:theme.backgroundColor,textColor:theme.textColor}
   const currentKey = paletteKey(currentPalette)
   const isFavorite = favorites.some(colors => paletteKey(colors) === currentKey)
@@ -92,18 +108,23 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
     fill:theme.primaryColor,
     ink:valid ? theme.backgroundColor : contrast(theme.primaryColor,'#ffffff') >= 4.5 ? '#ffffff' : '#000000',
   }
+
+  useEffect(()=>{
+    const controls = applyControls.current
+    if (!result || busy || !controls || !matchMedia('(max-width: 780px)').matches) return
+    const { top } = controls.getBoundingClientRect()
+    if (top >= 0 && top < innerHeight) controls.scrollIntoView({ block:'nearest', behavior:'instant' })
+  },[busy,result])
+
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular ou desktop antes de aplicar.</p>
     <div className="split">
-      <section><form id="appearance" onInvalidCapture={e=>{
-        if (e.target instanceof HTMLElement) {
-          for (let section = e.target.closest('details'); section; section = section.parentElement?.closest('details') ?? null) {
-            section.open = true
-          }
-        }
+      <section><form id="appearance" ref={editor} onChange={clearNotice} onInvalidCapture={e=>{
+        if (e.target instanceof HTMLElement) openFieldSections(e.target)
       }} onSubmit={e=>{
         e.preventDefault()
+        if (!valid || busy || !changed) return
         const data = uploadData(e.currentTarget)
-        run(()=>appearance(data))
+        run(()=>appearance(data),()=>setApplied(snapshot))
       }}>
         <AppearanceSection title="Cores da vitrine" summary={activePalette ? 'Paleta ' + activePalette : 'Cores personalizadas'} open>
           <details className="appearance-subsection" ref={customColors} open>
@@ -135,7 +156,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
                 <Star aria-hidden="true" fill={isFavorite?'currentColor':'none'}/>
                 {isFavorite?'Paleta favoritada':favoritesFull?'Limite de 3 favoritas':'Favoritar cores atuais'}
               </button>
-              {favoriteNotice}
+              <SettingsFeedback busy={favoritesBusy} pending="Atualizando favoritas…" result={favoriteResult}/>
             </div>
           </details>
           <details className="appearance-subsection">
@@ -159,12 +180,12 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               }}>Personalizar paleta</button>
           </details>
         </AppearanceSection>
-        {!valid&&<p role="alert" className="error">Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.</p>}
         <AppearanceSection title="Topo da vitrine" summary={(theme.logo ? 'Com logo' : 'Sem logo') + (banner ? ' · Banner com imagem' : ' · Banner de cor sólida')}>
           <AppearanceSection title="Logo" summary={(theme.logo ? 'Com imagem' : 'Inicial da loja') +
             ' · ' + (theme.design.logoAlign === 'center' ? 'Centro' : 'Esquerda') +
             ' · ' + logoSizes.find(([size])=>size===theme.design.logoSize)?.[1]}>
-            <Upload optional name="logo" label="Logo" url={theme.logo} update={logo=>set({...theme,logo})}/>
+            <Upload optional name="logo" label="Logo" url={theme.logo} serverError={fieldError === 'logo' ? result?.message : undefined}
+              update={logo=>{clearNotice();set({...theme,logo})}}/>
             <ChoiceButtons name="logoAlign" label="Posição da logo" value={theme.design.logoAlign}
               choices={[['left','Esquerda'],['center','Centro']]}
               onChange={logoAlign=>set({...theme,design:{...theme.design,logoAlign}})}/>
@@ -179,7 +200,8 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               </label>
               <input type="hidden" name="showHero" value={String(imageEnabled)}/>
               <fieldset hidden={!imageEnabled} disabled={!imageEnabled}>
-                <Upload optional name="banner" label="Imagem do banner" url={image} update={setImage}/>
+                <Upload optional name="banner" label="Imagem do banner" url={image} serverError={fieldError === 'banner' ? result?.message : undefined}
+                  update={next=>{clearNotice();setImage(next)}}/>
               </fieldset>
               <div hidden={!!banner} className="hero-color">
                 <label>Cor de fundo do banner<input type="color" name="heroBackground" disabled={!!banner && !theme.design.heroBackground}
@@ -230,8 +252,24 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
               choices={[['clear','Transparente'],['filled','Cor de destaque']]}
               onChange={value=>set({...theme,design:{...theme.design,[key]:value}})}/>)}
         </AppearanceSection>
+        <div ref={applyControls} className="appearance-save">
+          <button className="primary" disabled={busy || !valid || !changed}
+            aria-describedby={!valid ? 'appearance-feedback' : undefined}>
+            {busy ? 'Aplicando aparência…' : 'Aplicar aparência'}
+          </button>
+          <SettingsFeedback id="appearance-feedback" busy={busy}
+            result={!valid ? {message:'Aumente o contraste do texto e do destaque com o fundo ou escolha uma paleta.'}
+              : changed && result?.ok ? undefined : result}>
+            {recovery && <button type="button" className="text-button" onClick={()=>{
+              const field = editor.current?.querySelector<HTMLInputElement>(`[name="${recovery.field}"]`)
+              if (!field) return
+              openFieldSections(field)
+              field.focus()
+            }}>{recovery.label}</button>}
+          </SettingsFeedback>
+        </div>
       </form></section>
-      <AppearancePreview hasSample={!pieces.length} disabled={busy||!valid} notice={notice}>
+      <AppearancePreview hasSample={!pieces.length} changed={changed}>
         <Shopfront mini name={name} theme={{...theme,banner}} pieces={pieces.length?pieces:[sample]} contact={info}
           categories={categories.filter(c=>pieces.some(p=>p.categoryId===c.id))}/>
       </AppearancePreview>
@@ -241,31 +279,69 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
 
 export function WhatsApp({initial,piece,connected}:{initial:Contact;piece?:Piece;connected:boolean}) {
   const [info,set] = useState(initial)
-  const {busy,run,notice} = useTask()
-  const changed = Object.entries(info).some(([key,value])=>initial[key as keyof Contact]!==value)
+  const [saved,setSaved] = useState(initial)
+  const [canTest,setCanTest] = useState(connected)
+  const [contactLink,setContactLink] = useState('')
+  const number = useRef<HTMLInputElement>(null)
+  const {busy,run,result,clearNotice} = useTask<SettingsResult>(verifySavedSettings)
+  const test = useTask()
+  const changed = Object.entries(info).some(([key,value])=>saved[key as keyof Contact]!==value)
+  const invalidNumber = !busy && !!result && 'field' in result && result.field === 'whatsappNumber'
   return <main><h1>WhatsApp</h1>
     <p>Escolha o número que recebe os pedidos e personalize a mensagem.</p>
     <div className="split">
       <section><form onSubmit={e=>{
         e.preventDefault()
         const data = new FormData(e.currentTarget)
-        run(()=>contact(data),()=>set({whatsappNumber:info.whatsappNumber.replace(/\D/g,''),
-          whatsappGreeting:info.whatsappGreeting.trim(),whatsappClosing:info.whatsappClosing.trim()}))
-      }}>
-        <label>Número com DDI e DDD<input type="tel" name="whatsappNumber" value={info.whatsappNumber} required
+        const normalized = {whatsappNumber:info.whatsappNumber.replace(/\D/g,''),
+          whatsappGreeting:info.whatsappGreeting.trim(),whatsappClosing:info.whatsappClosing.trim()}
+        run(()=>contact(data),()=>{
+          setSaved(normalized)
+          set(current=>current === info ? normalized : current)
+          setCanTest(true)
+        })
+      }} onChange={()=>{clearNotice();test.clearNotice();setContactLink('')}}>
+        <label>Número com DDI e DDD<input ref={number} type="tel" name="whatsappNumber" value={info.whatsappNumber} required
+          aria-invalid={invalidNumber} aria-describedby={invalidNumber ? 'whatsapp-feedback' : undefined}
           placeholder="+55 (11) 99999-9999" onChange={e=>set({...info,whatsappNumber:e.target.value})}/></label>
         {([['whatsappGreeting','Saudação'],['whatsappClosing','Encerramento']] as const).map(([key,label])=>
           <label key={key}>{label}<textarea name={key} value={info[key]} maxLength={600}
             onChange={e=>set({...info,[key]:e.target.value})}/></label>)}
-        {notice}<button disabled={busy} className="primary">Salvar WhatsApp</button>
+        <button disabled={busy} className="primary">{busy ? 'Salvando WhatsApp…' : 'Salvar WhatsApp'}</button>
+        <SettingsFeedback id="whatsapp-feedback" busy={busy} result={result}>
+          {invalidNumber && <button type="button" className="text-button" onClick={()=>number.current?.focus()}>
+            Corrigir número
+          </button>}
+        </SettingsFeedback>
       </form></section>
       <section><h2>Prévia da mensagem</h2><div className="bubble">{preview(info,orderItem(piece??sample))}</div>
-        <button className="outline" disabled={busy||changed||!connected} onClick={()=>run(async()=>{
-          const response = await testContact(initial.whatsappNumber)
-          if (response.url) location.assign(response.url)
-          return response
+        <button className="outline" disabled={busy||test.busy||changed||!canTest} onClick={()=>test.run(async()=>{
+          setContactLink('')
+          const tab = window.open('about:blank','_blank')
+          if (tab) tab.opener = null
+          try {
+            const response = await testContact(saved.whatsappNumber)
+            if (!response.url) {
+              tab?.close()
+              return response
+            }
+            if (tab && !tab.closed) {
+              tab.location.replace(response.url)
+              return response
+            }
+            setContactLink(response.url)
+            return {ok:false,message:'Abra a conversa pelo link abaixo.'}
+          } catch(error) {
+            tab?.close()
+            throw error
+          }
         })}>
-          Testar número <ExternalLink/></button>
+          {test.busy ? 'Abrindo WhatsApp…' : 'Testar número'} <ExternalLink aria-hidden="true"/></button>
+        <SettingsFeedback result={test.result}>
+          {!changed && contactLink && <a className="outline" href={contactLink} target="_blank" rel="noreferrer">
+            Abrir WhatsApp <ExternalLink aria-hidden="true"/>
+          </a>}
+        </SettingsFeedback>
         <small>Salve para abrir uma conversa de teste. Você decide se envia a mensagem.</small>
       </section>
     </div>

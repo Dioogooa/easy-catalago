@@ -1,0 +1,19 @@
+.settings-feedback:has(> :only-child:empty) { position:absolute; padding:0; border:0 }
+.panel .settings-feedback-message:empty {
+  display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.settings-feedback {
+  display:grid; gap:8px; padding:10px 12px; border-radius:10px; min-width:0;
+  background:#f4f8f7; border:1px solid #d6e4df; color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.settings-feedback[data-tone=success] { color:var(--petrol) }
+.settings-feedback[data-tone=error] { background:#fff4ef; border-color:#f0c7bb; color:#852f20 }
+.settings-feedback-message { display:flex; align-items:flex-start; gap:8px; font-weight:650 }
+.settings-feedback-message > :is(svg,.settings-feedback-check) { flex:none }
+.settings-feedback-recovery { display:grid; gap:8px; justify-items:start }
+.settings-feedback-recovery button { min-height:44px }
+.panel .settings-feedback .text-button { min-height:44px; justify-self:start; color:inherit }
+@media (prefers-reduced-motion:no-preference) {
+  .settings-feedback-check { animation:product-check-in 160ms cubic-bezier(.22,1,.36,1) }
+}
