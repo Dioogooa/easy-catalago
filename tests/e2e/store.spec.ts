@@ -591,10 +591,19 @@ test('criar loja, recuperar link ocupado e entrar novamente', async ({page}, inf
       await expect.poll(()=>frame.locator('ul').evaluate(el=>
         getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4)
       if (!narrow) {
-        await button('Expandir prévia').click()
+        const expand = button('Expandir prévia')
+        await expand.press('Enter')
         await expect(expandedPreview.getByRole('button',{name:'Desktop'})).toHaveAttribute('aria-pressed','true')
-        await expandedPreview.getByRole('button',{name:'Voltar à edição'}).click()
-        await button('Celular').click()
+        await expect(expandedPreview.getByRole('button',{name:'Voltar à edição'})).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(expand).toBeFocused()
+        const viewport = page.viewportSize()!
+        await expand.press('Enter')
+        await page.setViewportSize({ width:390, height:viewport.height })
+        await page.keyboard.press('Escape')
+        await expect(button('Ver prévia')).toBeFocused()
+        await page.setViewportSize(viewport)
+        await page.locator('.preview-inline').getByRole('button',{name:'Celular'}).click()
       }
     })
     await page.getByRole('radio',{name:'Lista'}).check()

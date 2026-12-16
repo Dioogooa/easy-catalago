@@ -131,7 +131,7 @@ test('reativar, revisar mudanças e medir somente a escolha final', async ({ pag
     const emptyPosition = await floatingChat.boundingBox()
     await add.click()
     await expect(floatingChat).toHaveCount(0)
-    await page.getByRole('button', { name: /Diminuir Produto/ }).click()
+    await page.locator('.front').getByRole('button', { name: /Diminuir Produto/ }).click()
     await expect(floatingChat).toBeVisible()
     expect(await floatingChat.boundingBox()).toEqual(emptyPosition)
     await add.click()

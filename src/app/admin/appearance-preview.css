@@ -31,8 +31,10 @@
   border-radius:18px;
   background:white;
   color:var(--ink);
+  flex-direction:column;
+  gap:12px;
 }
-.appearance-preview-dialog[open] { display:flex; flex-direction:column; gap:12px }
+.appearance-preview-dialog[open] { display:flex }
 .appearance-preview-dialog::backdrop { background:#14292bbb }
 .appearance-preview-dialog .preview-stage { flex:1; min-height:0 }
 body:has(.appearance-preview-dialog[open]) { overflow:hidden }

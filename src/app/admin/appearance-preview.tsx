@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react'
+import { dialogExitFinished, syncDialogInteractivity } from '../dialog-motion'
 import './appearance-preview.css'
 
 const previewModes = [
@@ -50,12 +51,29 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
   const [mode,setMode] = useState<PreviewMode>('mobile')
   const [expanded,setExpanded] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const desktopTrigger = useRef<HTMLButtonElement>(null)
+  const mobileTrigger = useRef<HTMLButtonElement>(null)
+  const origin = useRef<HTMLButtonElement>(null)
   const sampleNotice = hasSample && <small>Peça ilustrativa até você adicionar um produto.</small>
 
-  function expand(initialMode = mode) {
+  function expand(trigger: HTMLButtonElement, initialMode = mode) {
+    const modal = dialog.current
+    if (!modal || modal.open) return
     setMode(initialMode)
-    dialog.current?.showModal()
+    origin.current = trigger
+    trigger.focus({preventScroll:true})
+    modal.showModal()
     setExpanded(true)
+  }
+
+  async function finishClosing(modal: HTMLDialogElement) {
+    if (modal.open) return
+    if (!origin.current?.getClientRects().length) {
+      const visibleTrigger = [desktopTrigger.current, mobileTrigger.current]
+        .find(button => button?.getClientRects().length)
+      visibleTrigger?.focus({preventScroll:true})
+    }
+    if (await dialogExitFinished(modal)) setExpanded(false)
   }
 
   return <>
@@ -63,7 +81,7 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
       <div className="preview-inline">
         <div className="preview-toolbar">
           <h2>Prévia da vitrine</h2>
-          <button type="button" className="outline preview-button" onClick={()=>expand()}>
+          <button ref={desktopTrigger} type="button" className="outline preview-button" onClick={event=>expand(event.currentTarget)}>
             <Maximize2 aria-hidden="true"/> Expandir prévia
           </button>
         </div>
@@ -73,13 +91,16 @@ export function AppearancePreview({children, hasSample, disabled, notice}:{
       </div>
       {notice}
       <div className="preview-actions">
-        <button type="button" className="outline preview-button preview-open-mobile" onClick={()=>expand('mobile')}>
+        <button ref={mobileTrigger} type="button" className="outline preview-button preview-open-mobile"
+          onClick={event=>expand(event.currentTarget,'mobile')}>
           Ver prévia
         </button>
         <button form="appearance" className="primary wide" disabled={disabled}>Aplicar aparência</button>
       </div>
     </section>
-    <dialog ref={dialog} className="appearance-preview-dialog" aria-labelledby="expanded-preview-title" onClose={()=>setExpanded(false)}>
+    <dialog ref={dialog} className="appearance-preview-dialog dialog-motion" aria-labelledby="expanded-preview-title"
+      onBeforeToggle={syncDialogInteractivity}
+      onClose={event=>void finishClosing(event.currentTarget)}>
       <div className="preview-toolbar">
         <h2 id="expanded-preview-title">Prévia da vitrine</h2>
         <button type="button" className="outline preview-button" onClick={()=>dialog.current?.close()}>

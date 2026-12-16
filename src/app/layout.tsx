@@ -1,4 +1,5 @@
 import './globals.css'
+import './dialog-motion.css'
 
 export const metadata = { title: { default: 'Easy Catálogo', template: '%s | Easy Catálogo' } }
 

@@ -15,7 +15,7 @@ import './shopfront.css'
 export function Shopfront({name,theme,pieces,categories,contact,controls,contactAction,onReviewOrder,mini=false,staticPreview=false,previewImageSizes}:{
   name:string;theme:Theme;pieces:Piece[];categories:Category[];contact:Contact;mini?:boolean;controls?:(piece:Piece)=>React.ReactNode
   contactAction?:React.ReactNode
-  onReviewOrder?:()=>void
+  onReviewOrder?:(trigger: HTMLButtonElement)=>void
   staticPreview?:boolean
   previewImageSizes?:string
 }) {
