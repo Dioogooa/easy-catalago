@@ -367,6 +367,16 @@
 .inventory-actions .inventory-delete { color:#94392d }
 .inventory-actions .inventory-delete:hover:not(:disabled) { background:#fae8e3 }
 .inventory-list ul { list-style:none; padding:0; margin:0 }
+.panel .category-section {
+  padding:16px 0 0; border:0; border-top:1px solid #cbd7d4;
+  border-radius:0; background:transparent; box-shadow:none;
+}
+.panel .category-section form { margin-top:0 }
+.panel .category-section .heading + form { margin-top:14px }
+@media(min-width:781px) {
+  .panel .category-create form { grid-template-columns:minmax(0,28rem) auto; align-items:end; justify-content:start }
+  .panel .category-create label { margin-bottom:0 }
+}
 .inventory-row {
   display:grid;
   grid-template-columns:60px minmax(0,1fr) auto auto;

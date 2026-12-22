@@ -43,7 +43,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
     return <main>
       <button type="button" className="category-back" disabled={busy} onClick={()=>open()}><ArrowLeft aria-hidden="true"/> Voltar para categorias</button>
       <h1 id="categories-heading" tabIndex={-1}>Editar categoria</h1>
-      <section>
+      <section className="category-section">
         <form onSubmit={event=>{
           event.preventDefault()
           const name = new FormData(event.currentTarget).get('name')
@@ -54,7 +54,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
         </form>
         {notice}
       </section>
-      <section aria-labelledby="category-products">
+      <section className="category-section" aria-labelledby="category-products">
         <div className="heading">
           <h2 id="category-products">Produtos da categoria</h2>
           <button type="button" className="outline" disabled={busy || members.length<2} onClick={()=>{
@@ -97,7 +97,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
           </button>
         </form>}
       </section>
-      <section className="inventory-list" aria-label="Lista de produtos da categoria">
+      <section className="inventory-list category-section" aria-label="Lista de produtos da categoria">
         {members.length===0 ? <div className="empty"><p>Nenhum produto nesta categoria.</p></div> :
           <ul>{members.map(piece=>{
             const label = pieceLabel(piece)
@@ -118,7 +118,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
 
   return <main>
     <h1 id="categories-heading" tabIndex={-1}>Categorias</h1>
-    <section aria-label="Criar categoria">
+    <section className="category-section category-create" aria-label="Criar categoria">
       <form onSubmit={event=>{
         event.preventDefault()
         const form = event.currentTarget
@@ -129,7 +129,7 @@ export function Categories({items,productCounts,pieces}: {items:Category[];produ
       </form>
     </section>
     {notice}
-    <section className="inventory-list" aria-label="Lista de categorias">
+    <section className="inventory-list category-section" aria-label="Lista de categorias">
       {items.length===0 ? <div className="empty"><p>Nenhuma categoria cadastrada.</p></div> :
         <ul>{items.map((item,index)=>{
           const count = productCounts[item.id] ?? 0
