@@ -36,6 +36,26 @@ const photo = async () => ({
   name: 'foto.png', mimeType: 'image/png', buffer: await sharp('public/demo.svg').png().toBuffer(),
 })
 
+pilot('excluir pela linha só após confirmar', async ({ page, storeId }) => {
+  const piece = await prisma.product.create({data:{storeId,name:'Peça para excluir',reference:'P9001'}})
+  await page.reload()
+  const remove = page.getByRole('button',{name:'Excluir Peça para excluir'})
+
+  page.once('dialog', async dialog => {
+    expect(dialog.message()).toContain('Peça para excluir')
+    await dialog.dismiss()
+  })
+  await remove.click()
+  await expect(remove).toBeVisible()
+  expect(await prisma.product.count({where:{id:piece.id}})).toBe(1)
+
+  page.once('dialog', dialog => dialog.accept())
+  await remove.click()
+  await expect(remove).toHaveCount(0)
+  await expect(page.getByRole('heading',{name:'Produtos',exact:true})).toBeFocused()
+  expect(await prisma.product.count({where:{id:piece.id}})).toBe(0)
+})
+
 pilot('aguarda o servidor, bloqueia envio duplo e confirma criação e edição sob filtro', async ({ page, storeId, isMobile }, info) => {
   await page.setViewportSize(isMobile ? { width: 390, height: 850 } : { width: 1440, height: 900 })
   const search = page.getByRole('searchbox', { name: 'Buscar por nome ou referência' })
