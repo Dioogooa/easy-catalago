@@ -244,7 +244,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     clearSaved()
     run(()=>updateSelectedProducts({action:'delete',ids:[piece.id]}),()=>{
       setLastHidden(undefined)
-      requestAnimationFrame(()=>focusHeading.current?.focus())
+      requestAnimationFrame(()=>document.getElementById('inventory-heading')?.focus())
     })
   }
 
