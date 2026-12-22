@@ -94,7 +94,7 @@ export function Appearance({initial,bannerImage,showHero,name,pieces,categories,
   }
   return <main><h1>Aparência</h1><p>Confira a vitrine no celular ou desktop antes de aplicar.</p>
     <div className="split">
-      <section><form id="appearance" onInvalidCapture={e=>{
+      <section className="settings-flow"><form id="appearance" onInvalidCapture={e=>{
         if (e.target instanceof HTMLElement) {
           for (let section = e.target.closest('details'); section; section = section.parentElement?.closest('details') ?? null) {
             section.open = true
