@@ -52,7 +52,7 @@ pilot('excluir pela linha só após confirmar', async ({ page, storeId }) => {
   page.once('dialog', dialog => dialog.accept())
   await remove.click()
   await expect(remove).toHaveCount(0)
-  await expect(page.getByRole('heading',{name:'Produtos',exact:true})).toBeFocused()
+  await expect(page.getByRole('searchbox',{name:'Buscar por nome ou referência'})).toBeFocused()
   expect(await prisma.product.count({where:{id:piece.id}})).toBe(0)
 })
 

@@ -242,10 +242,8 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
   function deleteProduct(piece: Piece, name: string) {
     if (!window.confirm(`Excluir permanentemente ${name}?`)) return
     clearSaved()
-    run(()=>updateSelectedProducts({action:'delete',ids:[piece.id]}),()=>{
-      setLastHidden(undefined)
-      requestAnimationFrame(()=>document.getElementById('inventory-heading')?.focus())
-    })
+    searchInput.current?.focus()
+    run(()=>updateSelectedProducts({action:'delete',ids:[piece.id]}),()=>setLastHidden(undefined))
   }
 
   if (ordering) return <main>
