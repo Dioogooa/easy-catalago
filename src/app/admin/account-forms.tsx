@@ -50,7 +50,8 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
   const [profile,save,saving] = useActionState(updateProfile,{message:''})
   const [message,change,sending] = useActionState(changeEmail,'')
   return <>
-    <section><h2>Dados do titular</h2>
+    <section className="settings-flow" aria-labelledby="profile-details-heading">
+      <h2 id="profile-details-heading">Dados do titular</h2>
       <form action={save}>
         <div><label htmlFor="name">Seu nome completo</label>
           <input id="name" name="name" required autoComplete="name" value={owner}
@@ -61,7 +62,8 @@ export function AccountForms({initial,name,email}:{initial:Profile;name:string;e
         <button disabled={saving} className="primary">{saving?'Salvando…':'Salvar perfil'}</button>
       </form>
     </section>
-    <section><h2>Alterar e-mail</h2>
+    <section className="settings-flow" aria-labelledby="profile-email-heading">
+      <h2 id="profile-email-heading">Alterar e-mail</h2>
       <p>Seu acesso continua em <strong>{email}</strong> até você confirmar o novo e-mail. Depois, entre novamente.</p>
       <form action={change}>
         <div><label htmlFor="email">Novo e-mail</label>
