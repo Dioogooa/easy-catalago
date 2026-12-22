@@ -246,7 +246,7 @@ export function WhatsApp({initial,piece,connected}:{initial:Contact;piece?:Piece
   return <main><h1>WhatsApp</h1>
     <p>Escolha o número que recebe os pedidos e personalize a mensagem.</p>
     <div className="split">
-      <section><form onSubmit={e=>{
+      <section className="settings-flow" aria-label="Configuração do WhatsApp"><form onSubmit={e=>{
         e.preventDefault()
         const data = new FormData(e.currentTarget)
         run(()=>contact(data),()=>set({whatsappNumber:info.whatsappNumber.replace(/\D/g,''),
@@ -259,7 +259,8 @@ export function WhatsApp({initial,piece,connected}:{initial:Contact;piece?:Piece
             onChange={e=>set({...info,[key]:e.target.value})}/></label>)}
         {notice}<button disabled={busy} className="primary">Salvar WhatsApp</button>
       </form></section>
-      <section><h2>Prévia da mensagem</h2><div className="bubble">{preview(info,orderItem(piece??sample))}</div>
+      <section className="settings-flow" aria-labelledby="whatsapp-preview-heading">
+        <h2 id="whatsapp-preview-heading">Prévia da mensagem</h2><div className="bubble">{preview(info,orderItem(piece??sample))}</div>
         <button className="outline" disabled={busy||changed||!connected} onClick={()=>run(async()=>{
           const response = await testContact(initial.whatsappNumber)
           if (response.url) location.assign(response.url)
