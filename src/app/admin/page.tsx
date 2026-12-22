@@ -40,7 +40,7 @@ export default async function Panel() {
     ['Ocultos', 'ocultos', pieces.length-activeProducts],
   ] as const
 
-  return <main>
+  return <main className="shop-overview">
     <h1>Minha loja</h1>
     <RegistrationConfirmation key={session?.registrationId} id={session?.registrationId}/>
     <section className="shop-card" aria-labelledby="shop-name">
