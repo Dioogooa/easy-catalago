@@ -360,6 +360,12 @@
 .plan svg { margin-top:3px }
 .plan.due { background:#ffe4cf; color:#643420 }
 .panel .inventory-list { padding:0 clamp(12px,2vw,24px) }
+.panel .inventory-product-list {
+  padding:0; border:0; border-block:1px solid #cbd7d4; border-radius:0;
+  background:transparent; box-shadow:none;
+}
+.inventory-actions .inventory-delete { color:#94392d }
+.inventory-actions .inventory-delete:hover:not(:disabled) { background:#fae8e3 }
 .inventory-list ul { list-style:none; padding:0; margin:0 }
 .inventory-row {
   display:grid;

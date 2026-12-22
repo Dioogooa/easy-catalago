@@ -239,6 +239,15 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
     requestAnimationFrame(()=>open ? modeHeading.current?.focus() : orderTrigger.current?.focus())
   }
 
+  function deleteProduct(piece: Piece, name: string) {
+    if (!window.confirm(`Excluir permanentemente ${name}?`)) return
+    clearSaved()
+    run(()=>updateSelectedProducts({action:'delete',ids:[piece.id]}),()=>{
+      setLastHidden(undefined)
+      requestAnimationFrame(()=>focusHeading.current?.focus())
+    })
+  }
+
   if (ordering) return <main>
     <h1 ref={modeHeading} tabIndex={-1}>Organizar vitrine</h1>
     {notice}
@@ -357,7 +366,7 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
         </div>
       </div>}
     </div>}
-    <section aria-label="Lista de produtos" className="inventory-list">
+    <section aria-label="Lista de produtos" className="inventory-list inventory-product-list">
       {!pieces.length ? <div className="empty"><PackageOpen/><h2>Comece com uma foto</h2>
         <p>Adicione sua primeira peça. A referência é gerada automaticamente.</p></div> :
         !matchingPieces.length ? <div className="empty"><h2>Nenhum produto encontrado</h2>
@@ -402,6 +411,10 @@ export function Inventory({pieces,categories,contact,initialVisibility}:Options 
                 disabled={busy} aria-label={visibilityAction} title={visibilityAction}
                 onClick={()=>changeVisibility(p)}>
                 {active ? <Eye aria-hidden="true"/> : <EyeOff aria-hidden="true"/>}
+              </button>
+              <button type="button" className="inventory-delete" disabled={busy}
+                aria-label={`Excluir ${name}`} title="Excluir produto" onClick={()=>deleteProduct(p,name)}>
+                <Trash2 aria-hidden="true"/>
               </button>
             </div>}
           </li>
