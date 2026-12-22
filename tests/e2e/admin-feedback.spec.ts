@@ -37,7 +37,7 @@ const photo = async () => ({
 })
 
 pilot('excluir pela linha só após confirmar', async ({ page, storeId }) => {
-  const piece = await prisma.product.create({data:{storeId,name:'Peça para excluir',reference:'P9001'}})
+  const piece = await prisma.product.create({data:{storeId,name:'Peça para excluir',imageKey:'demo.svg'}})
   await page.reload()
   const remove = page.getByRole('button',{name:'Excluir Peça para excluir'})
 
