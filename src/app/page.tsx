@@ -23,12 +23,14 @@ const displayFont = localFont({
   ],
   variable: '--home-display',
   adjustFontFallback: 'Times New Roman',
+  fallback: ['Georgia', 'serif'],
 })
 
 const bodyFont = localFont({
   src: './fonts/dm-sans.woff2',
   weight: '400 700',
   variable: '--home-sans',
+  fallback: ['system-ui', 'sans-serif'],
 })
 
 export default async function Home() {
