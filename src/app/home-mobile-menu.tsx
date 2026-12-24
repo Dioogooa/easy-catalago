@@ -2,24 +2,31 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { HomeLinks } from './home-links'
+import { desktopNavigation, HomeLinks } from './home-links'
 
 export function HomeMobileMenu() {
   const [open,setOpen] = useState(false)
   const menuId = useId()
   const toggle = useRef<HTMLButtonElement>(null)
 
-  useEffect(()=>{
+  useEffect(() => {
     if (!open) return
+    const desktop = window.matchMedia(desktopNavigation)
+    const close = () => setOpen(false)
+
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       event.preventDefault()
       setOpen(false)
       toggle.current?.focus()
     }
-    window.addEventListener('keydown',closeOnEscape)
-    return ()=>window.removeEventListener('keydown',closeOnEscape)
-  },[open])
+    desktop.addEventListener('change', close)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      desktop.removeEventListener('change', close)
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
 
   function navigate(id: string) {
     setOpen(false)
@@ -28,7 +35,9 @@ export function HomeMobileMenu() {
     })
   }
 
-  return <div className="home-mobile-menu">
+  return <div className="home-mobile-menu" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+  }}>
     <button ref={toggle} type="button" className="home-menu-toggle" aria-label="Menu da página inicial"
       aria-controls={menuId} aria-expanded={open} onClick={()=>setOpen(!open)}>
       {open ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}
