@@ -8,7 +8,9 @@
   --home-rust: #9b4935;
   --home-sage: #e5efea;
   --home-line: #d7dfd8;
-  --home-gutter: clamp(18px, 5vw, 72px);
+  --home-max-width: 1240px;
+  --home-gutter: 16px;
+  --home-section-space: clamp(48px, 14vw, 64px);
   --home-header-height: 78px;
   --home-ease-out: cubic-bezier(.23, 1, .32, 1);
   background: var(--home-paper);
@@ -16,8 +18,36 @@
   font-family: var(--home-sans), system-ui, sans-serif;
 }
 
+@media (min-width: 360px) {
+  .home { --home-gutter: 20px }
+}
+@media (min-width: 480px) {
+  .home {
+    --home-gutter: 24px;
+    --home-section-space: clamp(64px, 12vw, 80px);
+  }
+}
+@media (min-width: 768px) {
+  .home {
+    --home-gutter: 32px;
+    --home-section-space: clamp(80px, 9vw, 96px);
+  }
+}
+@media (min-width: 1081px) {
+  .home {
+    --home-gutter: 48px;
+    --home-section-space: clamp(88px, 8vw, 104px);
+  }
+}
+@media (min-width: 1280px) {
+  .home {
+    --home-gutter: 64px;
+    --home-section-space: clamp(96px, 7.5vw, 120px);
+  }
+}
+
 .home :is(.home-header-inner, .home-hero, .home-demo, .home-width) {
-  width: min(calc(100% - 2 * var(--home-gutter)), 1240px);
+  width: min(calc(100% - 2 * var(--home-gutter)), var(--home-max-width));
   margin-inline: auto;
 }
 
@@ -255,7 +285,7 @@
   font-weight: 650;
 }
 
-.home-section { padding-block: clamp(54px, 7vw, 106px) }
+.home-section { padding-block: var(--home-section-space) }
 .home #exemplo { background: var(--home-dark); color: var(--home-cream) }
 .home .home-demo {
   display: grid;
