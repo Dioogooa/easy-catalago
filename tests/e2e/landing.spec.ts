@@ -103,7 +103,7 @@ test('comparar o plano Free com a mensalidade e o teste do Pro', async ({page})=
 })
 
 test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
-  const mobile = page.viewportSize()!.width<=980
+  const mobile = page.viewportSize()!.width<=1080
   if (mobile) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/')
   const header = page.getByRole('banner')
@@ -154,6 +154,39 @@ test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
   await expect(account).toHaveAttribute('href','/login')
   await account.click()
   await expect(page).toHaveURL(/\/login$/)
+})
+
+test('trocar a navegação em 1.080 px preservando o foco e fechando o menu', async ({page}) => {
+  await page.setViewportSize({width:1080, height:768})
+  await page.goto('/')
+  const header = page.getByRole('banner')
+  const menu = header.getByRole('button', {name:'Menu da página inicial'})
+  const nav = header.getByRole('navigation', {name:'Seções da página inicial'})
+  await expect(header).toHaveCSS('height', '68px')
+  await expect(nav).toBeHidden()
+  await header.getByRole('link', {name:'Entrar'}).focus()
+  await page.keyboard.press('Tab')
+  await expect(menu).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const link = nav.getByRole('link', {name:'Como funciona'})
+  await expect(link).toBeFocused()
+
+  await page.setViewportSize({width:1081, height:768})
+  await expect(header).toHaveCSS('height', '76px')
+  await expect(menu).toBeHidden()
+  await expect(nav.getByRole('link')).toHaveCount(5)
+  await expect(link).toBeFocused()
+
+  await page.setViewportSize({width:1080, height:768})
+  await expect(menu).toBeFocused()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(nav).toBeHidden()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', {name:'Da vitrine à mensagem'})).toBeFocused()
 })
 
 test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({page})=>{
