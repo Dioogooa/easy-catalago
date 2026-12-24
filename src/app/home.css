@@ -14,7 +14,7 @@
   --home-max-width: 1240px;
   --home-gutter: 16px;
   --home-section-space: clamp(48px, 14vw, 64px);
-  --home-header-height: 78px;
+  --home-header-height: 64px;
   --home-ease-out: cubic-bezier(.23, 1, .32, 1);
   background: var(--home-paper);
   color: var(--home-ink);
@@ -32,12 +32,14 @@
 }
 @media (min-width: 768px) {
   .home {
+    --home-header-height: 68px;
     --home-gutter: 32px;
     --home-section-space: clamp(80px, 9vw, 96px);
   }
 }
-@media (min-width: 1081px) {
+@media (width > 1080px) {
   .home {
+    --home-header-height: 76px;
     --home-gutter: 48px;
     --home-section-space: clamp(88px, 8vw, 104px);
   }
@@ -78,7 +80,7 @@
 }
 
 .home :where(main, main > section[id], h2, a, button, summary, input) {
-  scroll-margin-top: calc(var(--home-header-height) + 14px);
+  scroll-margin-top: calc(var(--home-header-height) + 16px);
 }
 .home :focus-visible:where(:not(.front *)) { outline-color: var(--home-ink) }
 .home :is(.home-demo-intro, .home-plan-pro) :focus-visible {
@@ -115,25 +117,27 @@
   min-height: var(--home-header-height);
 }
 .home-header-inner .brand img { width: 137px }
-.home-desktop-nav { display: flex; gap: clamp(18px, 2.4vw, 38px) }
+.home-desktop-nav { display: flex; gap: clamp(24px, 2.4vw, 36px) }
 .home :is(.home-desktop-nav, .home-mobile-nav) a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: .92rem;
-  font-weight: 600;
+  font-size: .9375rem;
+  font-weight: 650;
   text-decoration: none;
 }
 .home .home-enter {
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
-  padding-inline: 17px;
-  border: 1px solid #a5b8b2;
+  min-width: 9rem;
+  padding-inline: 16px;
+  border: 1px solid #748f88;
   border-radius: 999px;
-  font-size: .88rem;
+  font-size: .9375rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -144,22 +148,22 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #a5b8b2;
+  border: 1px solid #748f88;
   border-radius: 50%;
 }
 .home-mobile-nav {
   position: absolute;
   top: calc(100% + 4px);
   inset-inline: 0;
-  max-height: 70dvh;
+  max-height: min(70dvh, 100dvh - var(--home-header-height) - 16px);
   overflow: auto;
-  padding: 6px 14px;
+  padding: 8px 16px;
   border: 1px solid var(--home-line);
   border-radius: 16px;
   background: var(--home-cream);
   box-shadow: 0 12px 20px #173f4215;
 }
-.home-mobile-nav a { padding-inline: 8px }
+.home .home-mobile-nav a { padding-inline: 8px; min-height: 48px }
 .home-mobile-nav a + a { border-top: 1px solid var(--home-line) }
 
 .home .home-button {
@@ -833,12 +837,23 @@
   .home-example .home-piece img { grid-row: span 2 }
   .home-example .home-counter { grid-column: 2; justify-self: start }
 }
-@media (max-width: 980px) {
-  .home { --home-header-height: 66px }
+@media (max-width: 1080px) {
   .home-header-inner { grid-template-columns: minmax(0, 1fr) auto auto }
-  .home-header-inner .brand img { width: 109px }
+  .home-header-inner .brand img { width: 118px }
   .home-desktop-nav { display: none }
   .home-mobile-menu { display: block }
+}
+@media (width < 768px) {
+  .home-header-inner { gap: 8px }
+  .home-header-inner .brand img { width: 109px }
+  .home .home-enter { min-width: 8.25rem; padding-inline: 12px }
+}
+@media (width < 360px) {
+  .home-header-inner .brand img { width: 96px }
+  .home .home-enter svg { display: none }
+}
+
+@media (max-width: 980px) {
   .home .home-demo { grid-template-columns: minmax(0, 1fr) }
   .home-demo-intro h2 em { display: inline }
   .home-demo-intro p:not(.home-kicker) { max-width: 49ch }
@@ -846,7 +861,6 @@
 
 @media (max-width: 760px) {
   .home .home-hero { grid-template-columns: minmax(0, 1fr); padding-block: 33px 48px }
-  .home .home-enter { padding-inline: 12px }
   .home-catalog { width: min(100%, 500px); justify-self: center; border-radius: 22px }
   .home-catalog::before { inset: 6px; border-radius: 16px }
   .home-catalog figcaption { margin-top: 7px }
@@ -874,7 +888,6 @@
 }
 
 @media (max-width: 460px) {
-  .home-header-inner { gap: 7px }
   .home p.home-kicker { font-size: .69rem }
   .home .home-actions { gap: 6px 13px }
   .home .home-button { padding-inline: 15px; gap: 7px }
