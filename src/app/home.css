@@ -195,10 +195,9 @@
 
 .home .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
   align-items: center;
-  gap: clamp(24px, 4.2vw, 64px);
-  padding-block: clamp(42px, 6vw, 88px) clamp(56px, 7vw, 104px);
+  gap: 32px;
+  padding-block: 32px 48px;
 }
 .home #home-title {
   margin: 0;
@@ -220,91 +219,137 @@
 .home-catalog {
   position: relative;
   isolation: isolate;
+  width: min(100%, 640px);
+  justify-self: center;
   margin: 0;
-  padding: clamp(18px, 3.2vw, 47px) clamp(14px, 3.2vw, 47px) clamp(10px, 1.8vw, 23px);
-  border: 1px solid #dba38b;
-  border-radius: 28px;
-  background: linear-gradient(145deg, #edab91, #f8d2b9 55%, #eeb295);
-  overflow: clip;
+  padding-block: 16px;
 }
 .home-catalog::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 10px;
-  border: 1px solid #fff7e982;
-  border-radius: 21px;
+  inset: 0 0 0 6%;
+  border-radius: 48% 20% 42% 16% / 38% 30% 32% 22%;
+  background: var(--home-coral);
   pointer-events: none;
 }
 .home-catalog-window {
-  padding: clamp(10px, 1.5vw, 20px);
-  border: 1px solid #ead8c8;
-  border-radius: 16px;
+  padding: clamp(12px, 1.6vw, 24px);
+  border: 1px solid var(--home-line);
+  border-radius: 18px;
   background: var(--home-cream);
-  box-shadow: 0 18px 35px #754f3427, 0 2px 5px #754f341c;
-}
-.home-catalog-address {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: #f1ece1;
-  font-size: .75rem;
-  font-weight: 650;
+  box-shadow: 0 24px 56px #173f421f, 0 3px 8px #173f420f;
 }
 .home-catalog-mast {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-block: 13px;
-  font: 400 clamp(1.8rem, 3.45vw, 3.55rem)/1 var(--home-display);
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }
-.home-catalog-mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #a1b5ae;
-  border-radius: 50%;
-  font-size: 1.45rem;
+.home-catalog-label, .home-catalog-address, .home-catalog-reference {
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.home-catalog-label { color: var(--home-rust) }
+.home-catalog-name {
+  display: block;
+  font: 400 clamp(2rem, 3.4vw, 3.25rem)/1.1 var(--home-display);
+}
+.home-catalog-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--home-muted);
 }
 .home-catalog-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 14px);
+  gap: clamp(12px, 1.4vw, 20px);
   list-style: none;
   padding: 0;
   margin: 0;
 }
+.home-catalog-items li { position: relative }
 .home-catalog-items img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 9px;
+  border-radius: 12px;
   background: #ecd3b9;
 }
-.home-catalog-items li > div {
+.home-catalog-reference {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--home-cream);
+  color: var(--home-rust);
+  font-variant-numeric: tabular-nums;
+}
+.home-catalog-details {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0 6px;
-  padding-top: 8px;
-  font-size: clamp(.72rem, 1.05vw, .94rem);
+  gap: 4px 8px;
+  padding-top: 12px;
+  font-size: clamp(.875rem, 1.15vw, 1.0625rem);
+  line-height: 1.3;
 }
-.home-catalog-items li span { color: var(--home-muted); font-variant-numeric: tabular-nums }
-.home-catalog figcaption {
-  width: fit-content;
-  margin: 13px auto 0;
-  padding-inline: 8px;
-  background: #f3c6ad;
-  color: #5c372b;
-  text-align: center;
-  font-size: .73rem;
+.home-catalog-details span { font-weight: 650; font-variant-numeric: tabular-nums }
+@media (width < 540px) {
+  .home-catalog-details { display: grid }
+}
+.home-catalog-message {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 244px);
+  margin: 12px 0 0 auto;
+  padding: 12px 16px;
+  border-radius: 16px 16px 5px;
+  background: var(--home-sage);
+  box-shadow: 0 12px 28px #173f4224;
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.home-catalog-message span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--home-muted);
+  font-size: .875rem;
   font-weight: 650;
+}
+.home-catalog-message strong { font-variant-numeric: tabular-nums }
+
+@media (min-width: 768px) {
+  .home .home-hero { padding-block: 48px 80px; gap: 40px }
+  .home-catalog-window { border-radius: 24px }
+}
+@media (min-width: 768px) and (width < 900px) {
+  .home-hero-copy { text-align: center }
+  .home .home-hero-lead { margin-inline: auto }
+  .home .home-actions { justify-content: center }
+}
+@media (min-width: 900px) {
+  .home .home-hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(20px, 1.7vw, 24px);
+    padding-block: clamp(48px, 6vw, 88px);
+  }
+  .home-hero-copy { grid-column: span 5 }
+  .home-catalog {
+    grid-column: span 7;
+    width: 100%;
+    padding-block: 32px 16px;
+  }
+  /* O rodapé livre acomoda a sobreposição de 32 px abaixo dos preços. */
+  .home-catalog-window { margin-right: 4%; padding-bottom: 52px }
+  .home-catalog-message { position: relative; margin-top: -32px }
 }
 
 .home-section { padding-block: var(--home-section-space) }
@@ -861,11 +906,6 @@
 }
 
 @media (max-width: 760px) {
-  .home .home-hero { grid-template-columns: minmax(0, 1fr); padding-block: 33px 48px }
-  .home-catalog { width: min(100%, 500px); justify-self: center; border-radius: 22px }
-  .home-catalog::before { inset: 6px; border-radius: 16px }
-  .home-catalog figcaption { margin-top: 7px }
-  .home-catalog-items li > div { font-size: .8rem }
   .home-steps-intro, .home .home-stable-link, .home-resource-brand, .home .home-faq { grid-template-columns: minmax(0, 1fr) }
   .home-steps-note { max-width: 40ch }
   .home-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 22px }
@@ -893,7 +933,6 @@
   .home .home-actions { gap: 6px 13px }
   .home .home-button { padding-inline: 15px; gap: 7px }
   .home-example .home-counter button { width: 40px; height: 40px }
-  .home-catalog-items li > div { display: grid }
 }
 
 @media (forced-colors: active) {
