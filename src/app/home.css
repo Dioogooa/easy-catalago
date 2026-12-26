@@ -206,15 +206,16 @@
   line-height: .99;
   letter-spacing: -.025em;
 }
-.home h1 em { display: block; color: var(--home-rust) }
+.home #home-title span, .home #home-title em { display: block }
+.home #home-title em { color: var(--home-rust) }
 .home .home-hero-lead {
   max-width: 38ch;
-  margin-block: clamp(20px, 3vw, 24px);
+  margin-block: 20px 28px;
   font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.5;
 }
-.home .home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px }
-.home #hero-trial { margin-top: 12px; font-size: .875rem }
+.home .home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px }
+.home #hero-trial { margin-top: 12px; font-size: clamp(.875rem, 1.05vw, .9375rem); line-height: 1.4 }
 
 .home-catalog {
   position: relative;

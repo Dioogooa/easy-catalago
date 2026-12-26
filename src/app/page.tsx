@@ -55,8 +55,8 @@ export default async function Home() {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
           <p className="home-kicker">Catálogo digital para lojistas</p>
-          <h1 id="home-title">Sua vitrine online.<br/>Seus pedidos no <em>WhatsApp.</em></h1>
-          <p className="home-hero-lead">Crie sua loja e compartilhe o link. Seu cliente escolhe as peças sem cadastro e confirma o envio do pedido no WhatsApp.</p>
+          <h1 id="home-title">Sua vitrine online. <span>Seus pedidos no <em>WhatsApp.</em></span></h1>
+          <p className="home-hero-lead">Crie sua loja e compartilhe o link. Seu cliente escolhe os produtos sem cadastro e revisa o pedido antes de enviar pelo WhatsApp.</p>
           <div className="home-actions">
             <Link className="home-button home-button-dark" href={signedIn ? '/admin' : '/cadastro'} aria-describedby="hero-trial">
               {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
