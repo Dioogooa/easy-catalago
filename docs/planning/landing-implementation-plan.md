@@ -1,161 +1,156 @@
-# Easy Catálogo | Reconstrução incremental da landing
+# Easy Catálogo | Plano de experimentação e entrega da landing
 
-**Estado** — proposta em revisão. A implementação começa após aprovação da [direção criativa](landing-creative-direction.md), das condições comerciais e da [especificação](landing-visual-motion-spec.md).
+**Em revisão.** A próxima decisão é sobre o movimento da abertura e a passagem da etiqueta. Já existem [filme desktop](evidencias/etiqueta-desktop.webm), [filme celular](evidencias/etiqueta-celular.webm) e medições do estudo isolado. A implementação definitiva depende da aprovação da proposta e da validação dos ensaios iniciais.
 
-A entrega substituirá a apresentação de `/`. A base estudada é `develop` em `29f8215`. A rota pública da loja, o painel, a autenticação, o formato de pedido e as regras de assinatura são integrações existentes. A proposta exige apenas mudanças de apresentação, dados fictícios locais e testes da landing. Nenhuma migração ou configuração de produção é necessária.
+## Como revisar
 
-## Como trabalhar
+D indica a cena A–F da [direção criativa](landing-creative-direction.md). V indica o capítulo da [especificação](landing-visual-motion-spec.md). M, B, R e P identificam os registros na [pesquisa](landing-references.md). Cada tarefa requer somente as leituras indicadas, o protocolo de evidências e as regras do repositório.
 
-Seguir o AGENTS.md e a skill Git. Partir de develop atualizada, conferir os guias da versão instalada do Next.js em `node_modules/next/dist/docs/` antes de escrever código e revisar os contratos na base efetiva. Manter commits pequenos. Em cada revisão, anexar capturas, lista de estados testados, medidas, pendências e forma de reverter.
+**Toda entrega com movimento inclui quatro evidências.**
 
-A equipe pode investigar uma técnica ou componente durante a tarefa. Registrar origem, licença, ganho observado e custo de uma melhoria local. Ajustes de recorte, ritmo, foco ou carregamento cabem na tarefa. Mudanças de conceito, narrativa, ordem das áreas, oferta, arquitetura técnica, dependências ou fluxos do produto exigem aprovação antes da execução. Quando uma solução já atende ao aceite, seguir para a próxima entrega.
+1. Demonstração real no navegador, navegável com rolagem livre, acesso direto por fragmento e controles funcionais da cena. Identificar a revisão, o ambiente e como abri-la.
+2. Gravações em desktop e celular, em velocidade normal, com entrada, pausa, inversão a meio caminho e ação interrompida. Para uma mudança de duração, fornecer vídeos comparáveis lado a lado ou no mesmo percurso.
+3. Quadros inicial, intermediário e final com tempo ou progresso local. Destacar a passagem que precisa de avaliação humana. Screenshots complementam o filme.
+4. Registro do Chrome DevTools MCP com estado semântico, geometria, preferência reduzida e trace de desempenho. Anotar perfil, rede, DPR e limitações. Incluir a alternativa sem movimento e a recuperação após um gesto interrompido.
 
-**Estratégia de integração.** Construir a nova composição em módulos locais da página. Manter o ponto de entrada atual até haver uma sequência estática completa. Para revisões intermediárias, conectar o conjunto em construção a `/` somente na árvore de trabalho local e restaurar o ponto de entrada antes de integrar módulos parciais. Evitar uma rota pública de demonstração, flags permanentes ou colisões com endereços de lojas. A troca definitiva acontece em um commit reversível depois das revisões. O desenvolvimento visual é incremental mesmo com uma única troca de entrada.
+**Roteiro de aprovação.** Primeiro assistir à navegação sem explicação. Perguntar a um lojista qual peça entrou no pedido, o que a etiqueta identifica, como acrescentar a bolsa e quem confirma a venda. Em seguida, pedir para voltar, alterar a quantidade e encontrar o preço do Pro. Registrar hesitações, perda de referência, sensação de atraso, legibilidade e vontade de explorar. Um vídeo fluido com destino incompreensível exige revisão de trajetória, contraste ou ordem. A comparação com a Bcommercy considera peso, continuidade, contraste de velocidades e resposta à inversão.
 
-**Leitura por tarefa.** D indica a área A–F de [direção criativa](landing-creative-direction.md#o-percurso-visual). V indica o capítulo V1–V5 da [especificação](landing-visual-motion-spec.md). B, R e P indicam os registros da [pesquisa](landing-references.md). Cada tarefa usa as referências indicadas e o protocolo comum. Os números representam uma ordem possível, com dependências explícitas. Um módulo pode ser revisado isoladamente usando dados locais e o conjunto de seções disponível na árvore de trabalho.
+## Entrega 0 · Provar o movimento antes de fechar a composição
 
-## Entrega 1 · Base e primeira tela
+### 00 · Estudo da passagem da referência
 
-### 00 · Confirmar contratos e medir a base
+**Estado** — primeiro ensaio realizado em ambiente temporário. **Consultar** D A–B, V3, V4 A–B, M1, M2 e M5.
 
-**Depende de** aprovação. **Consultar** D A, B e E, V5, P1, P5, P6 e B6.
+Gravar abertura, travessia, inclusão da bolsa, retorno e novo encaixe. Medir centro da referência no destino e comportamento da preferência reduzida. O [registro M5](landing-references.md) documenta o teste no navegador, incluindo a correção de colisão entre título e etiqueta no celular.
 
-Conferir os destinos públicos, a leitura da sessão, o suporte, os fragmentos, o exemplo e os preços. Verificar o comportamento de `/cadastro` e `/login` e a entrada em `/admin` com sessão válida. Inventariar dependências compartilhadas da vitrine, arquivos de mídia e seletores de teste.
+**Aceite do ensaio.** A etiqueta chega ao destino com erro inferior a 1 px nos dois perfis e a seleção sobrevive à volta. O clique muda a soma de R$ 59,90 para R$ 138,90. A avaliação do ritmo pelo responsável está pendente. Os controles completos, a arquitetura da aplicação e a experiência em telefone físico ainda precisam de validação.
 
-**Aceite e validação.** Capturar a base em 390 e 1440 px e registrar rede, LCP, CLS, transferências e estado inicial. Executar `pnpm test:e2e tests/e2e/landing.spec.ts` nos dois projetos. Registrar falhas preexistentes. Listar as verificações semânticas a preservar e as expectativas de layout que precisarão mudar. A base serve para comparação funcional e de custo.
+### 01 · Comparar ritmos com conteúdo real
 
-### 01 · Preparar as fotografias
+**Depende de** 00 e autorização para continuar os ensaios. **Consultar** D A–B, V1–V4 A–B, M1, M2 e P6.
 
-**Depende de** 00. **Consultar** D B e C, V1 e V5, R2 e R3.
+Incluir texto, prazo, marca, acesso, ações e alturas de conteúdo reais no protótipo. Comparar progresso direto e amortecimento de 105 e 185 ms no mesmo percurso. Ensaiar 76 e 92svh sem alterar o comportamento da roda ou do toque. Comparar os pontos de partida e de chegada em 320, 390, 820 e 1440 px.
 
-Produzir ou licenciar a foto da camiseta, a da bolsa e o detalhe de outra peça de lona. Planejar o recorte móvel, o detalhe de costura, a miniatura e as alternativas textuais. Preparar variantes de tamanho e registrar origem e licença. A fotografia precisa deixar uma área útil para a etiqueta em desktop.
+**Aceite.** Parar a 24%, 55%, 81% e 98%. Medir o atraso depois de soltar. Conferir a passagem sem cobrir título, preço, marca ou botão. Inverter a 55% e a 90%. Verificar que o gesto de retorno é reconhecível e que o salto por link chega imediatamente ao pedido. Escolher o ritmo pelos filmes, pelo teste com toque e pelas medições.
 
-**Aceite e validação.** Comparar os recortes em 320, 390, 820 e 1440 px com DPR 1 e 2. Aprovar a leitura da peça, a nitidez e o espaço livre. Medir bytes e verificar que a imagem não contém textos, dados privados ou marcas de terceiros.
+### 02 · Prototipar a montagem da vitrine
 
-### 02 · Estabelecer a composição local
+**Depende de** 00 e autorização para continuar os ensaios. **Consultar** D D, V2–V4 D, M3, M6 e P3.
 
-**Depende de** 00. **Consultar** D A, V1, V2 e V5, R4, R8 e R9.
+Construir dois estudos da mesma cena com imagens de 1:1 e a prévia real em modo estático. Primeiro usar transformação de retângulos e WAAPI, depois uma linha do tempo GSAP com ScrollTrigger. Comparar as duas origens e as duas células de destino durante redimensionamento, rolagem rápida e mudança de tema. Usar Motion como terceira hipótese se a passagem entre componentes montados permanecer instável. Preservar rolagem nativa.
 
-Preparar fontes, cores, grade, espaçamento, foco e superfícies da página em escopo próprio. Definir os limites de quebra pelo conteúdo. Usar componentes de servidor por padrão. Conferir os guias locais de CSS, fontes e componentes de servidor e cliente.
+**Aceite.** Ambos os percursos permitem parar, retornar e tocar na paleta antes do encaixe. A troca de imagem visual pela célula real deve ter até 1 px de diferença, sem foto dupla, mudança inesperada de proporção ou perda de foco. Apresentar custo transferido, tarefas longas, código específico e limpeza após desmontagem. Justificar a arquitetura escolhida com os filmes.
 
-**Aceite e validação.** Provar a manchete e um parágrafo com fonte carregada e bloqueada. Verificar diacríticos, moeda, numerais e contraste. Comparar os estilos computados de uma loja pública e do painel com a base. Registrar peso das fontes e mudança de layout.
+### 03 · Provar a resposta às interrupções
 
-### 03 · Reconstruir acesso e navegação
+**Depende de** 01 e 02. **Consultar** D B, D e F, V3, V4 B/D/F, M4, R5 e R7.
 
-**Depende de** 02. **Consultar** D A e F, V2 e V3, B6, R1, R7 e P6.
+Prototipar a inserção e retirada da bolsa, mudança de paleta por toque e teclado, expansão e recolhimento do FAQ. Acionar três vezes antes da conclusão. Trocar a preferência de movimento com resposta a meia altura. Redimensionar enquanto o título está grande.
 
-Compor marca, salto ao conteúdo, links, entrada e menu compacto. Preservar `#conteudo`, `#exemplo`, `#como-funciona`, `#recursos`, `#preco` e `#duvidas`. Manter os destinos da marca conforme a sessão. Oferecer o índice via navegação nativa quando o JavaScript estiver indisponível. Compartilhar apenas os dados de navegação necessários ao rodapé.
+**Aceite.** A última intenção coincide com o que está visível e anunciado. Os seletores permanecem alcançáveis. Nenhuma pergunta fica presa, o gesto vertical continua rolando e a prévia restaura o tema sem alterar o pedido.
 
-**Aceite e validação.** Validar com os destinos montados localmente. Conferir links com e sem sessão, Tab, Escape, toque, foco de destino, voltar e avançar. Testar o menu aberto durante redimensionamento. Medir as bordas da barra e verificar se o foco permanece visível em 320, 820, 1024, 1025 e 1100 px.
+**Revisão obrigatória antes da construção.** Mostrar os três ensaios funcionando, com filmes e comparativo técnico. Aprovar direção, enquadramento, tipografia, arquitetura, uso de dependência e oferta comercial. Documentar o motivo de ajustes de amplitude e tempo. Mudanças importantes de narrativa, arquitetura ou direção voltam para aprovação.
 
-### 04 · Compor a abertura estática
+## Entrega 1 · Abertura e demonstração integradas
 
-**Depende de** 01, 02 e 03. **Consultar** D A e B, V1, V2 e V5, B1, R1, R2 e P6.
+### 04 · Registrar a base e os contratos
 
-Montar manchete, texto, ações, prazo, fotografia, etiqueta e uma mensagem inicial gerada pelo formatador. Construir a versão estática primeiro. Reservar dimensões de mídia e verificar os guias locais de imagem.
+**Depende de** 03 e aprovação. **Consultar** P1–P6, R9, B6 e V5.
 
-**Aceite e validação.** Em 390 × 844, visualizar título, ação principal e início da foto. Em 1440 × 900, ver foto, referência e mensagem inicial. Conferir a ação “Ver exemplo” e a descrição acessível do teste. Verificar que o exemplo identifica a loja fictícia e que as duas referências estão junto às peças. Desativar JavaScript e bloquear a foto separadamente. Confirmar leitura, navegação e espaço estável.
+Seguir AGENTS.md, a skill Git do projeto e os guias pertinentes de `node_modules/next/dist/docs/`. Atualizar develop antes de criar a feature. Medir a produção local da base, revisar sessão, rotas e configuração de suporte. Mapear seletores acoplados ao layout e arquivos utilizados fora da landing.
 
-### 05 · Ativar o pedido de exemplo
+**Aceite.** Registrar os testes existentes, os resultados em `/`, as rotas de acesso e a comparação de carregamento. Delimitar alterações à apresentação da raiz. Preservar as lojas e os dados reais.
 
-**Depende de** 04. **Consultar** D B, V3 e V5, B2, R5, R7 e P1.
+### 05 · Preparar materiais e navegação
 
-Ligar quantidades e botões à mesma seleção local. Usar `buildWhatsAppMessage` e o formatador monetário do produto. Incluir restauração, estado vazio e anúncio breve da alteração. Manter uma única instância do exemplo, sem duplicar controles conforme a largura. Ajustar os testes de interação e remover apenas expectativas da apresentação anterior.
+**Depende de** 04. **Consultar** D A e C, V1, V2 e V5, R8, R9 e P6.
 
-**Aceite e validação.** Partir de 1 e 0. Acrescentar bolsa e conferir R$ 138,90, depois remover a camiseta e conferir R$ 79,00. Testar zero, 99, toques rápidos, restauração e navegação por fragmento. Comparar texto e totais com o formatador. Usar teclado e leitor de tela. Conferir no painel de rede que nenhum gesto cria carrinho real, envia pedido ou dispara métrica.
+Validar direitos das fotos e fontes, preparar variantes e o detalhe de tecido. Montar a grade e a superfície da marca em escopo local. Implementar link de salto, índice, acesso por sessão, menu e âncoras antes de ligar as cenas.
 
-**Revisão da entrega 1.** Mostrar a abertura em quatro larguras, o exemplo alterado e o estado vazio. Aprovar a leitura da promessa, o enquadramento e o comportamento da etiqueta antes de avançar para o acabamento.
+**Aceite.** Conferir `#conteudo`, `#exemplo`, `#como-funciona`, `#recursos`, `#preco` e `#duvidas`. Testar foco, Escape, voltar e avançar, menu aberto durante rotação, ausência de fonte e foto bloqueada. Comparar com a base os estilos do painel e da loja pública.
 
-## Entrega 2 · A loja e a decisão comercial
+### 06 · Montar a abertura já coreografada
 
-### 06 · Explicar o primeiro produto e a publicação
+**Depende de** 05. **Consultar** D A, V4 A, M1 e o filme aprovado em 01.
 
-**Depende de** 01 e 02. **Consultar** D C, V1 e V2, B2, R4, P1 e P2.
+Implementar chegada, flutuação, ponteiro e interrupção na primeira rolagem. Garantir layout de repouso no HTML inicial, controles disponíveis desde a pintura e um único responsável por transformação. Usar as imagens escolhidas em 05.
 
-Mostrar o recorte de detalhe e o exemplo sem nome nem preço. Montar as três linhas de publicação em ordem. Deixar espaço para o traço de ligação, inicialmente estático.
+**Aceite.** Rever 0, 200, 450 e 1100 ms. Validar que a ação principal aparece antes de a foto dominar o celular. Rolar antes do fim, trocar de aba e retornar por histórico. Confirmar ausência de replay e de saltos na transferência a B.
 
-**Aceite e validação.** Conferir referência estável, texto “Preço a consultar”, pedido de confirmação e ausência de soma. Comparar com um item de preço zero e um pedido misto no formatador. Confirmar rascunho, e-mail, número válido e produto ativo com imagem antes de publicar. Revisar o trecho em 320 e 1440 px.
+### 07 · Integrar a travessia ao pedido de exemplo
 
-### 07 · Integrar a prévia de aparência
+**Depende de** 06. **Consultar** D B, V3 e V4 B, M2, M5 e P1.
 
-**Depende de** 01 e 02. **Consultar** D D, V2, V3 e V5, B3, R5, R7 e P3.
+Ligar a posição das fotos à geometria da mensagem. Usar o formatador compartilhado, botões de quantidade e restauração. Separar representações visuais do conteúdo acessível. Implementar o acesso direto ao estado final e a composição reduzida.
 
-Integrar `Shopfront` em modo estático com dados locais e opções do produto. Montar os grupos de cor, alinhamento e tamanho. Separar o estado do exemplo de pedido. Manter a prévia sem ações de comércio.
+**Aceite.** Repetir o ensaio 01 com formulário completo. Testar 0, 1 e 99, pedido vazio, R$ 79,00 só com a bolsa e R$ 138,90 com as duas peças. Remover a camiseta, voltar à abertura e confirmar a posição de #P1001. Verificar a ausência de envios, carrinho real, gravações de dados ou métricas da loja.
 
-**Aceite e validação.** Alterar Maré, Cacau e Noite, esquerda e centro, 24, 30 e 42 px. Restaurar e verificar a seleção inicial. Conferir contraste, leitor de tela, setas do teclado, alto contraste e quebra do título grande. Verificar que a cor do site, o pedido e as configurações da loja real permanecem independentes.
+## Entrega 2 · Publicação e personalização
 
-### 08 · Mostrar o endereço estável e a métrica
+### 08 · Fazer o detalhe aparecer e explicar a publicação
 
-**Depende de** 02 e dos dados de exemplo definidos em 04. **Consultar** D D, V2, B3, P3 e P4.
+**Depende de** 05 e do limite inferior de B definido em 07. **Consultar** D C, V4 C, M1 e P2.
 
-Compor uma linha de edição da camiseta com referência e preço anterior e atual. Identificar o endereço como exemplo textual. Explicar o significado de sessão com clique no WhatsApp.
+Montar o recorte ampliado, o exemplo sem nome e sem preço e o grupo de três linhas. Ligar apenas o deslocamento interno da foto ao progresso. Usar a última linha para apresentar o endereço.
 
-**Aceite e validação.** Conferir #P1001 e R$ 59,90 em todas as áreas. Identificar o preço anterior de R$ 69,90 sem depender do risco ou da cor. Testar a quebra do endereço, o texto ampliado e a ausência de navegação para uma loja fictícia. Conferir a distinção entre clique, envio e venda.
+**Aceite.** Parar imediatamente após o disparo. A entrada termina e a posição interna acompanha a rolagem. Conferir reentrada após 160 px, foco antecipado e a ordem e-mail, WhatsApp, produto ativo com imagem e publicação. Validar a ausência de soma, o preço zero e o subtotal conhecido em casos mistos.
 
-### 09 · Apresentar o Pro e a nota do Free
+### 09 · Encaixar a vitrine real
 
-**Depende de** 02 e da aprovação comercial. **Consultar** D E, V2 e V3, B4, R7, P5 e P6.
+**Depende de** 05 e ensaio 02 aprovado. **Consultar** D D, V4 D, M3, M6 e P3.
 
-Ler os dois preços da fonte compartilhada. Exibir valores simultâneos, unidades, início do teste, vencimento e confirmação manual. Compor a nota expansível do Free e a ação correta para cada sessão.
+Integrar a arquitetura escolhida com `Shopfront` estático. Sincronizar fotos, recortes e título. Manter a prévia separada da identidade visual da página.
 
-**Aceite e validação.** Confrontar com `src/lib/subscription.ts` e a operação descrita no README. Verificar 30 dias a partir da primeira publicação, R$ 34,90 por mês e R$ 349,90 por ano, por loja. Conferir que o Free aparece em preparação, com limites previstos e sem contratação. Adaptar os testes que hoje exigem alternância entre períodos para verificar a presença simultânea.
+**Aceite.** Conferir geometria a 16%, 29%, 74%, 80% e 92%. Validar a abordagem por cima e por baixo, navegação por fragmento e ausência de controles de compra na vitrine simulada. Inspecionar custo de composição.
 
-### 10 · Resolver dúvidas e fechar a página
+### 10 · Personalizar e demonstrar a permanência do link
 
-**Depende de** 02 e 03. **Consultar** D F, V3, B4, R7, P1, P5 e P6.
+**Depende de** 08 e 09. **Consultar** D D, V4 D, M3, R5, P3 e P4.
 
-Compor as cinco perguntas com controles nativos, chamada final e rodapé. Verificar a URL de suporte no servidor e omitir a ação quando inválida. Preservar a regra de configuração e o valor alternativo já usados pela aplicação. Manter a leitura do ano corrente e o índice da página.
+Integrar as três paletas, alinhamento, tamanho e restauração. Testar a troca horizontal opcional e entregar o exemplo de preço alterado com o mesmo endereço. Explicar a métrica de sessões com clique.
 
-**Aceite e validação.** Abrir duas respostas, fechar uma e voltar ao botão de criação pelo teclado. Conferir o acesso autenticado, marca, links de rodapé e suporte com configuração válida e inválida. Testar quando a resposta mais longa estiver aberta em 320 px.
+**Aceite.** Verificar Maré, Cacau e Noite, tamanhos de 24, 30 e 42 px, esquerda e centro. Testar cancelamento, segundo toque, navegação vertical, alto contraste e teclado. Conferir a camiseta de R$ 69,90 para R$ 59,90 e o endereço de exemplo como texto. A mudança de tema preserva a seleção da bolsa.
 
-### 11 · Revisar o percurso estático completo
+## Entrega 3 · Decisão e fechamento
 
-**Depende de** 05 a 10. **Consultar** D A–F, V1 a V3, B6 e P6.
+### 11 · Coordenar a chegada dos valores
 
-Montar todas as seções na entrada local. Verificar narrativa, hierarquia, conteúdo, espaço e ordem de leitura. Atualizar os testes de navegação e os contratos da apresentação. Identificar quais estilos antigos ainda são importados por telas externas à landing.
+**Depende de** 05 e aprovação comercial. **Consultar** D E, V4 E, B4 e P5.
 
-**Aceite e validação.** Percorrer os cinco fragmentos em ambas as direções. Verificar ausência de sobreposição, repetição de demonstrações e links mortos. Registrar uma captura integral e recortes por área em 390 e 1440 px. Usar a matriz de validação comum. Solicitar revisão visual antes de adicionar movimento.
+Apresentar o prazo e os valores simultâneos vindos de `src/lib/subscription.ts`. Explicar confirmação manual e indisponibilidade ao vencer. Identificar o Free em preparação e seus limites previstos.
 
-## Entrega 3 · Movimento e integração
+**Aceite.** Conferir R$ 34,90 por mês e R$ 349,90 por ano por loja. Abrir por fragmento antes da revelação. Comparar as duas linhas em celular. A ação de criação ou acesso depende da sessão. Atualizar os testes antes acoplados à alternância mensal e anual.
 
-### 12 · Coreografar entrada e respostas
+### 12 · Animar dúvidas e reencontrar a abertura
 
-**Depende de** 11. **Consultar** D A, B e F, V4, B5, R7 e P1.
+**Depende de** 06 e 11. **Consultar** D F, V4 F, M4, R7 e P6.
 
-Aplicar a entrada breve da dobra e da linha, a resposta dos links e dos botões, o destaque da mudança do pedido e o indicador do FAQ. Tratar interrupção e preferência reduzida desde esta entrega.
+Implementar perguntas nativas, movimento interrompível de altura e a mesma mecânica na nota do Free. Integrar o fecho com fotos da abertura, contato válido, marca, índice e ano corrente.
 
-**Aceite e validação.** Usar o painel de animações e gravação de quadros para verificar início, duração, fim e interrupção. Confirmar conteúdo visível no primeiro quadro. Repetir três toques antes do fim do destaque. Verificar que a última quantidade corresponde à mensagem e que a mudança de preferência interrompe os efeitos.
+**Aceite.** Alternar perguntas rapidamente, abrir duas, fechar uma e testar teclado, zoom e preferência reduzida. Validar reflow e posição de foco. Conferir o contato válido e a ausência de link inválido. Rever as fotos nos extremos da tela sem cobrir a chamada.
 
-### 13 · Ligar detalhe e publicação à rolagem
+### 13 · Dirigir a passagem completa
 
-**Depende de** 11 e 12. **Consultar** D C e F, V4, B5 e R6.
+**Depende de** 07 a 12. **Consultar** storyboard da direção, V3–V5, M5, M6 e B6.
 
-Aplicar entrada única aos fios e à dobra final. Ligar o traço da referência ao progresso local. Usar versão estática onde faltar suporte. Manter o movimento separado das ações de leitura.
+Gravar a jornada em três ritmos, leitura pausada, navegação contínua e busca rápida do preço. Comparar com o ensaio aprovado e fazer uma rodada de correções de continuidade. Verificar se há mais de uma cena disputando a atenção ou se uma âncora deixa a pessoa esperando.
 
-**Aceite e validação.** Parar o traço em três posições e voltar pelo mesmo percurso. Comparar progresso e geometria na ida e na volta. Conferir chegada direta por âncora, rolagem rápida, retorno pelo histórico e aba oculta. A lista permanece legível em todos os quadros. Verificar que a revelação não se repete ao retornar.
+**Aceite.** Demonstrar as três cenas principais ao vivo com mouse, teclado e toque, incluindo o retorno ao pedido. Entregar filmes, quadros intermediários e traces. Registrar os resultados de compreensão da tarefa e os limites dos dispositivos disponíveis.
 
-### 14 · Avaliar profundidade da etiqueta
+### 14 · Revisar integração e liberar a troca de entrada
 
-**Depende de** 12. **Consultar** D B, V4 e V5, B3 e B5.
+**Depende de** 13 e revisão do conjunto. **Consultar** P1, P5, P6, R9 e V5.
 
-Implementar em revisão isolada a sombra local associada ao ponteiro. Comparar a versão estática com a interativa. Manter o efeito apenas se o movimento melhora a percepção da dobra e preserva a leitura dos controles.
+Manter o trabalho em feature revisável por commits. Usar a raiz local para ensaios integrados. Registrar a troca definitiva do ponto de entrada em commit próprio. Remover a apresentação anterior em outro commit após verificar importações e uso externo dos assets. Documentar nos PRs o efeito, testes, evidências, configuração, impacto em dados, pendências e reversão.
 
-**Aceite e validação.** Testar centro, quatro extremos, saída, foco, pressão, toque e troca de preferência. Confirmar amplitude até 3 px e retorno ao centro. Inspecionar pintura e camadas no DevTools. Retirar a interação se causar repintura da foto, deslocamento de alvos ou trabalho contínuo em repouso.
-
-### 15 · Auditar e integrar
-
-**Depende de** 11 a 14. **Consultar** D A–F, V3 a V5, B6, R7, R9, P1, P5 e P6.
-
-Revisar acessibilidade, desempenho e integração. Trocar o ponto de entrada em commit próprio. Remover a apresentação antiga em commit separado após verificar importações. Preservar componentes, estilos e assets utilizados em outros fluxos.
-
-**Aceite e validação.** Passar pelo protocolo completo abaixo. Conferir a aplicação com sessão e sem sessão, a vitrine pública, o painel e a criação de uma loja de teste. Atualizar o relatório de revisão com a comparação antes e depois, decisões locais e pendências. A publicação depende da revisão do responsável.
+**Aceite.** Completar o protocolo abaixo, comparar com a base e registrar evidências dos fluxos públicos e autenticados. A integração e publicação dependem de autorização.
 
 ## Validação comum
 
 ### Preparação
 
 - Usar o PostgreSQL isolado com sufixo `_test` e `TEST_DATABASE_URL`. Seguir o [roteiro do projeto](../../README.md#-testes-e-qualidade-de-código) para migrações e seed. O Playwright usa a porta 3101 e os projetos Chromium e Mobile Chrome. Usar contas e produtos sintéticos.
-- Em mudanças de código, executar `pnpm lint`, `pnpm typecheck` e os testes afetados. Para a mensagem, incluir `pnpm test tests/unit/foundation.test.ts`. Para integrações, revisar `tests/integration/catalog.test.ts`, `metrics.test.ts`, `register-user.test.ts` e `panel.test.ts` conforme o contrato envolvido.
+- Em mudanças de código, executar `pnpm lint`, `pnpm typecheck` e os testes afetados. Conferir as versões e licenças de eventuais dependências aprovadas. Para a mensagem, incluir `pnpm test tests/unit/foundation.test.ts`. Para integrações, revisar `tests/integration/catalog.test.ts`, `metrics.test.ts`, `register-user.test.ts` e `panel.test.ts` conforme o contrato envolvido.
 - Antes de publicar, executar `pnpm build`, `pnpm test:e2e tests/e2e/landing.spec.ts` e `pnpm test:e2e tests/e2e/store.spec.ts`. Executar também `pnpm test:e2e tests/e2e/metrics.spec.ts` para verificar o fluxo real do pedido. Incluir os testes do painel quando houver alteração compartilhada. Confirmar a lista efetiva na base da implementação.
 - Usar o Chrome DevTools MCP com perfil isolado, página local e dados de teste. Registrar a versão, tamanho, DPR, toque, preferência de movimento e condição de rede. Evitar dados pessoais, tokens e comentários em capturas, traces e relatórios.
 
@@ -180,12 +175,12 @@ No MCP, navegar pela raiz e por cada fragmento. Coletar snapshots da árvore de 
 
 ### Desempenho comparável
 
-Usar o mesmo computador, navegador, configuração de build de produção, dados, tamanho de janela e condições da tarefa 00. Fazer cinco recargas frias por perfil, com cache desativado. Registrar mediana e pior execução. Repetir uma carga quente. Medir desktop sem limitação e celular com CPU 4× mais lenta, 1,6 Mbps de download, 750 kbps de upload e latência de 150 ms. Registrar limites efetivamente aplicados.
+Usar o mesmo computador, navegador, configuração de build de produção, dados, tamanho de janela e condições da tarefa 04. Fazer cinco recargas frias por perfil, com cache desativado. Registrar mediana e pior execução. Repetir uma carga quente. Medir desktop sem limitação e celular com CPU 4× mais lenta, 1,6 Mbps de download, 750 kbps de upload e latência de 150 ms. Registrar limites efetivamente aplicados.
 
 - No trace do Chrome DevTools MCP, identificar o elemento LCP e decompor espera do servidor, início da transferência, download e atraso de renderização. Inspecionar eventos de layout e elementos responsáveis por CLS.
 - Em rede, conferir tamanho transferido da imagem escolhida, arquivos de fonte, pacotes exclusivos da página, requisições duplicadas e carregamento de mídia abaixo da dobra.
 - Gravar 10 segundos de rolagem, sequência rápida de quantidades, mudança de paleta e FAQ. Examinar tarefas acima de 50 ms, repinturas, camadas e tempo da ação até a próxima pintura. Comparar repouso com página oculta.
-- Confrontar resultados com V5. Investigar regressões na primeira pintura e na resposta dos controles antes de aprovar. Usar métricas de laboratório para diagnóstico. A avaliação do percentil 75 de campo exige dados reais após o lançamento.
+- Confrontar resultados com V5 e com a base. Para dados de campo, almejar LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms no percentil 75. Investigar regressões na primeira pintura e na resposta dos controles antes de aprovar. Usar métricas de laboratório para diagnóstico. A avaliação do percentil 75 de campo exige dados reais após o lançamento.
 
 ## Encerramento e reversão
 
