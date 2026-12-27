@@ -1,12 +1,14 @@
 import './cena.css'
+import './interrupcoes'
 import { showPreview } from './vitrine'
+import { exampleShop } from '../../../src/app/example-catalog'
+import { buildWhatsAppMessage } from '../../../src/lib/whatsapp'
+
 let dispose
 showPreview().then(cleanup => { dispose = cleanup })
 addEventListener('pagehide',event => {
   if (!event.persisted) dispose?.()
 })
-import { exampleShop } from '../../../src/app/example-catalog'
-import { buildWhatsAppMessage } from '../../../src/lib/whatsapp'
 
 const get = id => document.getElementById(id)
 const intro = get('intro'), shirt = get('camiseta'), tag = get('etiqueta')
@@ -23,10 +25,29 @@ function renderOrder() {
   const items = exampleShop.items.slice(0,selected ? 2 : 1).map(item => ({
     name:item.name, reference:item.ref, price:item.cents/100, quantity:1
   }))
+  const oldSum = order.querySelector('strong')?.getBoundingClientRect().top
+  const oldLine = order.querySelector('.extra')
   const [lines,total] = buildWhatsAppMessage({phoneNumber:'',items}).split('\n\n')
   const sum = document.createElement('strong')
   sum.textContent = total
-  order.replaceChildren(lines, sum)
+  const [first,second] = lines.split('\n')
+  const line = document.createElement('span')
+  line.className = 'extra'
+  line.textContent = second ?? ''
+  order.replaceChildren(first,...(second ? [line] : []),sum)
+  if (!flow.matches && oldSum !== undefined) {
+    const delta = oldSum-sum.getBoundingClientRect().top
+    sum.animate([{translate:'0 '+delta+'px'},{translate:'0 0'}],{duration:240,easing:'ease-out'})
+    if (second) {
+      line.animate([{translate:'18px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:260,easing:'ease-out'})
+    } else {
+      oldLine.setAttribute('aria-hidden','true')
+      oldLine.className = 'retirada'
+      order.append(oldLine)
+      const exit = oldLine.animate([{translate:'0 0',opacity:1},{translate:'-12px 0',opacity:0}],140)
+      exit.onfinish = exit.oncancel = () => oldLine.remove()
+    }
+  }
   button.textContent = (selected ? 'Remover' : 'Adicionar') + ' Bolsa Sol'
 }
 renderOrder()
@@ -142,7 +163,14 @@ for (const link of document.querySelectorAll('a[href="#exemplo"]')) {
 }
 addEventListener('pageshow',sync)
 document.addEventListener('visibilitychange',sync)
-flow.addEventListener('change',() => { finishEntry(); measure() })
+flow.addEventListener('change',() => {
+  finishEntry()
+  order.getAnimations({subtree:true}).forEach(a=>a.finish())
+  measure()
+  if (document.activeElement?.matches('summary, #vitrine input, #papel button')) {
+    document.activeElement.scrollIntoView({block:'nearest'})
+  }
+})
 button.onfocus = () => {
   if (!flow.matches && progress < .98) {
     scrollTo(0,geometry.range)

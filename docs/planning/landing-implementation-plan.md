@@ -1,6 +1,6 @@
 # Easy Catálogo | Plano de experimentação e entrega da landing
 
-**Em revisão.** A próxima decisão é sobre o movimento da abertura e a passagem da etiqueta. Já existem [filme desktop](evidencias/etiqueta-desktop.webm), [filme celular](evidencias/etiqueta-celular.webm) e medições do estudo isolado. A implementação definitiva depende da aprovação da proposta e da validação dos ensaios iniciais.
+**Entrega 0 em revisão humana.** A passagem de referência da tarefa 00 foi aprovada. Os ensaios 01 a 03 estão disponíveis com [demonstração, filmes, quadros e comparativo técnico](ensaios/README.md). A tarefa 04 depende da decisão sobre esse conjunto.
 
 ## Como revisar
 
@@ -23,9 +23,11 @@ D indica a cena A–F da [direção criativa](landing-creative-direction.md). V 
 
 Gravar abertura, travessia, inclusão da bolsa, retorno e novo encaixe. Medir centro da referência no destino e comportamento da preferência reduzida. O [registro M5](landing-references.md) documenta o teste no navegador, incluindo a correção de colisão entre título e etiqueta no celular.
 
-**Aceite do ensaio.** A etiqueta chega ao destino com erro inferior a 1 px nos dois perfis e a seleção sobrevive à volta. O clique muda a soma de R$ 59,90 para R$ 138,90. A avaliação do ritmo pelo responsável está pendente. Os controles completos, a arquitetura da aplicação e a experiência em telefone físico ainda precisam de validação.
+**Aceite do ensaio.** A etiqueta chega ao destino com erro inferior a 1 px nos dois perfis e a seleção sobrevive à volta. O clique muda a soma de R$ 59,90 para R$ 138,90. O responsável aprovou o estudo inicial. Os controles completos, a arquitetura da aplicação e a experiência em telefone físico ainda precisam de validação.
 
 ### 01 · Comparar ritmos com conteúdo real
+
+**Estado** — ensaio executado. [Ver resultados](ensaios/README.md).
 
 **Depende de** 00 e autorização para continuar os ensaios. **Consultar** D A–B, V1–V4 A–B, M1, M2 e P6.
 
@@ -35,6 +37,8 @@ Incluir texto, prazo, marca, acesso, ações e alturas de conteúdo reais no pro
 
 ### 02 · Prototipar a montagem da vitrine
 
+**Estado** — ensaio executado. [Ver resultados](ensaios/README.md).
+
 **Depende de** 00 e autorização para continuar os ensaios. **Consultar** D D, V2–V4 D, M3, M6 e P3.
 
 Construir dois estudos da mesma cena com imagens de 1:1 e a prévia real em modo estático. Primeiro usar transformação de retângulos e WAAPI, depois uma linha do tempo GSAP com ScrollTrigger. Comparar as duas origens e as duas células de destino durante redimensionamento, rolagem rápida e mudança de tema. Usar Motion como terceira hipótese se a passagem entre componentes montados permanecer instável. Preservar rolagem nativa.
@@ -42,6 +46,8 @@ Construir dois estudos da mesma cena com imagens de 1:1 e a prévia real em modo
 **Aceite.** Ambos os percursos permitem parar, retornar e tocar na paleta antes do encaixe. A troca de imagem visual pela célula real deve ter até 1 px de diferença, sem foto dupla, mudança inesperada de proporção ou perda de foco. Apresentar custo transferido, tarefas longas, código específico e limpeza após desmontagem. Justificar a arquitetura escolhida com os filmes.
 
 ### 03 · Provar a resposta às interrupções
+
+**Estado** — ensaio executado. [Ver resultados](ensaios/README.md).
 
 **Depende de** 01 e 02. **Consultar** D B, D e F, V3, V4 B/D/F, M4, R5 e R7.
 
