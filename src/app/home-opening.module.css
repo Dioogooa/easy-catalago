@@ -1,0 +1,179 @@
+.opening {
+  --photo-size: clamp(16rem, min(34vw, 44svh), 32rem);
+  --lift: 40px;
+  --left: -26vw;
+  --right: 28vw;
+  --rise: 14svh;
+  --drift: -14px;
+  --counter: 4px;
+  --arrival: cubic-bezier(.22, 1, .36, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  min-height: calc(100svh - var(--home-header-height));
+  padding-block: clamp(16px, 2.2svh, 40px) calc(var(--photo-size) * .18);
+  gap: max(48px, var(--photo-size) * .17);
+  overflow: clip;
+}
+
+.copy {
+  width: min(calc(100% - 2 * var(--home-gutter)), 1024px);
+  text-align: center;
+}
+.opening .copy h1 {
+  margin: 0;
+  font-size: clamp(3.25rem, min(7.1vw, 9.8svh), 6rem);
+  line-height: .99;
+  letter-spacing: -.04em;
+  transform-origin: 50% 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.copy em {
+  color: var(--home-rust);
+  font-style: normal;
+}
+.opening .copy p {
+  margin: clamp(16px, 2.3svh, 26px) auto;
+  max-width: 54ch;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  text-wrap: balance;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.opening .actions a:first-child { border-radius: 8px }
+.opening .copy small {
+  margin-top: 10px;
+  font-size: .875rem;
+  font-weight: 550;
+}
+
+.photos {
+  position: relative;
+  margin: 0;
+  width: min(100%, var(--photo-size) * 1.9);
+  height: var(--photo-size);
+  isolation: isolate;
+}
+.shirt, .bag {
+  position: absolute;
+  width: var(--photo-size);
+  aspect-ratio: 1;
+}
+.shirt {
+  z-index: 1;
+  right: calc(50% - var(--photo-size) * .13);
+  --side: var(--left);
+  --angle: -8deg;
+  --initial: .3;
+}
+.bag {
+  left: calc(50% - var(--photo-size) * .13);
+  top: 6%;
+  --side: var(--right);
+  --angle: 11deg;
+  --initial: .35;
+}
+.print {
+  position: relative;
+  padding: clamp(6px, .7vw, 10px);
+  background: white;
+  box-shadow: 0 22px 44px rgb(29 41 48 / 14%);
+  transform: rotate(var(--angle));
+}
+.print img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.tag {
+  position: absolute;
+  left: 10%;
+  top: 68%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 17px;
+  border-radius: 4px;
+  color: var(--paper);
+  background: var(--petrol);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  box-shadow: 0 5px 12px rgb(16 55 58 / 20%);
+}
+.tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 1023px) {
+  .opening {
+    --lift: 32px;
+    --left: -22vw;
+    --right: 24vw;
+    --rise: 12svh;
+    --drift: -10px;
+    --counter: 3px;
+  }
+}
+@media (min-width: 768px) and (max-height: 800px) {
+  .opening {
+    --photo-size: clamp(16rem, min(34vw, 41svh), 32rem);
+    --lift: 28px;
+    gap: 48px;
+  }
+}
+@media (max-width: 767px) {
+  .opening {
+    --photo-size: min(61vw, max(12rem, 33svh));
+    --lift: 24px;
+    --left: -18vw;
+    --right: 18vw;
+    --rise: 9svh;
+    --drift: -7px;
+    --counter: 2px;
+  }
+  .opening .copy h1 { font-size: clamp(2rem, 10.55vw, 4rem); line-height: 1.03 }
+  .opening .copy p { max-width: 42ch; font-size: 1rem; margin-block: 14px }
+  .actions { column-gap: 16px }
+  .opening .actions a { font-size: .9375rem; gap: 7px }
+  .opening .actions a:first-child { padding-inline: 14px }
+  .opening .copy small { font-size: .8125rem }
+  .tag { left: 13%; padding: 7px 12px; font-size: .875rem }
+}
+@media (max-width: 360px) {
+  .actions { column-gap: 12px }
+  .opening .actions a:first-child { padding-inline: 10px }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .opening:not([data-rest]) h1 { animation: title 630ms var(--arrival) backwards }
+  .opening:not([data-rest]) .shirt { animation: arrive 950ms 80ms var(--arrival) backwards }
+  .opening:not([data-rest]) .bag { animation: arrive 900ms 200ms var(--arrival) backwards }
+  .opening:not([data-rest]) .tag { animation: label 780ms 290ms var(--arrival) backwards }
+  .opening .actions a:first-child { transition: transform 160ms var(--home-ease-out) }
+  .opening .actions a:first-child:active:not(:focus-visible) { transition-duration: 110ms }
+}
+@keyframes title {
+  from { translate: 0 var(--lift); scale: .82; opacity: .55 }
+}
+@keyframes arrive {
+  from { translate: var(--side) var(--rise); opacity: var(--initial) }
+}
+@keyframes label {
+  0% { translate: 0 24px; opacity: 0; filter: blur(4px) }
+  50% { filter: blur(0) }
+}

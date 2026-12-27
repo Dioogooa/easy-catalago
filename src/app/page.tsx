@@ -1,7 +1,9 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import localFont from 'next/font/local'
 import Link from 'next/link'
-import { HomeCatalogPreview } from './home-catalog-preview'
+import { HomeOpening } from './home-opening'
+import { HomePhotos } from './home-photos'
+import styles from './home-opening.module.css'
 import { Brand } from './brand'
 import { HomeFaq } from './home-faq'
 import { HomeFooter } from './home-footer'
@@ -50,12 +52,11 @@ export default async function Home() {
       </div>
     </HomeHeader>
     <main id="conteudo" tabIndex={-1}>
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero-copy">
-          <p className="home-kicker">Catálogo digital para lojistas</p>
-          <h1 id="home-title">Sua vitrine online.<br/>Seus pedidos no <em>WhatsApp.</em></h1>
-          <p className="home-hero-lead">Crie sua loja e compartilhe o link. Seu cliente escolhe as peças sem cadastro e confirma o envio do pedido no WhatsApp.</p>
-          <div className="home-actions">
+      <HomeOpening>
+        <div className={styles.copy}>
+          <h1 id="home-title">Seu catálogo no link.<br/>Seus pedidos <em>no WhatsApp.</em></h1>
+          <p>Crie sua loja e compartilhe o link. Seu cliente escolhe as peças sem cadastro e revisa o pedido antes de enviar.</p>
+          <div className={styles.actions}>
             <Link className="home-button home-button-dark" href={signedIn ? '/admin' : '/cadastro'} aria-describedby="hero-trial">
               {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
             </Link>
@@ -63,8 +64,8 @@ export default async function Home() {
           </div>
           <small id="hero-trial">30 dias grátis a partir da primeira publicação.</small>
         </div>
-        <HomeCatalogPreview/>
-      </section>
+        <HomePhotos/>
+      </HomeOpening>
       <section id="exemplo" className="home-section" aria-labelledby="home-example-title">
         <div className="home-demo">
           <div className="home-demo-intro">
