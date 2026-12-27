@@ -11,6 +11,8 @@ for (const file of ['index.html', ...['easy-catalogo.png','atelie-bolsa.webp','a
 const app = await context({
   entryPoints: ['cena.js'], outdir, bundle: true, minify: true, format: 'esm',
   define: { 'process.env.NODE_ENV': '"production"' },
+  splitting: true, jsx:'automatic', loader:{'.png':'file'},
+  alias:{'next/image':'./imagem.js','next/link':'react'},
   external: ['/*.woff2']
 })
 const { port } = await app.serve({ servedir: outdir, host: '127.0.0.1', port: 3137 })
