@@ -1,6 +1,6 @@
 # Easy Catálogo | Plano de experimentação e entrega da landing
 
-**Entrega 0 em revisão humana.** A passagem de referência da tarefa 00 foi aprovada. Os ensaios 01 a 03 estão disponíveis com [demonstração, filmes, quadros e comparativo técnico](ensaios/README.md). A tarefa 04 depende da decisão sobre esse conjunto.
+**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) seguem juntas para revisão. A confirmação dos direitos das fotos continua pendente. As tarefas 06 e 07 ficam para a próxima etapa.
 
 ## Como revisar
 

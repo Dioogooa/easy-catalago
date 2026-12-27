@@ -39,6 +39,8 @@ export function HomePublishSteps() {
             <p>Informe o número que recebe os pedidos. Para cadastrar a primeira peça, basta uma foto.</p>
           </div>
           <div className="home-step-stage home-step-setup">
+            <Image className="home-fabric" src={product.img} alt="" fill
+              sizes="(max-width: 760px) 150vw, (max-width: 1240px) 52vw, 640px"/>
             <div className="home-step-sample">
               <div className="home-step-store">
                 <Image src={product.img} alt="" width={40} height={40}/>

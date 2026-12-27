@@ -40,7 +40,7 @@ export default async function Home() {
   return <div className={`platform home ${displayFont.variable} ${bodyFont.variable}`}>
     <a className="home-skip" href="#conteudo">Pular para o conteúdo</a>
     <HomeHeader>
-      <div className="home-header-inner">
+      <div className="home-header-inner home-grid">
         <Brand href={signedIn ? '/admin' : '/'} reload={!signedIn}/>
         <nav className="home-desktop-nav" aria-label="Seções da página inicial"><HomeLinks/></nav>
         <Link className="home-enter" href={account.href}>

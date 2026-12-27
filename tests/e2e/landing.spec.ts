@@ -134,10 +134,8 @@ test('navegar pelas âncoras com o cabeçalho fixo', async ({page})=>{
       const headingBox = (await heading.boundingBox())!
       return Math.abs(headerBox.y)<1 && headingBox.y>=headerBox.y+headerBox.height-1
     }).toBe(true)
-    if (mobile) {
-      await expect(nav).toBeHidden()
-      await expect(heading).toBeFocused()
-    }
+    await expect(heading).toBeFocused()
+    if (mobile) await expect(nav).toBeHidden()
   }
 
   const brand = header.getByRole('link',{name:'Easy Catálogo'})
@@ -364,5 +362,43 @@ test('distinguir as opções selecionadas em alto contraste', async ({page})=>{
     await page.keyboard.press('ArrowRight')
     await expect(option(other)).toBeChecked()
     await expect.poll(()=>background(other)).not.toBe(await background(selected))
+  }
+})
+
+test('fechar o menu na rotação, fora dele e ao voltar no histórico', async ({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/#exemplo')
+  const menu = page.getByRole('button',{name:'Menu da página inicial'})
+  const header = page.getByRole('banner')
+  await menu.click()
+  await page.setViewportSize({width:1100,height:700})
+  await expect(header.getByRole('link',{name:'Exemplo'})).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  await expect(menu).toHaveAttribute('aria-expanded','false')
+  await menu.click()
+  await page.mouse.click(4,400)
+  await expect(menu).toHaveAttribute('aria-expanded','false')
+  await menu.click()
+  await header.getByRole('link',{name:'Recursos'}).click()
+  await expect(page).toHaveURL(/#recursos$/)
+  await menu.click()
+  await page.goBack()
+  await expect(page).toHaveURL(/#exemplo$/)
+  await expect(menu).toHaveAttribute('aria-expanded','false')
+  await page.goForward()
+  await expect(page).toHaveURL(/#recursos$/)
+})
+
+test('manter acesso e índice sem fotos e fontes locais', async ({page})=>{
+  await page.route('**/*',route=>['image','font'].includes(route.request().resourceType()) ? route.abort() : route.continue())
+  await page.goto('/')
+  const header = page.getByRole('banner')
+  for (const width of [320,390,820,1024,1440]) {
+    await page.setViewportSize({width,height:800})
+    await expect(header.getByRole('link',{name:'Entrar'})).toBeInViewport()
+    if (width<1024) await header.getByRole('button').click()
+    await expect(header.getByRole('link',{name:'Dúvidas'})).toBeInViewport()
+    if (width<1024) await page.keyboard.press('Escape')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
   }
 })
