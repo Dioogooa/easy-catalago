@@ -1,4 +1,10 @@
 import './cena.css'
+import { showPreview } from './vitrine'
+let dispose
+showPreview().then(cleanup => { dispose = cleanup })
+addEventListener('pagehide',event => {
+  if (!event.persisted) dispose?.()
+})
 import { exampleShop } from '../../../src/app/example-catalog'
 import { buildWhatsAppMessage } from '../../../src/lib/whatsapp'
 
