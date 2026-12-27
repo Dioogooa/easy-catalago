@@ -1,15 +1,17 @@
 .home {
-  --home-paper: #fbf7ef;
+  --home-paper: var(--paper);
   --home-cream: #fffdf7;
-  --home-ink: #173f42;
+  --home-ink: var(--petrol);
   --home-dark: #10373a;
   --home-muted: #475e5d;
   --home-coral: #f8bd9f;
   --home-rust: #9b4935;
   --home-sage: #e5efea;
   --home-line: #d7dfd8;
-  --home-gutter: clamp(18px, 5vw, 72px);
-  --home-header-height: 78px;
+  --home-gutter: 48px;
+  --home-header-height: 76px;
+  --home-columns: 12;
+  --home-gap: 24px;
   --home-ease-out: cubic-bezier(.23, 1, .32, 1);
   background: var(--home-paper);
   color: var(--home-ink);
@@ -40,7 +42,7 @@
 }
 
 .home :where(main, main > section[id], h2, a, button, summary, input) {
-  scroll-margin-top: calc(var(--home-header-height) + 14px);
+  scroll-margin-top: calc(var(--home-offset, var(--home-header-height)) + 14px);
 }
 .home :focus-visible { outline-color: var(--home-ink) }
 .home-skip {
@@ -65,15 +67,24 @@
   box-shadow: 0 1px var(--home-line);
 }
 .home-header[data-scrolled=true]::before { opacity: 1 }
+.home .home-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--home-columns), minmax(0, 1fr));
+  column-gap: var(--home-gap);
+}
 .home-header-inner {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
   min-height: var(--home-header-height);
 }
+.home-header-inner .brand { grid-column: 1 / 4 }
 .home-header-inner .brand img { width: 137px }
+.home-desktop-nav { grid-column: 4 / 10; justify-self: center }
+.home-header-inner .home-enter { grid-column: 10 / -1 }
+@media (max-height: 480px) {
+  .home-header { position: relative }
+  .home :where(main, main > section[id], h2, a, button, summary, input) { scroll-margin-top: 8px }
+}
 .home-desktop-nav { display: flex; gap: clamp(18px, 2.4vw, 38px) }
 .home :is(.home-desktop-nav, .home-mobile-nav) a {
   display: flex;
@@ -370,7 +381,18 @@
   border-radius: 12px;
   background: #f3e5d8;
 }
-.home-step-setup { background: var(--home-sage) }
+.home-step-setup {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--home-sage);
+}
+.home-step-setup .home-fabric {
+  z-index: -1;
+  object-fit: cover;
+  object-position: 50% 60%;
+  transform: scale(1.7);
+}
 .home-step-share { background: #d2e2db }
 .home-step-sample { padding: 11px; border-radius: 9px; background: var(--home-cream) }
 .home-step-store { display: flex; align-items: center; flex-wrap: wrap; gap: 7px }
@@ -765,6 +787,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-mobile-nav {
+    transform-origin: top right;
+    transition: opacity 140ms, transform 140ms, display 140ms allow-discrete;
+  }
+  .home-mobile-nav:not([hidden]) { transition-duration: 190ms }
+  .home-mobile-nav[hidden] { opacity: 0; transform: translateY(-10px) scale(.97); pointer-events: none }
+  @starting-style {
+    .home-mobile-nav:not([hidden]) { opacity: 0; transform: translateY(-10px) scale(.97) }
+  }
   .home-header::before { transition: opacity 180ms var(--home-ease-out) }
   .home-header[data-scrolled=true]::before { transition-duration: 0s }
   .home-catalog-window { animation: home-catalog-arrive 420ms var(--home-ease-out) both }
@@ -789,12 +820,24 @@
   .home-example .home-piece img { grid-row: span 2 }
   .home-example .home-counter { grid-column: 2; justify-self: start }
 }
-@media (max-width: 980px) {
-  .home { --home-header-height: 66px }
-  .home-header-inner { grid-template-columns: minmax(0, 1fr) auto auto }
+@media (max-width: 1023px) {
+  .home { --home-header-height: 68px; --home-columns: 8; --home-gap: 20px; --home-gutter: 32px }
+  .home-header-inner .brand { grid-column: 1 / 5 }
+  .home-header-inner .home-enter { grid-column: 5 / 8 }
+  .home-header-inner .home-mobile-menu { grid-column: 8; justify-self: end }
   .home-header-inner .brand img { width: 109px }
   .home-desktop-nav { display: none }
   .home-mobile-menu { display: block }
+}
+
+@media (max-width: 767px) {
+  .home { --home-header-height: 60px; --home-columns: 4; --home-gap: 12px; --home-gutter: clamp(16px, 5vw, 24px) }
+  .home-header-inner .brand { grid-column: 1 / 3; grid-row: 1 }
+  .home-header-inner .home-enter { grid-column: 3 / 5; margin-right: 52px }
+  .home-header-inner .home-mobile-menu { grid-column: 4; grid-row: 1 }
+  .home-header-inner .home-enter { grid-row: 1 }
+}
+@media (max-width: 980px) {
   .home .home-demo { grid-template-columns: minmax(0, 1fr) }
   .home-demo-intro h2 em { display: inline }
   .home-demo-intro p:not(.home-kicker) { max-width: 49ch }
@@ -831,7 +874,7 @@
 }
 
 @media (max-width: 460px) {
-  .home-header-inner { gap: 7px }
+  .home-header-inner .brand img { max-width: 30vw }
   .home p.home-kicker { font-size: .69rem }
   .home .home-actions { gap: 6px 13px }
   .home .home-button { padding-inline: 15px; gap: 7px }
