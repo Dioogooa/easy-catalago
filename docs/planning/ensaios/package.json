@@ -1,0 +1,11 @@
+{
+  "name": "ensaios-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node servir.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
