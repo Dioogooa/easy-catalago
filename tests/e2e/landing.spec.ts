@@ -159,8 +159,7 @@ test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({pag
   await page.goto('/')
   const header = page.getByRole('banner')
   const height = (await header.boundingBox())!.height
-  const catalog = page.locator('.home-catalog-window')
-  await expect(catalog).toHaveCSS('animation-name','home-catalog-arrive')
+  const opening = page.getByRole('region',{name:/Seu catálogo no link/})
   const surface = () => header.evaluate(element=>{
     const style = getComputedStyle(element,'::before')
     return {opacity:style.opacity,duration:style.transitionDuration,divider:style.boxShadow}
@@ -181,7 +180,7 @@ test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({pag
   await expect.poll(async()=>(await surface()).opacity).toBe('0')
 
   await page.emulateMedia({reducedMotion:'reduce'})
-  await expect(catalog).toHaveCSS('animation-name','none')
+  await expect.poll(()=>opening.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
   await expect(page.locator('.home-message-outline')).toBeHidden()
   await page.evaluate(()=>scrollTo(0,350))
   await expect(header).toHaveAttribute('data-scrolled','true')
@@ -196,8 +195,8 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
   const mobile = page.viewportSize()!.width <= 760
   if (mobile) await page.setViewportSize({...page.viewportSize()!,width:390})
   await page.goto('/')
-  const hero = page.getByRole('region',{name:/Sua vitrine online/})
-  const heading = hero.getByRole('heading',{level:1,name:/Sua vitrine online\. Seus pedidos no WhatsApp\./})
+  const hero = page.getByRole('region',{name:/Seu catálogo no link/})
+  const heading = hero.getByRole('heading',{level:1,name:/Seu catálogo no link\. Seus pedidos no WhatsApp\./})
   const create = hero.getByRole('link',{name:'Criar minha loja'})
   const example = hero.getByRole('link',{name:'Ver exemplo'})
   const preview = hero.getByRole('figure',{name:'Ateliê Aurora'})
@@ -207,20 +206,17 @@ test('mostrar na abertura a mesma loja e peças da demonstração', async ({page
   await expect(create).toHaveAccessibleDescription('30 dias grátis a partir da primeira publicação.')
   await expect(example).toHaveAttribute('href','#exemplo')
   const previewBounds = (await preview.boundingBox())!
-  if (mobile) {
-    for (const element of [heading,create,example]) {
-      const bounds = (await element.boundingBox())!
-      expect(previewBounds.y).toBeGreaterThanOrEqual(bounds.y+bounds.height)
-    }
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390)
-  } else {
-    const titleBounds = (await heading.boundingBox())!
-    expect(previewBounds.x).toBeGreaterThanOrEqual(titleBounds.x+titleBounds.width)
+  for (const element of [heading,create,example]) {
+    const bounds = (await element.boundingBox())!
+    expect(previewBounds.y).toBeGreaterThanOrEqual(bounds.y+bounds.height)
   }
+  await expect(create).toBeInViewport()
+  await expect(preview.getByText('#P1001')).toBeInViewport({ratio:1})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
   const demo = page.locator('#exemplo')
   await expect(demo.getByRole('heading',{name:'Ateliê Aurora'})).toBeVisible()
   for (const name of ['Camiseta Maré','Bolsa Sol']) {
-    await expect(preview.getByText(name,{exact:true})).toBeVisible()
+    await expect(preview.getByRole('img',{name})).toBeVisible()
     await expect(demo.getByText(name,{exact:true})).toBeVisible()
   }
 })
@@ -400,5 +396,58 @@ test('manter acesso e índice sem fotos e fontes locais', async ({page})=>{
     await expect(header.getByRole('link',{name:'Dúvidas'})).toBeInViewport()
     if (width<1024) await page.keyboard.press('Escape')
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
+  }
+})
+
+test('interromper a entrada e não repeti-la ao voltar', async ({page})=>{
+  // Estende o primeiro quadro até a hidratação para testar a interrupção também em CI.
+  await page.addInitScript(()=>{
+    document.addEventListener('animationstart',event=>{
+      if (!(event.target instanceof Element) || event.target.id !== 'home-title') return
+      event.target.closest('section')!.getAnimations({subtree:true}).forEach(animation=>{
+        if (animation instanceof CSSAnimation) animation.playbackRate = .01
+      })
+    })
+  })
+  await page.goto('/')
+  const hero = page.getByRole('region',{name:/Seu catálogo no link/})
+  const active = () => hero.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation).length)
+  await expect.poll(active).toBe(4)
+  await expect(hero.getByRole('link',{name:'Criar minha loja'})).toBeInViewport()
+  await page.evaluate(()=>scrollTo(0,70))
+  await expect.poll(active,{timeout:2000}).toBe(0)
+  await page.evaluate(()=>scrollTo(0,0))
+  await hero.getByRole('link',{name:'Ver exemplo'}).click()
+  await expect(page.getByRole('heading',{name:'Da vitrine à mensagem'})).toBeFocused()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/$/)
+  expect(await active()).toBe(0)
+})
+
+test('respeitar movimento reduzido durante e depois da abertura', async ({page})=>{
+  await page.goto('/')
+  const hero = page.getByRole('region',{name:/Seu catálogo no link/})
+  const count = () => hero.evaluate(el=>el.getAnimations({subtree:true}).length)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect.poll(count).toBe(0)
+  await expect(hero.getByText('#P1001')).toBeVisible()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await expect.poll(count).toBe(0)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.reload()
+  expect(await count()).toBe(0)
+})
+
+test('ler e navegar na abertura sem JavaScript', async ({browser})=>{
+  const page = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}})
+  try {
+    await page.goto('/')
+    const hero = page.getByRole('region',{name:/Seu catálogo no link/})
+    await expect(hero.getByText('#P1001')).toBeInViewport({ratio:1})
+    await expect(hero.getByRole('link',{name:'Criar minha loja'})).toBeInViewport()
+    await hero.getByRole('link',{name:'Ver exemplo'}).click()
+    await expect(page.locator('#exemplo')).toBeInViewport()
+  } finally {
+    await page.close()
   }
 })

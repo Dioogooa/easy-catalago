@@ -1,6 +1,6 @@
 # Easy Catálogo | Plano de experimentação e entrega da landing
 
-**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) seguem juntas para revisão. A confirmação dos direitos das fotos continua pendente. As tarefas 06 e 07 ficam para a próxima etapa.
+**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) foram integradas no PR #80. A [abertura da tarefa 06](landing-abertura.md) segue para revisão. A confirmação dos direitos das fotos continua pendente. A tarefa 07 fica para a próxima etapa.
 
 ## Como revisar
 
@@ -76,6 +76,8 @@ Validar direitos das fotos e fontes, preparar variantes e o detalhe de tecido. M
 **Aceite.** Conferir `#conteudo`, `#exemplo`, `#como-funciona`, `#recursos`, `#preco` e `#duvidas`. Testar foco, Escape, voltar e avançar, menu aberto durante rotação, ausência de fonte e foto bloqueada. Comparar com a base os estilos do painel e da loja pública.
 
 ### 06 · Montar a abertura já coreografada
+
+**Estado** — implementada para revisão. [Filmes, quadros, medições e limites](landing-abertura.md).
 
 **Depende de** 05. **Consultar** D A, V4 A, M1 e o filme aprovado em 01.
 
