@@ -1,7 +1,9 @@
 export function mount(steps, anchor, locked) {
-  const animations = steps.map(({el,x,y,rotation,scale,start,end}) => {
+  const animations = steps.map(({el,x,y,rotation,scale,start,end,fade}) => {
     const transform = 'translate('+x+'px,'+y+'px) rotate('+rotation+'deg) scale('+scale+')'
-    const anim = el.animate([{transform,offset:0},{transform,offset:start},{transform:'translate(0px,0px) rotate(0deg) scale(1)',offset:end},{transform:'none',offset:1}],
+    const from = fade ? {opacity:0} : {transform}
+    const to = fade ? {opacity:1} : {transform:'translate(0px,0px) rotate(0deg) scale(1)'}
+    const anim = el.animate([from,{...from,offset:start},{...to,offset:end},to],
       {duration:1000,fill:'both'})
     anim.pause()
     return anim

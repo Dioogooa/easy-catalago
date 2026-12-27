@@ -31,7 +31,16 @@ small{display:block;font-size:14px;font-weight:550;margin-top:10px}
 #encaixe{height:56px;margin:10px 0}
 #etiqueta{position:absolute;left:0;top:0;background:#124e57;color:#faf7f2;padding:9px 17px;border-radius:4px;letter-spacing:.04em;display:flex;align-items:center;gap:10px;transform-origin:0 50%;box-shadow:0 5px 12px #10373a20;pointer-events:none;z-index:1}
 #etiqueta:before{content:"";width:8px;height:8px;background:#faf7f2;border-radius:50%}
-#mensagem{white-space:pre-line;margin-bottom:16px}
+#mensagem{position:relative;white-space:pre-line;margin-bottom:16px;min-height:6.25em}
+.extra,.retirada{display:block}
+.retirada{position:absolute;top:1.4em;left:0;pointer-events:none}
+#duvidas{max-width:760px;min-height:104svh;padding:12svh 5vw;margin:auto;overflow-anchor:none}
+#duvidas h2{margin-bottom:40px}
+#duvidas details{border-top:1px solid #124e5760}
+#duvidas summary{cursor:pointer;font-size:clamp(18px,2vw,22px);padding:20px 0;font-weight:600}
+#duvidas details div{overflow:clip}
+#duvidas p{color:#1d2930;line-height:1.6;padding:0 0 22px}
+#duvidas a{display:inline-block;margin-top:40px}
 #mensagem strong{display:block;border-top:1px dashed #124e5760;padding-top:10px;margin-top:12px}
 @media(max-width:760px){
   header{font-size:14px;height:9%}
@@ -46,8 +55,10 @@ small{display:block;font-size:14px;font-weight:550;margin-top:10px}
   #papel p{font-size:13px;margin-top:10px}
   #encaixe{order:-1;height:33px;margin:0 0 10px}
   #mensagem{margin:12px 0}
+  #mensagem{font-size:clamp(13px,3.85vw,14px)}
   #etiqueta{font-size:14px;padding:7px 12px}
 }
+@media(max-width:350px){#papel{padding:14px}}
 @media(prefers-reduced-motion:reduce),(max-height:639px){
   #percurso,#palco{height:auto;position:relative}
   #exemplo,#coral{display:none}

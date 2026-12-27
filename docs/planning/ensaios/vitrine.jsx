@@ -30,7 +30,10 @@ export async function showPreview() {
       {el:panel,x:0,y:panel.offsetHeight*.35,rotation:0,scale:1,start:0,end:.54},
       {el:frame,x:0,y:pick(180,124,92),rotation:3,scale:.9,start:.08,end:.74},
       {el:photos[0],x:-pick(150,96,44),y:pick(95,70,54),rotation:-9,scale:1.22,start:.16,end:.80},
-      {el:photos[1],x:pick(148,92,42),y:pick(142,98,72),rotation:12,scale:1.18,start:.29,end:.92}
+      {el:photos[1],x:pick(148,92,42),y:pick(142,98,72),rotation:12,scale:1.18,start:.29,end:.92},
+      ...photos.map((photo,i)=>({
+        el:photo.nextElementSibling,fade:true,start:i ? .92 : .80,end:i ? 1 : .90
+      }))
     ]
     root.dataset.sizes = [shirt.width,bag.width].join(',')
     engine = mount(steps, column ? marker : root, () => locked)
