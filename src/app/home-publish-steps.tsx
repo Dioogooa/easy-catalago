@@ -1,13 +1,14 @@
 import Image from 'next/image'
 import { buildWhatsAppMessage, itemLabel } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
+import { PublishMotion } from './home-publish-motion'
 import styles from './home-publish-steps.module.css'
 
 const piece = { reference: 'P1003', price: null, quantity: 1 }
 const message = buildWhatsAppMessage({ phoneNumber: '', items: [piece] })
 
 export function HomePublishSteps() {
-  return <section id="como-funciona" className={styles.section} aria-labelledby="home-steps-title">
+  return <PublishMotion>
     <div className="home-width home-grid">
       <figure className={styles.photo}>
         <div className={styles.frame}>
@@ -44,5 +45,5 @@ export function HomePublishSteps() {
         </ol>
       </div>
     </div>
-  </section>
+  </PublishMotion>
 }
