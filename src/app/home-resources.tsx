@@ -1,6 +1,7 @@
 import { BarChart3, Link2, MessageCircle } from 'lucide-react'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
+import { StorefrontAssembly } from './home-storefront-assembly'
 import { HomeAppearanceDemo } from './home-appearance-demo'
 
 const [shirt, bag] = exampleShop.items
@@ -16,8 +17,7 @@ const sampleMessage = buildWhatsAppMessage({
 
 export function HomeResources() {
   return <section id="recursos" className="home-resources" aria-labelledby="home-resources-title">
-    <article className="home-resource-brand">
-      <div className="home-demo-panel" aria-hidden="true"/>
+    <StorefrontAssembly>
       <HomeAppearanceDemo
         title={<>
           <p className="home-kicker">Recursos</p>
@@ -25,7 +25,7 @@ export function HomeResources() {
         </>}
         address={<div className="home-demo-address"><Link2 size={17} aria-hidden="true"/>{exampleShop.path}</div>}
       />
-    </article>
+    </StorefrontAssembly>
     <div className="home-width">
       <div className="home-resources-grid">
         <article className="home-resource-card" aria-labelledby="resource-order-title">
