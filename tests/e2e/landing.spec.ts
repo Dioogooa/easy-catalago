@@ -482,6 +482,23 @@ test('personalizar a prévia pelo teclado e restaurar o exemplo', async ({page})
   await expect(title).toHaveCSS('font-size','30px')
 })
 
+test('manter os preços da vitrine legíveis com texto ampliado', async ({page})=>{
+  await page.setViewportSize({width:320,height:568})
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'})
+  await page.goto('/#recursos')
+  await page.addStyleTag({content:'html { font-size: 200% }'})
+  const preview = page.getByRole('region',{name:'Prévia da vitrine'})
+  const prices = preview.locator('.value')
+  await expect(prices).toHaveCount(2)
+  for (const price of await prices.all()) {
+    expect(await price.evaluate(element=>{
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.getClientRects().length
+    })).toBe(1)
+  }
+})
+
 test('distinguir as opções selecionadas em alto contraste', async ({page})=>{
   await page.emulateMedia({forcedColors:'active'})
   await page.goto('/#preco')
