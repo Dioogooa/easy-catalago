@@ -22,6 +22,7 @@ function assemble(root: HTMLElement) {
   const panel = root.querySelector('.home-demo-panel')!
   const grid = root.querySelector('.home-grid')!
   const preview = root.querySelector('.home-resource-storefront')!
+  const stage = preview.querySelector('.home-demo-stage')!
   const windowFrame = preview.querySelector('.front')!
   const photos = windowFrame.querySelectorAll('li img')
   if (photos.length !== 2) return
@@ -43,6 +44,7 @@ function assemble(root: HTMLElement) {
   let last = 0
 
   function draw() {
+    stage.toggleAttribute('data-mounted', progress === 1)
     for (const effect of tracks) effect.draw(progress)
   }
 
@@ -86,7 +88,10 @@ function assemble(root: HTMLElement) {
 
   function refresh() {
     clear()
-    if (reduced.matches) return
+    if (reduced.matches) {
+      stage.removeAttribute('data-mounted')
+      return
+    }
     headerHeight = header.offsetHeight
     const pick = (desktop: number, tablet: number, mobile: number) =>
       phone.matches ? mobile : column.matches ? tablet : desktop

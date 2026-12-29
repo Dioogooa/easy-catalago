@@ -1,18 +1,23 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { fallback, type Piece, type Theme } from '@/lib/catalog'
 import { designSchema, starterPalettes } from '@/lib/design'
 import { exampleShop } from './example-catalog'
+import { useAppearanceMotion } from './home-appearance-motion'
 import { Shopfront } from './shopfront'
 
-const defaultAlignment = 'center'
-const defaultSize = 30
-const titleSizes = [[24,'Pequeno'],[defaultSize,'Médio'],[42,'Grande']] as const
+type Appearance = {
+  palette: (typeof starterPalettes)[number]
+  alignment: 'left' | 'center'
+  size: number
+}
+const defaults: Appearance = { palette: starterPalettes[0], alignment: 'center', size: 30 }
+const titleSizes = [[24,'Pequeno'],[defaults.size,'Médio'],[42,'Grande']] as const
 
 const sampleTheme: Theme = {
   ...fallback,
-  design: designSchema.parse({ align: defaultAlignment, nameSize: defaultSize }),
+  design: designSchema.parse({ align: defaults.alignment, nameSize: defaults.size }),
   pro: false,
   platform: '',
   layout: 'GRID',
@@ -37,14 +42,20 @@ const sampleContact = { whatsappNumber: '', whatsappGreeting: '', whatsappClosin
 
 export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; address?: ReactNode }) {
   const id = useId()
-  const [palette, setPalette] = useState<(typeof starterPalettes)[number]>(starterPalettes[0])
-  const [alignment, setAlignment] = useState<'left' | 'center'>(defaultAlignment)
-  const [size, setSize] = useState(defaultSize)
+  const [appearance, setAppearance] = useState(defaults)
+  const { palette, alignment, size } = appearance
+  const colors = useRef<HTMLFieldSetElement>(null)
+  const { stage, controller } = useAppearanceMotion()
 
-  function reset() {
-    setPalette(starterPalettes[0])
-    setAlignment(defaultAlignment)
-    setSize(defaultSize)
+  function update(change: Partial<Appearance>, origin?: { x: number; y: number }) {
+    const next = { ...appearance, ...change }
+    const move = next.alignment !== alignment || next.size !== size
+    if (next.palette !== palette) {
+      const swatches = colors.current!.querySelectorAll('.home-demo-swatch')
+      const rect = swatches[starterPalettes.indexOf(next.palette)]!.getBoundingClientRect()
+      controller.current?.prepare(move, origin ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+    } else if (move) controller.current?.prepare(true)
+    setAppearance(next)
   }
 
   return <div className="home-width home-grid home-resource-card">
@@ -54,11 +65,11 @@ export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; addr
         <h3>Personalize a vitrine de exemplo</h3>
       </div>
       <div className="home-demo-controls">
-        <fieldset>
+        <fieldset ref={colors}>
           <legend>Cores</legend>
           <div className="home-demo-options">
             {starterPalettes.map(option=><label className="home-demo-option" key={option[0]}>
-              <input type="radio" name={id+'-palette'} checked={palette[0]===option[0]} onChange={()=>setPalette(option)}/>
+              <input type="radio" name={id+'-palette'} checked={palette[0]===option[0]} onChange={()=>update({ palette: option })}/>
               <span><i className="home-demo-swatch" aria-hidden="true" style={{backgroundColor:option[1].primaryColor}}/>{option[0]}</span>
             </label>)}
           </div>
@@ -67,7 +78,7 @@ export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; addr
           <legend>Alinhamento</legend>
           <div className="home-demo-options">
             {([['left','Esquerda'],['center','Centro']] as const).map(([value,label])=><label className="home-demo-option" key={value}>
-              <input type="radio" name={id+'-alignment'} checked={alignment===value} onChange={()=>setAlignment(value)}/>
+              <input type="radio" name={id+'-alignment'} checked={alignment===value} onChange={()=>update({ alignment: value })}/>
               <span>{label}</span>
             </label>)}
           </div>
@@ -76,20 +87,23 @@ export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; addr
           <legend>Tamanho do título</legend>
           <div className="home-demo-options">
             {titleSizes.map(([value,label])=><label className="home-demo-option" key={value}>
-              <input type="radio" name={id+'-size'} checked={size===value} onChange={()=>setSize(value)}/>
+              <input type="radio" name={id+'-size'} checked={size===value} onChange={()=>update({ size: value })}/>
               <span>{label}</span>
             </label>)}
           </div>
         </fieldset>
-        <button type="button" className="home-demo-reset" onClick={reset}>Restaurar exemplo</button>
+        <button type="button" className="home-demo-reset" onClick={()=>update(defaults)}>Restaurar exemplo</button>
       </div>
     </div>
     <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
       {address}
-      <Shopfront mini staticPreview name={exampleShop.name}
-        previewImageSizes="(max-width: 560px) 43vw, 240px"
-        theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment,nameSize:size}}}
-        pieces={samplePieces} categories={[]} contact={sampleContact}/>
+      <div ref={stage} className="home-demo-stage">
+        <Shopfront mini staticPreview name={exampleShop.name}
+          previewImageSizes="(max-width: 560px) 43vw, 240px"
+          theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment,nameSize:size}}}
+          pieces={samplePieces} categories={[]} contact={sampleContact}/>
+        <div className="home-demo-backdrop" inert aria-hidden="true"/>
+      </div>
     </div>
   </div>
 }
