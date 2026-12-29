@@ -3,7 +3,15 @@
   --seam: clamp(64px, 7vw, 108px);
   padding-block: var(--seam);
   overflow: clip;
-  background: linear-gradient(to bottom right, var(--accent) 49%, transparent 50%) top / 100% var(--seam) no-repeat;
+  position: relative;
+}
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--seam);
+  background: linear-gradient(to bottom right, var(--accent) 49%, transparent 50%);
+  pointer-events: none;
 }
 
 .photo {
