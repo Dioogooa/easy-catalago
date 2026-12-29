@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 const sections = [
   ['Exemplo', 'exemplo', 'Prévia do pedido'],
-  ['Como funciona', 'como-funciona', 'Do cadastro ao primeiro link.'],
+  ['Como funciona', 'como-funciona', 'Para cadastrar uma peça, basta uma foto.'],
   ['Recursos', 'recursos', 'Uma vitrine com a sua marca.'],
   ['Preço', 'preco', 'Comece com 30 dias grátis.'],
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
@@ -252,13 +252,16 @@ test('mostrar a jornada do lojista em três etapas, do rascunho à publicação'
   const steps = section.getByRole('listitem')
   await expect(steps).toHaveCount(3)
   await expect(steps.nth(0)).toContainText('confirme seu e-mail')
-  await expect(steps.nth(1)).toContainText('basta uma foto')
-  await expect(steps.nth(2)).toContainText('Status do WhatsApp')
+  await expect(steps.nth(1)).toContainText('WhatsApp com DDI e DDD')
+  await expect(steps.nth(1)).toContainText('produto ativo com foto')
+  await expect(steps.nth(2)).toContainText('primeira publicação')
+  const message = section.getByRole('blockquote')
+  await expect(message).toHaveText('1x — Produto #P1003 · Preço a consultar Pode confirmar os valores pendentes?')
+  await expect(section.getByRole('figure')).toContainText('Produto #P1003')
   await expect(steps.nth(2).getByText('/atelie-aurora',{exact:true})).toBeVisible()
   const first = (await steps.nth(0).boundingBox())!
   const last = (await steps.nth(2).boundingBox())!
-  if (mobile) expect(last.y).toBeGreaterThan(first.y+first.height)
-  else expect(last.x).toBeGreaterThan(first.x+first.width)
+  expect(last.y).toBeGreaterThan(first.y+first.height)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
 
