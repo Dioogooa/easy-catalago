@@ -160,12 +160,6 @@
 .home :is(.home-button, .home-text-link, .home-enter) svg { flex: none }
 
 .home-section { padding-block: clamp(54px, 7vw, 106px) }
-.home #exemplo {
-  display: grid;
-  justify-items: center;
-  padding-inline: var(--home-gutter);
-  background: var(--accent);
-}
 
 .home-steps-intro {
   display: grid;

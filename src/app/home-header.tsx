@@ -22,7 +22,7 @@ export function HomeHeader({ children }: { children: ReactNode }) {
 
     function focusDestination() {
       const section = document.getElementById(window.location.hash.slice(1))
-      if (section?.matches('.home main > section')) {
+      if (section?.matches('.home main section')) {
         section.querySelector('h2')?.focus({preventScroll:true})
       }
     }

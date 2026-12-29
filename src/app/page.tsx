@@ -14,7 +14,7 @@ import { HomePublishSteps } from './home-publish-steps'
 import { HomePricing } from './home-pricing'
 import { HomeResources } from './home-resources'
 import { HomeStableLink } from './home-stable-link'
-import { Example } from './example'
+import { HomeJourney } from './home-journey'
 import { isSignedIn } from './session'
 import './home.css'
 
@@ -52,23 +52,22 @@ export default async function Home() {
       </div>
     </HomeHeader>
     <main id="conteudo" tabIndex={-1}>
-      <HomeOpening>
-        <div className={styles.copy}>
-          <h1 id="home-title">Seu catálogo no link.<br/>Seus pedidos <em>no WhatsApp.</em></h1>
-          <p>Crie sua loja e compartilhe o link. Seu cliente escolhe as peças sem cadastro e revisa o pedido antes de enviar.</p>
-          <div className={styles.actions}>
-            <Link className="home-button home-button-dark" href={signedIn ? '/admin' : '/cadastro'} aria-describedby="hero-trial">
-              {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
-            </Link>
-            <a className="home-text-link" href="#exemplo">Ver exemplo <ArrowDown size={16} aria-hidden="true"/></a>
+      <HomeJourney>
+        <HomeOpening>
+          <div className={styles.copy}>
+            <h1 id="home-title">Seu catálogo no link.<br/>Seus pedidos <em>no WhatsApp.</em></h1>
+            <p>Crie sua loja e compartilhe o link. Seu cliente escolhe as peças sem cadastro e revisa o pedido antes de enviar.</p>
+            <div className={styles.actions}>
+              <Link className="home-button home-button-dark" href={signedIn ? '/admin' : '/cadastro'} aria-describedby="hero-trial">
+                {signedIn ? 'Minha loja' : 'Criar minha loja'} <ArrowRight size={17} aria-hidden="true"/>
+              </Link>
+              <a className="home-text-link" href="#exemplo">Ver exemplo <ArrowDown size={16} aria-hidden="true"/></a>
+            </div>
+            <small id="hero-trial">30 dias grátis a partir da primeira publicação.</small>
           </div>
-          <small id="hero-trial">30 dias grátis a partir da primeira publicação.</small>
-        </div>
-        <HomePhotos/>
-      </HomeOpening>
-      <section id="exemplo" className="home-section" aria-labelledby="home-example-title">
-        <Example/>
-      </section>
+          <HomePhotos/>
+        </HomeOpening>
+      </HomeJourney>
       <HomePublishSteps/>
       <HomeStableLink/>
       <HomeResources/>

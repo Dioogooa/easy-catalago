@@ -1,4 +1,6 @@
 .sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
   width: min(100%, 520px);
   padding: clamp(20px, 2.2vw, 34px);
@@ -13,16 +15,23 @@
   align-items: center;
 }
 .mast, .sheet li { justify-content: space-between; gap: 8px }
+.mast { grid-row: 1 }
 .mast h3 { margin: 0; font-size: .875rem; font-weight: 650 }
 .slot { display: none }
+[data-motion] .slot { display: block; width: 1px; height: 42px }
+@media (max-width: 767px) {
+  [data-motion] .slot { height: 35px }
+}
 .sheet h2[id] {
   font-size: clamp(2.15rem, 4vw, 3.3rem);
   line-height: 1.05;
-  margin: 14px 0;
+  margin: 18px 0 14px;
   letter-spacing: -.035em;
+  overflow-wrap: anywhere;
 }
 .sheet ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
 .sheet li { border-top: 1px solid var(--home-line); padding-top: 6px }
+.sheet li div:first-child { min-width: 0; overflow-wrap: anywhere }
 .sheet li small { margin-top: 0; font-size: .81rem }
 .counter {
   flex: none;
@@ -41,6 +50,7 @@
   color: var(--ink);
   border-radius: 10px 10px 10px 0;
   white-space: pre-line;
+  overflow-wrap: anywhere;
   font-size: .925rem;
   line-height: 1.35;
   min-height: calc(9lh + 32px);
@@ -48,6 +58,7 @@
 }
 .sheet p { font-size: .875rem; line-height: 1.4 }
 .reset {
+  justify-self: start;
   min-height: 44px;
   gap: 8px;
   font-weight: 650;
@@ -62,10 +73,15 @@
 }
 @media (max-width: 1023px), (max-height: 800px) {
   .sheet { padding: 16px 18px 8px; font-size: .9rem }
-  .sheet h2[id] { margin: 10px 0; font-size: 2.25rem }
+  .sheet h2[id] { margin: 16px 0 10px; font-size: 2.25rem }
   .message { margin-block: 12px; padding: 10px; font-size: .85rem; min-height: calc(9lh + 20px) }
   .sheet p { font-size: .8rem }
   .reset { margin-top: 0 }
+}
+@media (max-width: 767px) and (max-height: 760px) {
+  .sheet { padding-top: 12px }
+  .sheet h2[id] { font-size: 2rem; margin-bottom: 6px }
+  .message { margin-block: 8px }
 }
 @media (max-width: 360px) {
   .sheet { padding-inline: 12px }
