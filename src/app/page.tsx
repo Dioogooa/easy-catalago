@@ -13,7 +13,6 @@ import { HomeMobileMenu } from './home-mobile-menu'
 import { HomePublishSteps } from './home-publish-steps'
 import { HomePricing } from './home-pricing'
 import { HomeResources } from './home-resources'
-import { HomeStableLink } from './home-stable-link'
 import { HomeJourney } from './home-journey'
 import { isSignedIn } from './session'
 import './home.css'
@@ -69,7 +68,6 @@ export default async function Home() {
         </HomeOpening>
       </HomeJourney>
       <HomePublishSteps/>
-      <HomeStableLink/>
       <HomeResources/>
       <HomePricing signedIn={signedIn}/>
       <HomeFaq signedIn={signedIn} supportUrl={supportUrl}/>
