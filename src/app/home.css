@@ -161,87 +161,6 @@
 
 .home-section { padding-block: clamp(54px, 7vw, 106px) }
 
-.home-steps-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 16px 36px;
-  align-items: end;
-}
-.home-steps-intro h2 em { display: block }
-.home-steps-note { max-width: 32ch; padding-bottom: 2px }
-.home-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
-  gap: 13px clamp(16px, 2.4vw, 34px);
-  margin: clamp(28px, 5vw, 56px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.home-steps > li {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  min-width: 0;
-  border-top: 1px solid #b2c4bd;
-  padding-top: 12px;
-}
-.home-step-number {
-  width: fit-content;
-  color: var(--home-rust);
-  font: 400 2.45rem/1 var(--home-display), Georgia, serif;
-  font-variant-numeric: tabular-nums;
-}
-.home-step-copy h3 { margin: 0 0 6px; font-size: 1.12rem; line-height: 1.25 }
-.home-step-copy p { max-width: 37ch; font-size: .94rem }
-.home-step-stage {
-  display: grid;
-  align-items: center;
-  padding: clamp(10px, 1.65vw, 23px);
-  border-radius: 12px;
-  background: #f3e5d8;
-}
-.home-step-setup {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: var(--home-sage);
-}
-.home-step-setup .home-fabric {
-  z-index: -1;
-  object-fit: cover;
-  object-position: 50% 60%;
-  transform: scale(1.7);
-}
-.home-step-share { background: #d2e2db }
-.home-step-sample { padding: 11px; border-radius: 9px; background: var(--home-cream) }
-.home-step-store { display: flex; align-items: center; flex-wrap: wrap; gap: 7px }
-.home-step-store b { font-size: .88rem; line-height: 1.25 }
-.home-step-store small { margin: 0; font-size: .75rem }
-.home-step-monogram {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  background: var(--home-ink);
-  color: var(--home-coral);
-  font: 1.3rem var(--home-display), Georgia, serif;
-}
-.home-step-store img { flex: none; aspect-ratio: 1; object-fit: cover; border-radius: 7px }
-.home-step-status { padding: 3px 7px; border-radius: 99px; background: #f8e3d7; font-size: .72rem }
-.home-step-detail {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px solid var(--home-line);
-  font-size: .8rem;
-}
-.home-step-detail svg { flex: none }
-
 .home-stable-link-section { padding-top: 0 }
 .home .home-stable-link {
   display: grid;
@@ -646,16 +565,7 @@
 }
 @media (max-width: 760px) {
   .home .home-enter { padding-inline: 12px }
-  .home-steps-intro, .home .home-stable-link, .home-resource-brand, .home .home-faq { grid-template-columns: minmax(0, 1fr) }
-  .home-steps-note { max-width: 40ch }
-  .home-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 22px }
-  .home-steps > li {
-    grid-row: auto;
-    grid-template: auto auto / 36px minmax(0, 1fr);
-    align-items: start;
-    gap: 9px;
-  }
-  .home-step-stage { grid-column: 2 }
+  .home .home-stable-link, .home-resource-brand, .home .home-faq { grid-template-columns: minmax(0, 1fr) }
   .home-faq h2 { max-width: none }
   .home-resource-storefront { max-width: 540px; justify-self: center }
 }
