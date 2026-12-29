@@ -251,7 +251,7 @@ test('mostrar a jornada do lojista em três etapas, do rascunho à publicação'
   const section = page.locator('#como-funciona')
   const steps = section.getByRole('listitem')
   await expect(steps).toHaveCount(3)
-  await expect(steps.nth(0)).toContainText('confirme seu e-mail')
+  await expect(steps.nth(0)).toContainText('Confirme seu e-mail')
   await expect(steps.nth(1)).toContainText('WhatsApp com DDI e DDD')
   await expect(steps.nth(1)).toContainText('produto ativo com foto')
   await expect(steps.nth(2)).toContainText('primeira publicação')
@@ -263,6 +263,66 @@ test('mostrar a jornada do lojista em três etapas, do rascunho à publicação'
   const last = (await steps.nth(2).boundingBox())!
   expect(last.y).toBeGreaterThan(first.y+first.height)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
+
+test('concluir a entrada da costura em pausa e rearmar só a foto após 160 px', async ({page})=>{
+  await page.goto('/')
+  const section = page.locator('#como-funciona')
+  const photo = section.getByRole('figure')
+  await expect(page.locator('[data-motion]')).toHaveCount(1)
+  const position = (ratio:number) => photo.evaluate((el, value)=>{
+    window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * value)
+  }, ratio)
+  const durations = () => section.evaluate(el=>el.getAnimations({subtree:true})
+    .filter(a=>a.timeline === document.timeline).map(a=>a.effect!.getTiming().duration))
+  const offset = () => photo.getByRole('img').evaluate(img=>new DOMMatrix(getComputedStyle(img).transform).m42)
+  const travel = page.viewportSize()!.width < 768 ? 18 : 48
+
+  await position(.55)
+  await expect.poll(durations).toContain(820)
+  await expect.poll(durations).toEqual([])
+  expect(await offset()).toBeCloseTo(-travel/2, 0)
+  await position(.25)
+  await expect.poll(offset).toBeCloseTo(-travel, 0)
+  await expect.poll(durations).toEqual([])
+  await position(.85)
+  await expect.poll(offset).toBeCloseTo(0, 0)
+  await position(.55)
+  await expect.poll(offset).toBeCloseTo(-travel/2, 0)
+  expect(await durations()).toEqual([])
+
+  // A foto sai pelo topo. A volta de 100 px preserva a cena.
+  const above = (distance:number) => photo.evaluate((el, value)=>{
+    window.scrollBy(0, el.getBoundingClientRect().bottom + value)
+    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  }, distance)
+  await above(100)
+  await position(.55)
+  await expect.poll(offset).toBeCloseTo(-travel/2, 0)
+  expect(await durations()).not.toContain(480)
+  await above(180)
+  await position(.55)
+  await expect.poll(durations).toContain(480)
+  expect(await durations()).not.toContain(620)
+  expect(await durations()).not.toContain(520)
+  await section.getByRole('heading',{level:2}).focus()
+  await expect.poll(durations).toEqual([])
+})
+
+test('interromper a cena de publicação com movimento reduzido', async ({page})=>{
+  await page.goto('/')
+  const section = page.locator('#como-funciona')
+  await expect(page.locator('[data-motion]')).toHaveCount(1)
+  await section.evaluate(el=>el.scrollIntoView())
+  await expect.poll(()=>section.evaluate(el=>el.getAnimations({subtree:true}).length)).toBeGreaterThan(0)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect.poll(()=>section.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
+  await expect(section.getByRole('img')).toHaveCSS('transform','none')
+  await expect(section.getByRole('blockquote')).toContainText('Preço a consultar')
+  await page.reload()
+  await page.goto('/#como-funciona')
+  await expect(section.getByRole('heading',{level:2})).toBeInViewport()
+  expect(await section.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
 })
 
 test('mostrar o preço atualizado no painel e na vitrine do mesmo endereço', async ({page})=>{
@@ -450,6 +510,9 @@ test('ler e navegar na abertura sem JavaScript', async ({browser})=>{
     await expect(hero.getByRole('link',{name:'Criar minha loja'})).toBeInViewport()
     await hero.getByRole('link',{name:'Ver exemplo'}).click()
     await expect(page.locator('#exemplo')).toBeInViewport()
+    await page.goto('/#como-funciona')
+    await expect(page.locator('#como-funciona').getByRole('heading',{level:2})).toBeInViewport()
+    await expect(page.getByRole('blockquote')).toContainText('Preço a consultar')
   } finally {
     await page.close()
   }
