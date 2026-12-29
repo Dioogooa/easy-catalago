@@ -21,7 +21,7 @@ function motion(stage: HTMLElement) {
   let layout: Animation[] = []
   let reveal: Animation | undefined
   let before: ReturnType<typeof measure> | undefined
-  let origin: Point | undefined
+  let origin: (Point & { bounds?: DOMRect }) | undefined
 
   function clearReveal() {
     reveal?.cancel()
@@ -44,13 +44,17 @@ function motion(stage: HTMLElement) {
       layout = []
     }
     if (!point) return
-    origin = point
+    // A paleta sozinha conserva a geometria. Leia antes de alterar o DOM.
+    origin = move ? point : { ...point, bounds: frame.getBoundingClientRect() }
     // A cópia só guarda as cores anteriores durante a revelação. Ao interromper,
     // a máscara visível fica congelada atrás do próximo tema.
     const layer = frame.cloneNode(true) as HTMLElement
     if (reveal) {
       layer.style.clipPath = getComputedStyle(frame).clipPath
       reveal.cancel()
+      // Uma seta mantida pressionada pode iniciar várias trocas por segundo.
+      // Conserve a base opaca e apenas o recorte mais recente.
+      if (backdrop.childElementCount > 1) backdrop.lastElementChild?.remove()
     } else {
       backdrop.replaceChildren()
     }
@@ -79,7 +83,7 @@ function motion(stage: HTMLElement) {
       before = undefined
     }
     if (!origin) return
-    const rect = frame.getBoundingClientRect()
+    const rect = origin.bounds ?? frame.getBoundingClientRect()
     const x = origin.x - rect.left
     const y = origin.y - rect.top
     const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y))

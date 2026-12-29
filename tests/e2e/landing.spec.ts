@@ -501,6 +501,13 @@ test('interromper a máscara, restaurar a aparência e preservar a bolsa', async
   await page.keyboard.press('ArrowRight')
   await expect(radio('Noite')).toBeChecked()
   await expect(preview.getByRole('status')).toHaveText('Paleta Noite')
+  const layers = await preview.evaluate(element=>{
+    const options = document.querySelectorAll<HTMLInputElement>('.home-demo-controls input')
+    for (let i=0; i<9; i++) options[i%3]!.click()
+    return element.querySelectorAll('.home-demo-backdrop > *').length
+  })
+  expect(layers).toBeLessThanOrEqual(2)
+  await expect(radio('Noite')).toBeChecked()
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(preview.locator('.home-demo-backdrop > *')).toHaveCount(0)
   await radio('Médio').focus()
