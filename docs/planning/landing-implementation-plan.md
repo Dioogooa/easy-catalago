@@ -1,6 +1,6 @@
 # Easy Catálogo | Plano de experimentação e entrega da landing
 
-**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) foram integradas no PR #80. A [abertura da tarefa 06](landing-abertura.md) segue para revisão. A confirmação dos direitos das fotos continua pendente. A tarefa 07 fica para a próxima etapa.
+**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) foram integradas no PR #80. A [abertura da tarefa 06](landing-abertura.md) foi integrada no PR #81. A [travessia da tarefa 07](landing-travessia.md) segue para revisão. A confirmação dos direitos das fotos continua pendente.
 
 ## Como revisar
 
