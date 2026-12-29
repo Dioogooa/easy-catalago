@@ -126,6 +126,7 @@ export function HomeOpening({ children }: { children: ReactNode }) {
   },[])
 
   return <section ref={root} className={styles.opening} aria-labelledby="home-title">
+    <div className={styles.coral} aria-hidden="true"/>
     {children}
   </section>
 }

@@ -9,13 +9,18 @@ import styles from './example.module.css'
 const initial = [1, 0]
 const emptyMessage = 'Adicione uma peça para montar o pedido.'
 
-export function Example() {
+export function Example({ onSelection }: { onSelection: (shirt: boolean) => void }) {
   const [counts, setCounts] = useState(initial)
   const preview = useRef<HTMLDivElement>(null)
   const previous = useRef(initial)
   const selected = exampleShop.items.map((item, index) => ({
     reference: item.ref, name: item.name, price: item.cents / 100, quantity: counts[index] ?? 0,
   })).filter(item => item.quantity)
+  const hasShirt = Boolean(counts[0])
+  useLayoutEffect(() => {
+    onSelection(hasShirt)
+  }, [hasShirt, onSelection])
+
   const message = selected.length ? buildWhatsAppMessage({
     phoneNumber: '', greeting: 'Olá! Gostaria de pedir', items: selected,
     closing: 'Pode confirmar a disponibilidade?',
@@ -46,12 +51,12 @@ export function Example() {
     }
   }, [counts])
 
-  return <div className={styles.sheet} data-shirt={Boolean(counts[0])}>
+  return <div className={styles.sheet}>
+    <h2 id="home-example-title" tabIndex={-1}>Prévia do pedido</h2>
     <div className={styles.mast}>
       <span className={styles.slot} aria-hidden="true"/>
       <h3>{exampleShop.name}</h3>
     </div>
-    <h2 id="home-example-title" tabIndex={-1}>Prévia do pedido</h2>
     <ul role="list">
       {exampleShop.items.map((item, index) => (
         <li key={item.ref}>
