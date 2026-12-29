@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 const sections = [
   ['Exemplo', 'exemplo', 'Prévia do pedido'],
   ['Como funciona', 'como-funciona', 'Para cadastrar uma peça, basta uma foto.'],
-  ['Recursos', 'recursos', 'Uma vitrine com a sua marca.'],
+  ['Recursos', 'recursos', 'A vitrine leva o nome da sua loja.'],
   ['Preço', 'preco', 'Comece com 30 dias grátis.'],
   ['Dúvidas', 'duvidas', 'Perguntas frequentes'],
 ] as const
@@ -342,11 +342,12 @@ test('mostrar o preço atualizado no painel e na vitrine do mesmo endereço', as
 test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recursos', async ({page})=>{
   if (page.viewportSize()!.width <= 760) await page.setViewportSize({...page.viewportSize()!,width:320})
   await page.goto('/#recursos')
-  const resources = page.getByRole('region',{name:'Uma vitrine com a sua marca.'})
+  const resources = page.getByRole('region',{name:'A vitrine leva o nome da sua loja.'})
   const catalog = resources.getByRole('region',{name:'Prévia da vitrine'})
   const introduction = (await resources.getByRole('heading',{name:'Personalize a vitrine de exemplo'}).boundingBox())!
   const preview = (await catalog.boundingBox())!
-  if (page.viewportSize()!.width >= 900) expect(preview.x).toBeGreaterThan(introduction.x+introduction.width)
+  await expect(catalog.getByText('/atelie-aurora',{exact:true})).toBeVisible()
+  if (page.viewportSize()!.width >= 1024) expect(preview.x).toBeGreaterThan(introduction.x+introduction.width)
   else expect(preview.y).toBeGreaterThan(introduction.y+introduction.height)
   await expect(catalog.getByRole('heading',{name:'Ateliê Aurora',level:4})).toBeVisible()
   for (const name of ['Camiseta Maré','Bolsa Sol']) {

@@ -1,4 +1,4 @@
-import { BarChart3, MessageCircle } from 'lucide-react'
+import { BarChart3, Link2, MessageCircle } from 'lucide-react'
 import { buildWhatsAppMessage } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
 import { HomeAppearanceDemo } from './home-appearance-demo'
@@ -15,13 +15,18 @@ const sampleMessage = buildWhatsAppMessage({
 })
 
 export function HomeResources() {
-  return <section id="recursos" className="home-section" aria-labelledby="home-resources-title">
+  return <section id="recursos" className="home-resources" aria-labelledby="home-resources-title">
+    <article className="home-resource-brand">
+      <div className="home-demo-panel" aria-hidden="true"/>
+      <HomeAppearanceDemo
+        title={<>
+          <p className="home-kicker">Recursos</p>
+          <h2 id="home-resources-title" tabIndex={-1}>A vitrine leva o nome <em>da sua loja.</em></h2>
+        </>}
+        address={<div className="home-demo-address"><Link2 size={17} aria-hidden="true"/>{exampleShop.path}</div>}
+      />
+    </article>
     <div className="home-width">
-      <div className="home-resources-intro">
-        <p className="home-kicker">Recursos</p>
-        <h2 id="home-resources-title" tabIndex={-1}>Uma vitrine <em>com a sua marca.</em></h2>
-      </div>
-      <HomeAppearanceDemo/>
       <div className="home-resources-grid">
         <article className="home-resource-card" aria-labelledby="resource-order-title">
           <div className="home-resource-copy">
