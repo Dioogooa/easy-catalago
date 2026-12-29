@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { fallback, type Piece, type Theme } from '@/lib/catalog'
 import { designSchema, starterPalettes } from '@/lib/design'
 import { exampleShop } from './example-catalog'
@@ -35,7 +35,7 @@ const samplePieces: Piece[] = exampleShop.items.map(({ref, name, cents, img})=>(
 }))
 const sampleContact = { whatsappNumber: '', whatsappGreeting: '', whatsappClosing: '' }
 
-export function HomeAppearanceDemo() {
+export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; address?: ReactNode }) {
   const id = useId()
   const [palette, setPalette] = useState<(typeof starterPalettes)[number]>(starterPalettes[0])
   const [alignment, setAlignment] = useState<'left' | 'center'>(defaultAlignment)
@@ -47,10 +47,12 @@ export function HomeAppearanceDemo() {
     setSize(defaultSize)
   }
 
-  return <article className="home-resource-card home-resource-brand">
+  return <div className="home-width home-grid home-resource-card">
     <div className="home-resource-copy">
-      <h3>Personalize a vitrine de exemplo</h3>
-      <p>Experimente outras cores e ajuste o título. A prévia muda na hora.</p>
+      <div className="home-demo-intro">
+        {title}
+        <h3>Personalize a vitrine de exemplo</h3>
+      </div>
       <div className="home-demo-controls">
         <fieldset>
           <legend>Cores</legend>
@@ -83,10 +85,11 @@ export function HomeAppearanceDemo() {
       </div>
     </div>
     <div className="home-resource-storefront" role="region" aria-label="Prévia da vitrine">
+      {address}
       <Shopfront mini staticPreview name={exampleShop.name}
-        previewImageSizes="(max-width: 550px) 40vw, (max-width: 760px) 250px, (max-width: 1370px) 25vw, 335px"
+        previewImageSizes="(max-width: 560px) 43vw, 240px"
         theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment,nameSize:size}}}
         pieces={samplePieces} categories={[]} contact={sampleContact}/>
     </div>
-  </article>
+  </div>
 }
