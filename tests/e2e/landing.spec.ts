@@ -228,9 +228,9 @@ test('atualizar a mensagem de exemplo pelo toque e pelo teclado', async ({page})
   await expect(example.getByRole('heading',{name:'Ateliê Aurora'})).toBeVisible()
   const products = example.getByRole('listitem')
   await expect(products).toHaveCount(2)
-  const first = (await products.nth(0).boundingBox())!
-  const second = (await products.nth(1).boundingBox())!
-  expect(second.y).toBeGreaterThan(first.y+first.height)
+  // Medir as duas linhas no mesmo quadro durante a chegada por fragmento.
+  const [first, second] = await products.evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().toJSON()))
+  expect(second.top).toBeGreaterThan(first.bottom)
   const preview = example.getByRole('status')
   await example.getByRole('button',{name:'Adicionar Bolsa Sol'}).click()
   const message = preview
@@ -259,9 +259,8 @@ test('mostrar a jornada do lojista em três etapas, do rascunho à publicação'
   await expect(message).toHaveText('1x — Produto #P1003 · Preço a consultar Pode confirmar os valores pendentes?')
   await expect(section.getByRole('figure')).toContainText('Produto #P1003')
   await expect(steps.nth(2).getByText('/atelie-aurora',{exact:true})).toBeVisible()
-  const first = (await steps.nth(0).boundingBox())!
-  const last = (await steps.nth(2).boundingBox())!
-  expect(last.y).toBeGreaterThan(first.y+first.height)
+  const [first, , last] = await steps.evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().toJSON()))
+  expect(last.top).toBeGreaterThan(first.bottom)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
 })
 
