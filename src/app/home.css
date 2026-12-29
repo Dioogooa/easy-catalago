@@ -171,7 +171,7 @@
 .home-stable-link h2 { font-size: clamp(2.5rem, 5vw, 4.8rem); overflow-wrap: anywhere }
 .home-stable-link h2 em { display: block }
 .home-stable-link h2 + p { max-width: 42ch; margin-top: 20px }
-.home-link-edit { margin: 0; border-block: 1px solid #9db9b6; color: var(--home-ink) }
+.home-link-edit { container-type: inline-size; margin: 0; border-block: 1px solid #9db9b6; color: var(--home-ink) }
 .home-link-edit figcaption, .home-link-row, .home-link-product, .home-link-edit dl {
   display: flex;
   align-items: center;
@@ -195,7 +195,7 @@
 @media (max-width: 58rem) {
   .home .home-stable-link { grid-template-columns: minmax(0, 1fr) }
 }
-@media (max-width: 18rem) {
+@container (max-width: 15rem) {
   .home-link-edit dl { gap: 16px }
   .home-link-edit dd svg { display: none }
 }
@@ -322,6 +322,43 @@
   font-weight: 650;
 }
 .home-demo-stage { position: relative; isolation: isolate }
+.home-demo-status {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.home-demo-hint { display: none }
+.home-demo-sample {
+  position: absolute;
+  pointer-events: none;
+  width: 44px;
+  height: 44px;
+  margin: -70px 0 0 -22px;
+  border-radius: 50%;
+  border: 3px solid var(--home-cream);
+  box-shadow: 0 4px 16px #092b2f55;
+  opacity: 0;
+}
+.home-demo-sample[data-dragging] { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .home-demo-sample:not([data-dragging]) {
+    transition: transform 180ms var(--home-ease-out), opacity 180ms var(--home-ease-out);
+  }
+}
+@media (max-width: 1023px) {
+  .home-demo-stage li img { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-drag: none }
+}
+@media (max-width: 1023px) and (any-pointer: coarse) and (scripting: enabled) {
+  .home p.home-demo-hint {
+    display: block;
+    margin-top: 16px;
+    color: var(--home-paper);
+    font-size: .875rem;
+    text-align: center;
+  }
+}
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .home-demo-stage[data-mounted]::before {
     content: "";

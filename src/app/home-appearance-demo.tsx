@@ -5,6 +5,7 @@ import { fallback, type Piece, type Theme } from '@/lib/catalog'
 import { designSchema, starterPalettes } from '@/lib/design'
 import { exampleShop } from './example-catalog'
 import { useAppearanceMotion } from './home-appearance-motion'
+import { usePaletteSwipe } from './home-palette-swipe'
 import { Shopfront } from './shopfront'
 
 type Appearance = {
@@ -58,6 +59,8 @@ export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; addr
     setAppearance(next)
   }
 
+  usePaletteSwipe(stage, palette, (next, origin) => update({ palette: next }, origin))
+
   return <div className="home-width home-grid home-resource-card">
     <div className="home-resource-copy">
       <div className="home-demo-intro">
@@ -103,7 +106,10 @@ export function HomeAppearanceDemo({ title, address }: { title?: ReactNode; addr
           theme={{...sampleTheme,...palette[1],design:{...sampleTheme.design,align:alignment,nameSize:size}}}
           pieces={samplePieces} categories={[]} contact={sampleContact}/>
         <div className="home-demo-backdrop" inert aria-hidden="true"/>
+        <span className="home-demo-sample" aria-hidden="true"/>
       </div>
+      <p className="home-demo-hint">Deslize sobre as fotos para trocar as cores.</p>
+      <span className="home-demo-status" role="status">Paleta {palette[0]}</span>
     </div>
   </div>
 }
