@@ -1,0 +1,74 @@
+.sheet {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  padding: clamp(20px, 2.2vw, 34px);
+  border-radius: 4px;
+  background: var(--home-cream);
+  color: var(--petrol);
+  box-shadow: 0 24px 48px rgb(29 41 48 / 13%);
+  font-variant-numeric: tabular-nums;
+}
+.mast, .sheet li, .counter, .reset {
+  display: flex;
+  align-items: center;
+}
+.mast, .sheet li { justify-content: space-between; gap: 8px }
+.mast h3 { margin: 0; font-size: .875rem; font-weight: 650 }
+.slot { display: none }
+.sheet h2[id] {
+  font-size: clamp(2.15rem, 4vw, 3.3rem);
+  line-height: 1.05;
+  margin: 14px 0;
+  letter-spacing: -.035em;
+}
+.sheet ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.sheet li { border-top: 1px solid var(--home-line); padding-top: 6px }
+.sheet li small { margin-top: 0; font-size: .81rem }
+.counter {
+  flex: none;
+  border: 1px solid #698386;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 650;
+}
+.counter span { min-width: 2ch }
+.counter button { width: 44px; height: 44px; font-size: 1.25rem; border-radius: 7px }
+.counter button:disabled { opacity: .45 }
+.message {
+  margin-block: 16px;
+  padding: 16px;
+  background: #e5efea;
+  color: var(--ink);
+  border-radius: 10px 10px 10px 0;
+  white-space: pre-line;
+  font-size: .925rem;
+  line-height: 1.35;
+  min-height: calc(9lh + 32px);
+  overflow: clip;
+}
+.sheet p { font-size: .875rem; line-height: 1.4 }
+.reset {
+  min-height: 44px;
+  gap: 8px;
+  font-weight: 650;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 6px;
+}
+@media (hover:hover) {
+  .counter button:enabled:hover { background: var(--home-sage) }
+  .reset:hover { color: var(--home-rust) }
+}
+@media (max-width: 1023px), (max-height: 800px) {
+  .sheet { padding: 16px 18px 8px; font-size: .9rem }
+  .sheet h2[id] { margin: 10px 0; font-size: 2.25rem }
+  .message { margin-block: 12px; padding: 10px; font-size: .85rem; min-height: calc(9lh + 20px) }
+  .sheet p { font-size: .8rem }
+  .reset { margin-top: 0 }
+}
+@media (max-width: 360px) {
+  .sheet { padding-inline: 12px }
+  .sheet h2[id] { font-size: 2rem }
+  .sheet li small, .mast h3 { font-size: .75rem }
+}
