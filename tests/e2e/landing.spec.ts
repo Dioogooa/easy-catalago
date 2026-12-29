@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const sections = [
   ['Exemplo', 'exemplo', 'Prévia do pedido'],
@@ -365,6 +365,83 @@ test('ilustrar vitrine, pedido com duas peças e sessões com clique nos recurso
   await expect(metrics.getByText('Sessões com clique no WhatsApp',{exact:true})).toBeVisible()
   await expect(metrics).toContainText('O lojista combina o pagamento e confirma a venda com o cliente.')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
+})
+
+async function positionStorefront(page: Page, progress: number) {
+  await page.locator('.home-resource-brand').evaluate((root, fraction)=>{
+    const anchor = root.querySelector(innerWidth < 1024 ? '.home-resource-storefront' : '.home-grid')!
+    const header = document.querySelector('.home-header')!.getBoundingClientRect().height
+    const target = header + (innerHeight - header) * (.9 - .72 * fraction)
+    scrollBy(0, anchor.getBoundingClientRect().top - target)
+  }, progress)
+}
+
+function storefrontGeometry(page: Page) {
+  return page.locator('.home-resource-storefront').evaluate(preview=>{
+    const frame = preview.querySelector('.front')!
+    const title = frame.querySelector('h4')!
+    const [shirt, bag] = [...frame.querySelectorAll('li img')].map(photo=>{
+      const image = photo.getBoundingClientRect()
+      const cell = photo.parentElement!.getBoundingClientRect()
+      return Math.max(Math.abs(image.x-cell.x), Math.abs(image.y-cell.y),
+        Math.abs(image.width-cell.width), Math.abs(image.height-cell.width))
+    })
+    return {
+      frame: new DOMMatrix(getComputedStyle(frame).transform).m42,
+      title: title.getBoundingClientRect().top - frame.getBoundingClientRect().top,
+      shirt: shirt!,
+      bag: bag!,
+    }
+  })
+}
+
+test('encaixar cada foto na célula real e desmontar ao inverter a rolagem', async ({page})=>{
+  await page.goto('/')
+  const preview = page.getByRole('region',{name:'Prévia da vitrine'})
+  await expect(preview.getByRole('img')).toHaveCount(2)
+  const geometry = () => storefrontGeometry(page)
+  await positionStorefront(page,.16)
+  await expect.poll(async ()=>(await geometry()).shirt).toBeGreaterThan(30)
+  await positionStorefront(page,.29)
+  await expect.poll(async ()=>(await geometry()).bag).toBeGreaterThan(40)
+  await positionStorefront(page,.74)
+  await expect.poll(async ()=>(await geometry()).frame).toBeLessThan(.1)
+  const {title} = await geometry()
+  await positionStorefront(page,.80)
+  await expect.poll(async ()=>(await geometry()).shirt).toBeLessThanOrEqual(1)
+  expect((await geometry()).bag).toBeGreaterThan(2)
+  await positionStorefront(page,.92)
+  await expect.poll(async ()=>(await geometry()).bag).toBeLessThanOrEqual(1)
+  expect((await geometry()).title).toBeCloseTo(title,0)
+  await positionStorefront(page,1.1)
+  await expect(preview.getByText('Bolsa Sol',{exact:true})).toBeInViewport()
+  await positionStorefront(page,.55)
+  await expect.poll(async ()=>(await geometry()).shirt).toBeGreaterThan(8)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect.poll(async ()=>(await geometry()).bag).toBeLessThanOrEqual(1)
+  expect(await preview.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
+})
+
+test('concluir a montagem no foco e manter o tema ao voltar à vitrine', async ({page})=>{
+  await page.goto('/')
+  const option = page.getByRole('radio',{name:'Cacau'})
+  await positionStorefront(page,.5)
+  await expect.poll(async ()=>(await storefrontGeometry(page)).bag).toBeGreaterThan(10)
+  await option.evaluate(input=>input.focus({preventScroll:true}))
+  expect((await storefrontGeometry(page)).bag).toBeLessThanOrEqual(1)
+  await page.keyboard.press('Space')
+  await expect(option).toBeChecked()
+  await positionStorefront(page,.35)
+  await expect(option).toBeFocused()
+  expect((await storefrontGeometry(page)).shirt).toBeLessThanOrEqual(1)
+  await page.evaluate(()=>scrollTo(0,0))
+  await expect(page.locator('.home-resource-brand')).not.toBeInViewport()
+  await positionStorefront(page,.4)
+  await expect.poll(async ()=>(await storefrontGeometry(page)).shirt).toBeGreaterThan(10)
+  await expect(option).toBeChecked()
+  await expect(page.locator('.home-resource-storefront .showcase')).toHaveCSS('background-color','rgb(116, 61, 54)')
+  await page.goto('/#recursos')
+  await expect.poll(async ()=>(await storefrontGeometry(page)).bag).toBeLessThanOrEqual(1)
 })
 
 test('personalizar a prévia pelo teclado e restaurar o exemplo', async ({page})=>{
