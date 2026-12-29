@@ -6,7 +6,7 @@ import {
   normalizeWhatsappNumber,
   hexColorSchema,
 } from '@/lib/validations/common'
-import { buildWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp'
+import { buildWhatsAppMessage, buildWhatsAppUrl, type WhatsAppItem } from '@/lib/whatsapp'
 import { generateImageKey, isAllowedImageType } from '@/lib/storage'
 
 describe('Validações Comuns (lib/validations)', () => {
@@ -61,6 +61,21 @@ describe('WhatsApp Helper (lib/whatsapp)', () => {
     expect(message).toContain('Observação: Confirmar tamanho M')
     expect(message).toContain('Total estimado:')
     expect(message).toContain('Obrigado!')
+  })
+
+  it('distingue a peça sem preço de uma peça gratuita no pedido', () => {
+    const pending = { reference: 'P1003', quantity: 1, price: null }
+    const free = { reference: 'P1004', quantity: 1, price: 0 }
+    const message = (items: WhatsAppItem[]) =>
+      buildWhatsAppMessage({ phoneNumber: '', items })
+
+    expect(message([pending])).toBe(
+      '1x — Produto #P1003 · Preço a consultar\n\nPode confirmar os valores pendentes?',
+    )
+    expect(message([free])).toContain('Total estimado: R$\u00a00,00')
+    const mixed = message([pending, free, { reference: 'P1005', quantity: 2, price: 9.95 }])
+    expect(mixed).toContain('Subtotal dos itens com preço: R$\u00a019,90')
+    expect(mixed).not.toContain('Total estimado')
   })
 
   it('deve gerar url wa.me codificada', () => {
