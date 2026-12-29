@@ -255,6 +255,15 @@
   align-self: end;
   padding: 20px 0 0;
 }
+.home-demo-intro::before {
+  content: "";
+  position: absolute;
+  inset: -12px -28px -36px -50vw;
+  z-index: -1;
+  background: var(--home-ink);
+  border-top-right-radius: 36px;
+  pointer-events: none;
+}
 .home-demo-intro p.home-kicker, .home-demo-intro h2 em { color: var(--home-coral) }
 .home-demo-intro h2[id] {
   font-size: clamp(2.125rem, 1.4rem + 3vw, 4.25rem);
@@ -619,7 +628,11 @@
   .home-resource-brand .home-grid { max-width: 520px; row-gap: 24px }
   .home-demo-intro, .home-demo-controls, .home-resource-storefront { grid-column: 1 / -1 }
   .home-resource-storefront { grid-row: 2 }
-  .home-demo-intro { text-align: center; padding: 0 }
+  .home-demo-intro { text-align: center; padding: 0; z-index: auto }
+  .home-demo-intro::before {
+    inset: -32px -14px -240px;
+    border-radius: 28px 28px 0 0;
+  }
   .home-demo-intro h2[id] { font-size: clamp(2rem, 9vw, 3.4rem) }
   .home-resource-brand .home-demo-intro h3 { margin-top: 14px; font-size: 1rem }
   .home-demo-controls { padding: 0 }
