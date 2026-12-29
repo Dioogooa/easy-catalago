@@ -127,3 +127,24 @@
   .example blockquote { padding: 14px; font-size: .9375rem }
   .steps li { column-gap: 12px }
 }
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @supports (animation-timeline: view()) and (animation-range: cover 0% cover calc(100% - 100cqh)) {
+    .photo {
+      container-type: size;
+      width: 100%;
+      view-timeline-name: --fabric;
+      view-timeline-inset: 25% 15%;
+    }
+    .crop img {
+      height: calc(100% + var(--travel)) !important;
+      animation: fabric linear both;
+      animation-timeline: --fabric;
+      /* Descontar a altura da figura para parar quando o topo atingir 25%. */
+      animation-range: cover 0% cover calc(100% - 100cqh);
+    }
+    @keyframes fabric {
+      to { transform: translateY(calc(-1 * var(--travel))) }
+    }
+  }
+}
