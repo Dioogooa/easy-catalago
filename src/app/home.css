@@ -369,6 +369,9 @@
 .home-resource-storefront .intro p { color: inherit; margin-top: 5px }
 .home-resource-storefront .front-inner { padding: clamp(10px, 3cqw, 20px) }
 .home-resource-storefront .front ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 }
+@container (max-width: 12rem) {
+  .home-resource-storefront .front ul { grid-template-columns: minmax(0, 1fr); gap: 24px }
+}
 .home-resource-storefront .front li img {
   display: block;
   height: auto;
