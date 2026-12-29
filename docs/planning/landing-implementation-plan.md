@@ -1,6 +1,6 @@
 # Easy Catálogo | Plano de experimentação e entrega da landing
 
-**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) foram integradas no PR #80. A [abertura da tarefa 06](landing-abertura.md) foi integrada no PR #81. A [travessia da tarefa 07](landing-travessia.md) foi integrada no PR #82. Na Entrega 2, a [cena de publicação da tarefa 08](landing-publicacao.md) segue para revisão. A confirmação dos direitos das fotos da camiseta e da bolsa continua pendente.
+**Entrega 0 aprovada e integrada no PR #79.** Os [ensaios 01 a 03](ensaios/README.md) orientam a construção. Na Entrega 1, as tarefas [04 e 05](landing-base.md) foram integradas no PR #80. A [abertura da tarefa 06](landing-abertura.md) foi integrada no PR #81. A [travessia da tarefa 07](landing-travessia.md) foi integrada no PR #82. Na Entrega 2, a [cena de publicação da tarefa 08](landing-publicacao.md) foi integrada no PR #83. A [montagem da vitrine da tarefa 09](landing-montagem.md) segue para revisão. A confirmação dos direitos das fotos da camiseta e da bolsa continua pendente.
 
 ## Como revisar
 
