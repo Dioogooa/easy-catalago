@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 const sections = [
-  ['Exemplo', 'exemplo', 'Da vitrine à mensagem'],
+  ['Exemplo', 'exemplo', 'Prévia do pedido'],
   ['Como funciona', 'como-funciona', 'Do cadastro ao primeiro link.'],
   ['Recursos', 'recursos', 'Uma vitrine com a sua marca.'],
   ['Preço', 'preco', 'Comece com 30 dias grátis.'],
@@ -181,7 +181,7 @@ test('dissolver a superfície do cabeçalho sem alterar sua altura', async ({pag
 
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect.poll(()=>opening.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
-  await expect(page.locator('.home-message-outline')).toBeHidden()
+  await expect(page.locator('#exemplo').getByRole('status')).toHaveCount(1)
   await page.evaluate(()=>scrollTo(0,350))
   await expect(header).toHaveAttribute('data-scrolled','true')
   expect(await surface()).toMatchObject({opacity:'1',duration:'0s'})
@@ -231,9 +231,9 @@ test('atualizar a mensagem de exemplo pelo toque e pelo teclado', async ({page})
   const first = (await products.nth(0).boundingBox())!
   const second = (await products.nth(1).boundingBox())!
   expect(second.y).toBeGreaterThan(first.y+first.height)
-  const preview = example.locator('.home-preview')
+  const preview = example.getByRole('status')
   await example.getByRole('button',{name:'Adicionar Bolsa Sol'}).click()
-  const message = preview.locator('[aria-live="polite"]')
+  const message = preview
   await expect(message).toContainText('138,90')
   await example.getByRole('button',{name:'Remover Bolsa Sol'}).focus()
   await page.keyboard.press('Enter')
@@ -418,7 +418,7 @@ test('interromper a entrada e não repeti-la ao voltar', async ({page})=>{
   await expect.poll(active,{timeout:2000}).toBe(0)
   await page.evaluate(()=>scrollTo(0,0))
   await hero.getByRole('link',{name:'Ver exemplo'}).click()
-  await expect(page.getByRole('heading',{name:'Da vitrine à mensagem'})).toBeFocused()
+  await expect(page.getByRole('heading',{name:'Prévia do pedido'})).toBeFocused()
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
   expect(await active()).toBe(0)

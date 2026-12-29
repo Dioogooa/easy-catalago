@@ -1,62 +1,80 @@
 'use client'
 
-import { useRef, useState, type MouseEvent } from 'react'
-import Image from 'next/image'
-import { MessageCircle } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { buildWhatsAppMessage, currency } from '@/lib/whatsapp'
 import { exampleShop } from './example-catalog'
+import styles from './example.module.css'
+
+const initial = [1, 0]
+const emptyMessage = 'Adicione uma peça para montar o pedido.'
 
 export function Example() {
-  const { items, name } = exampleShop
-  const [counts, setCounts] = useState([1, 0])
-  const messageOutline = useRef<HTMLSpanElement>(null)
-  const selected = items.map((item, index)=>({
+  const [counts, setCounts] = useState(initial)
+  const preview = useRef<HTMLDivElement>(null)
+  const previous = useRef(initial)
+  const selected = exampleShop.items.map((item, index) => ({
     reference: item.ref, name: item.name, price: item.cents / 100, quantity: counts[index] ?? 0,
-  })).filter(item=>item.quantity)
-  const message = buildWhatsAppMessage({
+  })).filter(item => item.quantity)
+  const message = selected.length ? buildWhatsAppMessage({
     phoneNumber: '', greeting: 'Olá! Gostaria de pedir', items: selected,
     closing: 'Pode confirmar a disponibilidade?',
-  })
+  }) : emptyMessage
 
-  function changeCount(index: number, change: number, event: MouseEvent<HTMLButtonElement>) {
-    setCounts(current=>current.map((count, position)=>position === index
-      ? Math.max(0, Math.min(99, count + change)) : count))
-
-    const outline = messageOutline.current
-    if (!outline || event.detail === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    for (const animation of outline.getAnimations()) animation.cancel()
-    outline.animate([{ opacity: .8 }, { opacity: 0 }], {
-      duration: 220,
-      easing: 'cubic-bezier(.23, 1, .32, 1)',
-    })
+  function adjust(index: number, delta: number) {
+    setCounts(current => current.map((count, position) => position === index
+      ? Math.max(0, Math.min(99, count + delta)) : count))
   }
 
-  return <div className="home-example">
-    <div className="home-example-shop">
-      <h3>{name}</h3>
-      <ul className="home-example-pieces" role="list">
-        {items.map((item, index)=><li key={item.ref} className="home-piece">
-          <Image src={item.img} alt="" width={64} height={64}/>
-          <div><b>{item.name}</b><small>{item.ref} · {currency(item.cents / 100)}</small></div>
-          <div className="home-counter">
+  useLayoutEffect(() => {
+    const element = preview.current!
+    const before = previous.current
+    previous.current = counts
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    if (before === counts || reduced.matches) return
+    const change = counts.filter(Boolean).length - before.filter(Boolean).length
+    const distance = window.innerWidth < 768 ? 14 : window.innerWidth < 1024 ? 20 : 26
+    const animation = element.animate([
+      { opacity: .55, transform: 'translateX(' + (change > 0 ? distance : change < 0 ? -12 : 0) + 'px)' },
+      { opacity: 1, transform: 'translateX(0)' },
+    ], { duration: change > 0 ? 260 : change < 0 ? 200 : 160, easing: 'cubic-bezier(.23,1,.32,1)' })
+    const cancel = () => animation.cancel()
+    reduced.addEventListener('change', cancel)
+    return () => {
+      reduced.removeEventListener('change', cancel)
+      cancel()
+    }
+  }, [counts])
+
+  return <div className={styles.sheet} data-shirt={Boolean(counts[0])}>
+    <div className={styles.mast}>
+      <span className={styles.slot} aria-hidden="true"/>
+      <h3>{exampleShop.name}</h3>
+    </div>
+    <h2 id="home-example-title" tabIndex={-1}>Prévia do pedido</h2>
+    <ul role="list">
+      {exampleShop.items.map((item, index) => (
+        <li key={item.ref}>
+          <div>
+            <b>{item.name}</b>
+            <small>#{item.ref} · {currency(item.cents / 100)}</small>
+          </div>
+          <div className={styles.counter} role="group" aria-label={'Quantidade de ' + item.name}>
             <button type="button" aria-label={'Remover ' + item.name} disabled={!counts[index]}
-              onClick={event=>changeCount(index, -1, event)}>−</button>
+              onClick={() => adjust(index, -1)}>−</button>
             <span>{counts[index]}</span>
             <button type="button" aria-label={'Adicionar ' + item.name} disabled={counts[index] === 99}
-              onClick={event=>changeCount(index, 1, event)}>+</button>
+              onClick={() => adjust(index, 1)}>+</button>
           </div>
-        </li>)}
-      </ul>
+        </li>
+      ))}
+    </ul>
+    <div className={styles.message}>
+      <div ref={preview} role="status" aria-live="polite" aria-atomic="true">{message}</div>
     </div>
-    <div className="home-preview">
-      <h3><MessageCircle size={18} aria-hidden="true"/> Prévia do pedido</h3>
-      <div className="home-message">
-        <span ref={messageOutline} className="home-message-outline" aria-hidden="true"/>
-        <div aria-live="polite" aria-atomic="true">
-          {selected.length ? message : 'Adicione uma peça para montar o pedido.'}
-        </div>
-      </div>
-    </div>
+    <p>Seu cliente confirma o envio no WhatsApp. Você combina o pagamento e confirma a venda.</p>
+    <button type="button" className={styles.reset} onClick={() => setCounts(initial)}>
+      <RotateCcw size={15} aria-hidden="true"/> Restaurar pedido
+    </button>
   </div>
 }

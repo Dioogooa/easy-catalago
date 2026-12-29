@@ -67,14 +67,7 @@ export default async function Home() {
         <HomePhotos/>
       </HomeOpening>
       <section id="exemplo" className="home-section" aria-labelledby="home-example-title">
-        <div className="home-demo">
-          <div className="home-demo-intro">
-            <p className="home-kicker">Demonstração interativa</p>
-            <h2 id="home-example-title" tabIndex={-1}>Da vitrine <em>à mensagem</em></h2>
-            <p>Ajuste as quantidades para ver o pedido. O lojista combina o pagamento e confirma a venda com o cliente.</p>
-          </div>
-          <Example/>
-        </div>
+        <Example/>
       </section>
       <HomePublishSteps/>
       <HomeStableLink/>

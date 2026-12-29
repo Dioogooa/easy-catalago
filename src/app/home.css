@@ -18,7 +18,7 @@
   font-family: var(--home-sans), system-ui, sans-serif;
 }
 
-.home :is(.home-header-inner, .home-demo, .home-width) {
+.home :is(.home-header-inner, .home-width) {
   width: min(calc(100% - 2 * var(--home-gutter)), 1240px);
   margin-inline: auto;
 }
@@ -160,78 +160,11 @@
 .home :is(.home-button, .home-text-link, .home-enter) svg { flex: none }
 
 .home-section { padding-block: clamp(54px, 7vw, 106px) }
-.home #exemplo { background: var(--home-dark); color: var(--home-cream) }
-.home .home-demo {
+.home #exemplo {
   display: grid;
-  grid-template-columns: minmax(0, .72fr) minmax(0, 1.65fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 58px);
-}
-.home-demo-intro h2 { color: var(--home-cream); font-size: clamp(2.9rem, 4.7vw, 4.25rem) }
-.home-demo-intro h2 em { color: var(--home-coral); display: block }
-.home-demo-intro p:not(.home-kicker) { max-width: 32ch; margin-top: 18px; color: #d9e8e2 }
-.home-demo-intro p.home-kicker { color: var(--home-coral) }
-.home-demo-intro :focus-visible { outline-color: var(--home-coral) }
-.home .home-example {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  gap: 10px;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #537674;
-  border-radius: 22px;
-  background: #1c4547;
-  color: var(--home-ink);
-}
-.home-example > div { min-width: 0; padding: clamp(12px, 1.7vw, 25px); border-radius: 14px }
-.home-example h3 { margin: 0 0 14px }
-.home-example .home-example-shop { background: var(--home-cream) }
-.home-example-shop h3 { font: 400 2.2rem/1 var(--home-display), Georgia, serif }
-.home-example-pieces { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
-.home-example .home-piece {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px 9px;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--home-line);
-  border-radius: 11px;
-  background: #faf7ef;
-}
-.home-example .home-piece img { width: 42px; aspect-ratio: 1; object-fit: cover; border-radius: 6px }
-.home-example .home-piece b { display: block; font-size: .86rem; line-height: 1.25 }
-.home-example .home-piece small { margin-top: 2px; font-size: .74rem }
-.home-example .home-counter {
-  display: flex;
-  align-items: center;
-  border: 1px solid #a4b8b2;
-  border-radius: 8px;
-  background: var(--home-cream);
-  font-variant-numeric: tabular-nums;
-}
-.home-example .home-counter span { min-width: 2ch; font-size: .83rem; text-align: center }
-.home-example .home-counter button { width: 36px; height: 40px; border-radius: 7px; font-size: 1.2rem }
-.home-example .home-counter button:disabled { cursor: default; opacity: .43 }
-.home-example .home-preview { background: #dcebe2 }
-.home-example .home-preview h3 { display: flex; align-items: center; gap: 8px; font-size: .94rem }
-.home-message {
-  position: relative;
-  min-block-size: 12.3rem;
-  padding: 13px;
-  border-radius: 12px 12px 12px 3px;
-  background: var(--home-cream);
-  white-space: pre-line;
-  font-size: .88rem;
-}
-
-.home-message-outline {
-  position: absolute;
-  inset: -2px;
-  border: 2px solid #34796a;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
+  justify-items: center;
+  padding-inline: var(--home-gutter);
+  background: var(--accent);
 }
 
 .home-steps-intro {
@@ -674,7 +607,7 @@
   }
   .home :is(.home-button-dark, .home-button-dark:active):hover { background: #24575a }
   .home .home-plan-action:hover { background: #ffd5c0 }
-  .home :is(.home-enter, .home-menu-toggle, .home-plan-free-action, .home-counter button:enabled):hover { background: var(--home-sage) }
+  .home :is(.home-enter, .home-menu-toggle, .home-plan-free-action):hover { background: var(--home-sage) }
   .home :is(.home-text-link, .home-demo-reset, .home-faq-intro a):hover { text-decoration-color: var(--home-rust) }
   .home-faq summary:hover .home-faq-icon { background: var(--home-sage) }
 }
@@ -691,24 +624,15 @@
   }
   .home-header::before { transition: opacity 180ms var(--home-ease-out) }
   .home-header[data-scrolled=true]::before { transition-duration: 0s }
-  .home :is(.home-button, .home-enter, .home-menu-toggle, .home-plan-free-action, .home-counter button:enabled) {
+  .home :is(.home-button, .home-enter, .home-menu-toggle, .home-plan-free-action) {
     transition: transform 140ms var(--home-ease-out);
   }
-  .home :is(.home-button, .home-enter, .home-menu-toggle, .home-plan-free-action, .home-counter button:enabled):active:not(:focus-visible) {
+  .home :is(.home-button, .home-enter, .home-menu-toggle, .home-plan-free-action):active:not(:focus-visible) {
     transform: scale(.97);
   }
 
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-message-outline { display: none }
-}
-
-@media (max-width: 1190px) and (min-width: 981px), (max-width: 460px) {
-  .home-example .home-piece { grid-template-columns: 42px minmax(0, 1fr); gap: 4px 8px }
-  .home-example .home-piece img { grid-row: span 2 }
-  .home-example .home-counter { grid-column: 2; justify-self: start }
-}
 @media (max-width: 1023px) {
   .home { --home-header-height: 68px; --home-columns: 8; --home-gap: 20px; --home-gutter: 32px }
   .home-header-inner .brand { grid-column: 1 / 5 }
@@ -726,12 +650,6 @@
   .home-header-inner .home-mobile-menu { grid-column: 4; grid-row: 1 }
   .home-header-inner .home-enter { grid-row: 1 }
 }
-@media (max-width: 980px) {
-  .home .home-demo { grid-template-columns: minmax(0, 1fr) }
-  .home-demo-intro h2 em { display: inline }
-  .home-demo-intro p:not(.home-kicker) { max-width: 49ch }
-}
-
 @media (max-width: 760px) {
   .home .home-enter { padding-inline: 12px }
   .home-steps-intro, .home .home-stable-link, .home-resource-brand, .home .home-faq { grid-template-columns: minmax(0, 1fr) }
@@ -749,8 +667,7 @@
 }
 
 @media (max-width: 620px) {
-  .home .home-example, .home-resources-grid, .home-price-grid { grid-template-columns: minmax(0, 1fr) }
-  .home-message { min-block-size: 0 }
+  .home-resources-grid, .home-price-grid { grid-template-columns: minmax(0, 1fr) }
   .home-footer-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
   .home-footer-brand { grid-column: 1 / -1 }
   .home-footer-links { display: grid }
@@ -760,7 +677,6 @@
   .home-header-inner .brand img { max-width: 30vw }
   .home p.home-kicker { font-size: .69rem }
   .home .home-button { padding-inline: 15px; gap: 7px }
-  .home-example .home-counter button { width: 40px; height: 40px }
 }
 
 @media (forced-colors: active) {
